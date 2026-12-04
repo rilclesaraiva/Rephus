@@ -9,3 +9,11 @@
 - Inbox to capture thoughts and sort them by importance and urgency.
 - Areas (personal, home, work, studies), important tasks and an if-then plan for obstacles.
 - Provisional icon with a muscular Sisyphus.
+- "Finished" with how it went, a mood diary, "I woke up" and "I left home".
+- Results screen: 17-week map, 7-day average chart, usual wake-up and departure times, and delete history.
+
+### Fixed
+- A double tap can no longer mark the next task.
+- The task list follows the phone 12h/24h setting.
+- Damaged stored data is set aside instead of closing the app.
+- Leaving the task editor with changes now asks first.

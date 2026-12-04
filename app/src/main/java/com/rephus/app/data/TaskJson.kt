@@ -1,6 +1,7 @@
 package com.rephus.app.data
 
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 
 /** Stored format. Fields added after 0.1.0 are optional so tasks saved before them still load. */
@@ -9,7 +10,7 @@ fun Task.toJson(): JSONObject = JSONObject()
     .put("hour", hour).put("minute", minute).put("days", JSONArray(days.sorted()))
     .put("nextAt", nextAt).put("pending", pending)
     .put("postponed", postponed).put("lastReason", lastReason)
-    .put("area", area).put("important", important).put("obstacle", obstacle).put("plan", plan)
+    .put("area", area).put("important", important).put("obstacle", obstacle).put("plan", plan).put("startedAt", startedAt)
 
 fun taskFromJson(o: JSONObject): Task {
     val days = o.getJSONArray("days")
@@ -18,11 +19,20 @@ fun taskFromJson(o: JSONObject): Task {
         o.getInt("hour"), o.getInt("minute"), List(days.length()) { days.getInt(it) }.toSet(),
         o.getLong("nextAt"), o.getBoolean("pending"), o.getInt("postponed"), o.getString("lastReason"),
         area = o.optString("area"), important = o.optBoolean("important"),
-        obstacle = o.optString("obstacle"), plan = o.optString("plan"),
+        obstacle = o.optString("obstacle"), plan = o.optString("plan"), startedAt = o.optLong("startedAt"),
     )
 }
 
-/** What the Now screen shows: waiting tasks first (important before others), else the next one. */
+/** What the Now screen shows: waiting first (important before others), then in progress, then the next one. */
 fun currentTask(tasks: List<Task>): Task? =
     tasks.filter { it.pending }.minWithOrNull(compareBy({ !it.important }, { it.nextAt }))
-        ?: tasks.minByOrNull { it.nextAt }
+        ?: tasks.filter { it.startedAt != 0L }.maxByOrNull { it.startedAt }
+        ?: tasks.filter { it.nextAt > 0 }.minByOrNull { it.nextAt }
+
+/** Null when the stored text is damaged. */
+fun <T> parseList(raw: String, item: (JSONArray, Int) -> T): List<T>? = try {
+    val array = JSONArray(raw)
+    List(array.length()) { item(array, it) }
+} catch (_: JSONException) {
+    null
+}

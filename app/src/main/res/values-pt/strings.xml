@@ -54,4 +54,24 @@
     <string name="area_home">Casa</string>
     <string name="area_work">Trabalho</string>
     <string name="area_study">Estudos</string>
+    <string name="discard_title">Descartar o que mudou?</string>
+    <string name="discard">Descartar</string>
+    <string name="keep_editing">Continuar editando</string>
+    <string name="how_did_it_go">Quando parar: como foi?</string>
+    <string name="finished_good">Terminei, foi bem</string>
+    <string name="finished_ok">Terminei, mais ou menos</string>
+    <string name="finished_stopped">Parei no meio</string>
+    <string name="record_now">Registrar agora</string>
+    <string name="how_are_you">Como você está agora?</string>
+    <string name="woke_up">Acordei</string>
+    <string name="left_home">Saí de casa</string>
+    <string name="results">Resultados</string>
+    <string name="map_title">Últimas 17 semanas (mais forte = mais começos)</string>
+    <string name="chart_title">Começos por dia, média de 7 dias (últimos 30)</string>
+    <string name="day_summary">%1$s: %2$d começadas, %3$d terminadas, %4$d adiadas</string>
+    <string name="day_mood">Humor: %1$s</string>
+    <string name="average_woke">Costuma acordar (14 dias): %1$s</string>
+    <string name="average_left">Costuma sair (14 dias): %1$s</string>
+    <string name="clear_history">Apagar histórico</string>
+    <string name="clear_history_ask">Apagar todo o histórico registrado? As tarefas ficam.</string>
 </resources>

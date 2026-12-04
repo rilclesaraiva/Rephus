@@ -26,12 +26,12 @@ class TaskTest {
     }
 
     @Test fun startingEarlySkipsThatOccurrence() {
-        val next = lunch.copy(nextAt = ms(at(4, 11))).started(ms(at(4, 10)), zone)!!
+        val next = lunch.copy(nextAt = ms(at(4, 11))).begin(ms(at(4, 10)), zone)
         assertEquals(ms(at(7, 11)), next.nextAt)
     }
 
     @Test fun tasksSavedByTheFirstFormatStillLoad() {
-        val old = lunch.toJson().apply { listOf("area", "important", "obstacle", "plan").forEach { remove(it) } }
+        val old = lunch.toJson().apply { listOf("area", "important", "obstacle", "plan", "startedAt").forEach { remove(it) } }
         assertEquals(lunch, taskFromJson(org.json.JSONObject(old.toString())))
     }
 
@@ -41,5 +41,18 @@ class TaskTest {
         assertEquals(b, currentTask(listOf(a, b)))
     }
 
-    @Test fun oneOffEndsWhenStarted() = assertNull(lunch.copy(days = emptySet()).started(0, zone))
+    @Test fun oneOffEndsOnlyWhenFinished() {
+        val doing = lunch.copy(days = emptySet(), pending = true).begin(5, zone)
+        assertEquals(0L, doing.nextAt)
+        assertEquals(doing, currentTask(listOf(doing)))
+        assertNull(doing.finish())
+    }
+
+    @Test fun startingTwiceChangesNothing() {
+        val once = lunch.copy(pending = true, nextAt = ms(at(4, 11))).begin(ms(at(4, 11, 2)), zone)
+        assertEquals(once, once.begin(ms(at(4, 11, 3)), zone))
+    }
+
+    @Test fun damagedTextIsReportedInsteadOfCrashing() =
+        assertNull(parseList("[{oops") { array, i -> array.getString(i) })
 }

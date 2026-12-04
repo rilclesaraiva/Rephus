@@ -7,7 +7,7 @@ Last updated: December 4, 2026
 ## What the app does with data
 The current development build has no account, ads, analytics or trackers, and does not ask for network access.
 
-What you type (tasks, first steps, notes, obstacles and plans, areas, inbox items and postponement reasons) and the task times are stored only on your device. Android cloud backup is disabled for the app. Deleting a task removes it; uninstalling the app removes everything. A one-off task is removed when you mark it as started.
+What you type (tasks, first steps, notes, obstacles and plans, areas, inbox items and postponement reasons) and the task times are stored only on your device. Android cloud backup is disabled for the app. The app also keeps a history on your device: when it was opened, when alarms rang, what you started, finished (and how it went) or postponed (task title, area and reason), the moods you pick and when you say you woke up or left home. "Delete history" on the Results screen erases it. Deleting a task removes it from your task list but not past history entries; uninstalling the app removes everything. A one-off task is removed when you mark it as finished.
 
 Alarm notifications show the task, first step, plan and note, and may appear on the lock screen.
 

@@ -9,10 +9,9 @@ import java.time.ZoneId
 class TaskStore(private val context: Context) {
     private val prefs = context.getSharedPreferences("tasks_v1", Context.MODE_PRIVATE)
 
-    fun all(): List<Task> {
-        val array = JSONArray(prefs.getString("tasks", "[]"))
-        return List(array.length()) { taskFromJson(array.getJSONObject(it)) }
-    }
+    private val log = EventLog(context)
+
+    fun all(): List<Task> = prefs.readList("tasks") { array, i -> taskFromJson(array.getJSONObject(i)) }
 
     fun find(id: Int) = all().firstOrNull { it.id == id }
 
@@ -32,19 +31,32 @@ class TaskStore(private val context: Context) {
         val task = find(id) ?: return
         val rung = task.rung(System.currentTimeMillis())
         put(rung)
+        log.add(EventType.RING, rung)
         Alarms.show(context, rung)
     }
 
     fun start(id: Int) {
-        val next = (find(id) ?: return).started(System.currentTimeMillis(), ZoneId.systemDefault())
+        val task = find(id) ?: return
         Alarms.dismiss(context, id)
+        if (task.startedAt != 0L) return
+        val begun = task.begin(System.currentTimeMillis(), ZoneId.systemDefault())
+        put(begun)
+        log.add(EventType.START, begun)
+    }
+
+    /** [rating] is how it went: good, ok or stopped. */
+    fun finish(id: Int, rating: String) {
+        val task = find(id)?.takeIf { it.startedAt != 0L } ?: return
+        log.add(EventType.FINISH, task, rating)
+        val next = task.finish()
         if (next == null) delete(id) else put(next)
     }
 
     fun postpone(id: Int, reason: String) {
-        val task = find(id) ?: return
+        val task = find(id)?.takeIf { it.pending } ?: return
         Alarms.dismiss(context, id)
         put(task.postpone(System.currentTimeMillis(), reason))
+        log.add(EventType.POSTPONE, task, reason)
     }
 
     /** After a reboot, app update or clock change. Overdue alarms fire right away. */

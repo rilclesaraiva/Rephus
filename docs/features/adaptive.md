@@ -1,0 +1,24 @@
+# Adaptive behaviour (design notes)
+
+Status: only the event log, finishing, the mood diary and the results screen exist. Everything else is an idea under study, not a promise.
+
+## Loop
+Log what happens, notice patterns, change one thing, tell the person (with undo), check whether it helped, revert if not. Rules first, on the device.
+
+## Decided
+- The app moves flexible tasks by itself and says so. Fixed commitments are not moved.
+- Restart mode: when everything is being ignored, hide the past and the future and show only the first thing.
+- A "my day changed" action replans; outside causes do not count as failure.
+- Wake and sleep times come from the person's own logs, not from a fixed profile.
+
+## Under study
+- Anchor routines: waking, leaving home, going to bed.
+- Care tasks by interval ("every X days").
+- Optional water reminders (off by default).
+- Optional weather check to suggest preparing earlier (off by default; chosen city, no GPS).
+- Optional intervention over other apps, with levels, an ignore list, category-based tolerance and a short "I need it now" exit.
+- Days free of a habit, counted as a total and not only as a streak.
+- Meal and delivery-spending awareness.
+
+## Cautions
+Mood next to behaviour shows coincidence, not cause. Weather forecasts can be wrong. Rephus is not a medical treatment.

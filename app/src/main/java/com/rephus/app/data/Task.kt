@@ -21,6 +21,7 @@ data class Task(
     val important: Boolean = false,
     val obstacle: String = "",
     val plan: String = "",
+    val startedAt: Long = 0, // not zero while the task is being done
 )
 
 const val POSTPONE_MINUTES = 15L
@@ -39,11 +40,21 @@ fun Task.scheduled(now: Long, zone: ZoneId): Task = copy(
 )
 
 /** The alarm fired: wait for an answer and ring again soon. Firmer after two postponements. */
-fun Task.rung(now: Long): Task = copy(pending = true, nextAt = now + (if (postponed >= 2) 2 else 5) * MINUTE)
+fun Task.rung(now: Long): Task =
+    copy(pending = true, startedAt = 0, nextAt = now + (if (postponed >= 2) 2 else 5) * MINUTE)
 
-/** Returns the next repetition, or null when a one-off task is over. */
-fun Task.started(now: Long, zone: ZoneId): Task? =
-    if (days.isEmpty()) null else scheduled(if (pending) now else maxOf(now, nextAt), zone)
+/**
+ * The person started. Calling it again changes nothing, so a double tap is harmless.
+ * A one-off task stops ringing (nextAt = 0); a repeating one is already set for next time.
+ */
+fun Task.begin(now: Long, zone: ZoneId): Task = when {
+    startedAt != 0L -> this
+    days.isEmpty() -> copy(startedAt = now, pending = false, postponed = 0, nextAt = 0)
+    else -> scheduled(if (pending) now else maxOf(now, nextAt), zone).copy(startedAt = now)
+}
+
+/** Done: null when a one-off task is over. */
+fun Task.finish(): Task? = if (days.isEmpty()) null else copy(startedAt = 0)
 
 fun Task.postpone(now: Long, reason: String): Task = copy(
     pending = false,

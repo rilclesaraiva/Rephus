@@ -8,6 +8,7 @@ A life manager that keeps nudging you until you start. **Early development: no p
 - An alarm that comes back until you choose "Started" or "Postpone" (with a reason)
 - Your own note to yourself shown with the alarm
 - An inbox sorted by importance and urgency, areas, and if-then plans for obstacles
+- A log of what you start and finish, a mood diary and a results screen
 
 Why these: [methods and their limits](docs/features/methods.md). Rephus is not a medical treatment.
 

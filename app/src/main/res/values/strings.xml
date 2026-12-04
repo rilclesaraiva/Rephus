@@ -55,4 +55,24 @@
     <string name="area_home">Home</string>
     <string name="area_work">Work</string>
     <string name="area_study">Studies</string>
+    <string name="discard_title">Discard your changes?</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="how_did_it_go">When you stop: how did it go?</string>
+    <string name="finished_good">Done, went well</string>
+    <string name="finished_ok">Done, so-so</string>
+    <string name="finished_stopped">I stopped halfway</string>
+    <string name="record_now">Log how it is going</string>
+    <string name="how_are_you">How are you now?</string>
+    <string name="woke_up">I woke up</string>
+    <string name="left_home">I left home</string>
+    <string name="results">Results</string>
+    <string name="map_title">Last 17 weeks (stronger = more starts)</string>
+    <string name="chart_title">Starts per day, 7-day average (last 30 days)</string>
+    <string name="day_summary">%1$s: %2$d started, %3$d finished, %4$d postponed</string>
+    <string name="day_mood">Mood: %1$s</string>
+    <string name="average_woke">Usual wake-up (14 days): %1$s</string>
+    <string name="average_left">Usual departure (14 days): %1$s</string>
+    <string name="clear_history">Delete history</string>
+    <string name="clear_history_ask">Delete all logged history? Tasks are kept.</string>
 </resources>

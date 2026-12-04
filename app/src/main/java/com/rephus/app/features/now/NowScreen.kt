@@ -1,6 +1,14 @@
 package com.rephus.app.features.now
 
+import android.os.SystemClock
 import android.text.format.DateUtils
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.remember
+import com.rephus.app.data.EventType
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,6 +33,8 @@ import com.rephus.app.core.Page
 import com.rephus.app.data.Task
 import com.rephus.app.data.currentTask
 
+private val MOODS = listOf("😣", "🙁", "😐", "🙂", "😄")
+
 /** Shows one thing only: what is waiting for an answer, or else what comes next. */
 @Composable
 fun NowScreen(
@@ -32,6 +42,9 @@ fun NowScreen(
     alarmsBlocked: Boolean,
     onFixAlarms: () -> Unit,
     onStart: (Int) -> Unit,
+    onFinish: (Int, String) -> Unit,
+    onRecord: (EventType, String) -> Unit,
+    onResults: () -> Unit,
     onPostpone: (Int, String) -> Unit,
     onAdd: () -> Unit,
     onList: () -> Unit,
@@ -41,6 +54,12 @@ fun NowScreen(
 ) {
     val task = currentTask(tasks)
     var postponing by rememberSaveable { mutableStateOf<Int?>(null) }
+    var recording by rememberSaveable { mutableStateOf(false) }
+    // When the card changes, ignore taps for a moment: a double tap must not hit the next button.
+    val shownAt = remember(task?.id, task?.pending, task?.startedAt) { SystemClock.elapsedRealtime() }
+    fun guarded(action: () -> Unit): () -> Unit = {
+        if (SystemClock.elapsedRealtime() - shownAt > 700) action()
+    }
     Page(stringResource(R.string.now_title)) {
         if (alarmsBlocked) {
             Text(stringResource(R.string.alarms_blocked), color = MaterialTheme.colorScheme.error)
@@ -49,7 +68,7 @@ fun NowScreen(
         if (task == null) {
             Text(stringResource(R.string.now_empty))
         } else {
-            if (!task.pending) {
+            if (!task.pending && task.startedAt == 0L) {
                 val time = DateUtils.formatDateTime(
                     LocalContext.current, task.nextAt,
                     DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_WEEKDAY,
@@ -73,20 +92,61 @@ fun NowScreen(
                 Text(stringResource(R.string.postponed_info, task.postponed, task.lastReason))
             }
             Spacer(Modifier.height(24.dp))
-            Button(onClick = { onStart(task.id) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.started))
-            }
-            if (task.pending) {
-                OutlinedButton(onClick = { postponing = task.id }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.postpone))
+            if (task.startedAt != 0L && !task.pending) {
+                Text(stringResource(R.string.how_did_it_go), style = MaterialTheme.typography.titleSmall)
+                Button(onClick = guarded { onFinish(task.id, "good") }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.finished_good))
+                }
+                OutlinedButton(onClick = guarded { onFinish(task.id, "ok") }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.finished_ok))
+                }
+                OutlinedButton(onClick = guarded { onFinish(task.id, "stopped") }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.finished_stopped))
+                }
+            } else {
+                Button(onClick = guarded { onStart(task.id) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.started))
+                }
+                if (task.pending) {
+                    OutlinedButton(onClick = guarded { postponing = task.id }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.postpone))
+                    }
                 }
             }
         }
         Spacer(Modifier.height(32.dp))
         OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.new_task)) }
+        TextButton(onClick = { recording = true }) { Text(stringResource(R.string.record_now)) }
+        TextButton(onClick = onResults) { Text(stringResource(R.string.results)) }
         TextButton(onClick = onInbox) { Text(stringResource(R.string.inbox_count, inboxCount)) }
         TextButton(onClick = onList) { Text(stringResource(R.string.all_tasks)) }
         TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.settings_title)) }
+    }
+    if (recording) {
+        fun record(type: EventType, value: String = "") {
+            onRecord(type, value)
+            recording = false
+        }
+        AlertDialog(
+            onDismissRequest = { recording = false },
+            title = { Text(stringResource(R.string.how_are_you)) },
+            text = {
+                Column {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        MOODS.forEachIndexed { i, face ->
+                            Text(
+                                face,
+                                style = MaterialTheme.typography.headlineMedium,
+                                modifier = Modifier.clickable { record(EventType.MOOD, "${i + 1}") }.padding(4.dp),
+                            )
+                        }
+                    }
+                    TextButton(onClick = { record(EventType.WOKE) }) { Text(stringResource(R.string.woke_up)) }
+                    TextButton(onClick = { record(EventType.LEFT) }) { Text(stringResource(R.string.left_home)) }
+                }
+            },
+            confirmButton = { TextButton(onClick = { recording = false }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
     postponing?.let { id ->
         var reason by rememberSaveable { mutableStateOf("") }

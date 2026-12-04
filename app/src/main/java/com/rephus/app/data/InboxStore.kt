@@ -7,10 +7,7 @@ import org.json.JSONArray
 class InboxStore(context: Context) {
     private val prefs = context.getSharedPreferences("inbox_v1", Context.MODE_PRIVATE)
 
-    fun all(): List<String> {
-        val array = JSONArray(prefs.getString("items", "[]"))
-        return List(array.length()) { array.getString(it) }
-    }
+    fun all(): List<String> = prefs.readList("items") { array, i -> array.getString(i) }
 
     fun add(item: String) = write(all() + item)
 

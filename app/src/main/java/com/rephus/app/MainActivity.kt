@@ -23,16 +23,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.rephus.app.core.RephusTheme
 import com.rephus.app.data.EXTRA_ALARM
+import com.rephus.app.data.EventLog
 import com.rephus.app.data.InboxStore
 import com.rephus.app.data.TaskStore
 import com.rephus.app.features.inbox.InboxScreen
 import com.rephus.app.features.now.NowScreen
+import com.rephus.app.features.results.ResultsScreen
 import com.rephus.app.features.settings.AboutScreen
 import com.rephus.app.features.settings.SettingsScreen
 import com.rephus.app.features.tasks.TaskEditScreen
 import com.rephus.app.features.tasks.TaskListScreen
 
-private enum class Route { NOW, LIST, EDIT, INBOX, SETTINGS, ABOUT }
+private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, SETTINGS, ABOUT }
 
 /** Entry point: the only place that knows every feature and navigates between them. */
 class MainActivity : ComponentActivity() {
@@ -54,6 +56,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        EventLog(this).opened()
         resumed++
     }
 
@@ -109,6 +112,9 @@ class MainActivity : ComponentActivity() {
                     )
                 },
                 onStart = store::start,
+                onFinish = store::finish,
+                onRecord = { type, value -> EventLog(applicationContext).add(type, value = value) },
+                onResults = { route = Route.RESULTS },
                 onPostpone = store::postpone,
                 onAdd = { editing = 0; draft = ""; draftImportant = false; route = Route.EDIT },
                 onList = { route = Route.LIST },
@@ -133,6 +139,7 @@ class MainActivity : ComponentActivity() {
                     route = Route.NOW
                 },
                 onDelete = { store.delete(it); route = Route.NOW },
+                onDiscard = { draft = ""; route = Route.NOW },
             )
             Route.INBOX -> InboxScreen(
                 items = inbox,
@@ -142,6 +149,11 @@ class MainActivity : ComponentActivity() {
                     editing = 0; draft = item; draftImportant = important; route = Route.EDIT
                 },
             )
+            Route.RESULTS -> {
+                val log = remember { EventLog(applicationContext) }
+                var events by remember { mutableStateOf(log.all()) }
+                ResultsScreen(events, onClear = { log.clear(); events = emptyList() })
+            }
             Route.SETTINGS -> SettingsScreen(version = BuildConfig.VERSION_NAME, onOpenAbout = { route = Route.ABOUT })
             Route.ABOUT -> AboutScreen(version = BuildConfig.VERSION_NAME, buildType = BuildConfig.BUILD_TYPE.uppercase())
         }

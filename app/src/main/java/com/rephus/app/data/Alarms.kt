@@ -25,6 +25,10 @@ private const val RING_FOR = 60_000L
 object Alarms {
     fun schedule(context: Context, task: Task) {
         val manager = context.getSystemService(AlarmManager::class.java)
+        if (task.nextAt <= 0) {
+            manager.cancel(broadcast(context, ACTION_RING, task.id))
+            return
+        }
         if (android.os.Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms()) return
         manager.setAlarmClock(
             AlarmManager.AlarmClockInfo(task.nextAt, open(context, task.id)),

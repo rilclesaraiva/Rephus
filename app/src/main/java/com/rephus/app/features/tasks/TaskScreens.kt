@@ -1,6 +1,10 @@
 package com.rephus.app.features.tasks
 
+import android.content.Context
 import android.text.format.DateFormat
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.AlertDialog
+import java.util.Calendar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -38,9 +42,16 @@ private val AREAS = listOf(
     "work" to R.string.area_work, "study" to R.string.area_study,
 )
 
+/** 12h or 24h, as the phone is set. */
+private fun formatTime(context: Context, hour: Int, minute: Int): String =
+    DateFormat.getTimeFormat(context).format(
+        Calendar.getInstance().apply { set(2000, 0, 1, hour, minute) }.time,
+    )
+
 @Composable
 fun TaskListScreen(tasks: List<Task>, onEdit: (Int) -> Unit) {
     var filter by rememberSaveable { mutableStateOf("") }
+    val context = LocalContext.current
     Page(stringResource(R.string.all_tasks)) {
         @OptIn(ExperimentalLayoutApi::class)
         FlowRow {
@@ -57,7 +68,7 @@ fun TaskListScreen(tasks: List<Task>, onEdit: (Int) -> Unit) {
         tasks.filter { filter.isEmpty() || it.area == filter }.sortedWith(compareBy({ it.hour }, { it.minute })).forEach {
             ListItem(
                 headlineContent = { Text(it.title) },
-                supportingContent = { Text(String.format(Locale.ROOT, "%02d:%02d · %s", it.hour, it.minute, it.firstStep)) },
+                supportingContent = { Text("${formatTime(context, it.hour, it.minute)} · ${it.firstStep}") },
                 modifier = Modifier.clickable { onEdit(it.id) },
             )
         }
@@ -66,7 +77,7 @@ fun TaskListScreen(tasks: List<Task>, onEdit: (Int) -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean, onSave: (Task) -> Unit, onDelete: (Int) -> Unit) {
+fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean, onSave: (Task) -> Unit, onDelete: (Int) -> Unit, onDiscard: () -> Unit) {
     var title by rememberSaveable { mutableStateOf(task?.title ?: initialTitle) }
     var step by rememberSaveable { mutableStateOf(task?.firstStep ?: "") }
     var note by rememberSaveable { mutableStateOf(task?.note ?: "") }
@@ -77,6 +88,22 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
     var days by rememberSaveable { mutableStateOf(ArrayList(task?.days ?: emptySet())) }
     val time = rememberTimePickerState(task?.hour ?: 12, task?.minute ?: 0, DateFormat.is24HourFormat(LocalContext.current))
     val full = Modifier.fillMaxWidth()
+
+    val dirty = title != (task?.title ?: initialTitle) || step != (task?.firstStep ?: "") ||
+        note != (task?.note ?: "") || obstacle != (task?.obstacle ?: "") || plan != (task?.plan ?: "") ||
+        area != (task?.area ?: "") || important != (task?.important ?: initialImportant) ||
+        days.toSet() != (task?.days ?: emptySet<Int>()) ||
+        time.hour != (task?.hour ?: 12) || time.minute != (task?.minute ?: 0)
+    var asking by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = dirty) { asking = true }
+    if (asking) {
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(stringResource(R.string.discard_title)) },
+            confirmButton = { TextButton(onClick = onDiscard) { Text(stringResource(R.string.discard)) } },
+            dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.keep_editing)) } },
+        )
+    }
 
     Page(stringResource(if (task == null) R.string.new_task else R.string.edit_task)) {
         OutlinedTextField(title, { title = it }, full, label = { Text(stringResource(R.string.field_title)) })
