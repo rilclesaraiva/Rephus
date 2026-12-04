@@ -9,7 +9,9 @@ val (maj, min, pat) = appVersion.split(".").map { it.toInt() }
 
 android {
     namespace = "com.rephus.app"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.rephus.app"
