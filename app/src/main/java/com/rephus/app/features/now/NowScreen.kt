@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.rephus.app.R
 import com.rephus.app.core.Page
 import com.rephus.app.data.Task
+import com.rephus.app.data.currentTask
 
 /** Shows one thing only: what is waiting for an answer, or else what comes next. */
 @Composable
@@ -34,9 +35,11 @@ fun NowScreen(
     onPostpone: (Int, String) -> Unit,
     onAdd: () -> Unit,
     onList: () -> Unit,
+    inboxCount: Int,
+    onInbox: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    val task = tasks.filter { it.pending }.minByOrNull { it.nextAt } ?: tasks.minByOrNull { it.nextAt }
+    val task = currentTask(tasks)
     var postponing by rememberSaveable { mutableStateOf<Int?>(null) }
     Page(stringResource(R.string.now_title)) {
         if (alarmsBlocked) {
@@ -56,6 +59,10 @@ fun NowScreen(
             Text(task.title, style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(12.dp))
             Text(task.firstStep, style = MaterialTheme.typography.headlineMedium)
+            if (task.plan.isNotBlank()) {
+                Spacer(Modifier.height(16.dp))
+                Text(stringResource(R.string.if_then, task.obstacle, task.plan))
+            }
             if (task.note.isNotBlank()) {
                 Spacer(Modifier.height(16.dp))
                 Text(stringResource(R.string.your_note), style = MaterialTheme.typography.titleSmall)
@@ -77,6 +84,7 @@ fun NowScreen(
         }
         Spacer(Modifier.height(32.dp))
         OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.new_task)) }
+        TextButton(onClick = onInbox) { Text(stringResource(R.string.inbox_count, inboxCount)) }
         TextButton(onClick = onList) { Text(stringResource(R.string.all_tasks)) }
         TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.settings_title)) }
     }

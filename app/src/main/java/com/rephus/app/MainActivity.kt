@@ -23,14 +23,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.rephus.app.core.RephusTheme
 import com.rephus.app.data.EXTRA_ALARM
+import com.rephus.app.data.InboxStore
 import com.rephus.app.data.TaskStore
+import com.rephus.app.features.inbox.InboxScreen
 import com.rephus.app.features.now.NowScreen
 import com.rephus.app.features.settings.AboutScreen
 import com.rephus.app.features.settings.SettingsScreen
 import com.rephus.app.features.tasks.TaskEditScreen
 import com.rephus.app.features.tasks.TaskListScreen
 
-private enum class Route { NOW, LIST, EDIT, SETTINGS, ABOUT }
+private enum class Route { NOW, LIST, EDIT, INBOX, SETTINGS, ABOUT }
 
 /** Entry point: the only place that knows every feature and navigates between them. */
 class MainActivity : ComponentActivity() {
@@ -81,6 +83,11 @@ class MainActivity : ComponentActivity() {
         val waiting = route == Route.NOW && tasks.any { it.pending }
         LaunchedEffect(waiting) { if (!waiting) overLockScreen(false) }
 
+        val inboxStore = remember { InboxStore(applicationContext) }
+        var inbox by remember { mutableStateOf(inboxStore.all()) }
+        var draft by rememberSaveable { mutableStateOf("") }
+        var draftImportant by rememberSaveable { mutableStateOf(false) }
+
         var permissionAnswers by remember { mutableIntStateOf(0) }
         val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
             permissionAnswers++
@@ -103,19 +110,37 @@ class MainActivity : ComponentActivity() {
                 },
                 onStart = store::start,
                 onPostpone = store::postpone,
-                onAdd = { editing = 0; route = Route.EDIT },
+                onAdd = { editing = 0; draft = ""; draftImportant = false; route = Route.EDIT },
                 onList = { route = Route.LIST },
+                inboxCount = inbox.size,
+                onInbox = { route = Route.INBOX },
                 onOpenSettings = { route = Route.SETTINGS },
             )
-            Route.LIST -> TaskListScreen(tasks) { editing = it; route = Route.EDIT }
+            Route.LIST -> TaskListScreen(tasks) { editing = it; draft = ""; route = Route.EDIT }
             Route.EDIT -> TaskEditScreen(
                 task = tasks.firstOrNull { it.id == editing },
+                initialTitle = draft,
+                initialImportant = draftImportant,
                 onSave = {
                     store.add(it)
+                    // A captured item only leaves the inbox once its task is saved.
+                    if (draft.isNotEmpty()) {
+                        inboxStore.remove(draft)
+                        inbox = inboxStore.all()
+                        draft = ""
+                    }
                     if (Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     route = Route.NOW
                 },
                 onDelete = { store.delete(it); route = Route.NOW },
+            )
+            Route.INBOX -> InboxScreen(
+                items = inbox,
+                onCapture = { inboxStore.add(it); inbox = inboxStore.all() },
+                onRemove = { inboxStore.remove(it); inbox = inboxStore.all() },
+                onSchedule = { item, important ->
+                    editing = 0; draft = item; draftImportant = important; route = Route.EDIT
+                },
             )
             Route.SETTINGS -> SettingsScreen(version = BuildConfig.VERSION_NAME, onOpenAbout = { route = Route.ABOUT })
             Route.ABOUT -> AboutScreen(version = BuildConfig.VERSION_NAME, buildType = BuildConfig.BUILD_TYPE.uppercase())

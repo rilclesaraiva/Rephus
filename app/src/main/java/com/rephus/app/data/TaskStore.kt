@@ -3,7 +3,6 @@ package com.rephus.app.data
 import android.content.Context
 import android.content.SharedPreferences
 import org.json.JSONArray
-import org.json.JSONObject
 import java.time.ZoneId
 
 /** Tasks as JSON on the device. Every change also updates the alarm. Format version: 1. */
@@ -12,7 +11,7 @@ class TaskStore(private val context: Context) {
 
     fun all(): List<Task> {
         val array = JSONArray(prefs.getString("tasks", "[]"))
-        return List(array.length()) { read(array.getJSONObject(it)) }
+        return List(array.length()) { taskFromJson(array.getJSONObject(it)) }
     }
 
     fun find(id: Int) = all().firstOrNull { it.id == id }
@@ -65,24 +64,7 @@ class TaskStore(private val context: Context) {
 
     private fun write(tasks: List<Task>) {
         val array = JSONArray()
-        tasks.forEach {
-            array.put(
-                JSONObject()
-                    .put("id", it.id).put("title", it.title).put("firstStep", it.firstStep).put("note", it.note)
-                    .put("hour", it.hour).put("minute", it.minute).put("days", JSONArray(it.days.sorted()))
-                    .put("nextAt", it.nextAt).put("pending", it.pending)
-                    .put("postponed", it.postponed).put("lastReason", it.lastReason),
-            )
-        }
+        tasks.forEach { array.put(it.toJson()) }
         prefs.edit().putString("tasks", array.toString()).apply()
-    }
-
-    private fun read(o: JSONObject): Task {
-        val days = o.getJSONArray("days")
-        return Task(
-            o.getInt("id"), o.getString("title"), o.getString("firstStep"), o.getString("note"),
-            o.getInt("hour"), o.getInt("minute"), List(days.length()) { days.getInt(it) }.toSet(),
-            o.getLong("nextAt"), o.getBoolean("pending"), o.getInt("postponed"), o.getString("lastReason"),
-        )
     }
 }

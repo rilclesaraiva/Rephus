@@ -30,5 +30,16 @@ class TaskTest {
         assertEquals(ms(at(7, 11)), next.nextAt)
     }
 
+    @Test fun tasksSavedByTheFirstFormatStillLoad() {
+        val old = lunch.toJson().apply { listOf("area", "important", "obstacle", "plan").forEach { remove(it) } }
+        assertEquals(lunch, taskFromJson(org.json.JSONObject(old.toString())))
+    }
+
+    @Test fun importantPendingTaskComesFirst() {
+        val a = lunch.copy(pending = true, nextAt = 1)
+        val b = lunch.copy(id = 2, pending = true, nextAt = 2, important = true)
+        assertEquals(b, currentTask(listOf(a, b)))
+    }
+
     @Test fun oneOffEndsWhenStarted() = assertNull(lunch.copy(days = emptySet()).started(0, zone))
 }

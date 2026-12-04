@@ -7,9 +7,9 @@ Last updated: December 4, 2026
 ## What the app does with data
 The current development build has no account, ads, analytics or trackers, and does not ask for network access.
 
-What you type (tasks, first steps, notes and postponement reasons) and the task times are stored only on your device. Android cloud backup is disabled for the app. Deleting a task removes it; uninstalling the app removes everything. A one-off task is removed when you mark it as started.
+What you type (tasks, first steps, notes, obstacles and plans, areas, inbox items and postponement reasons) and the task times are stored only on your device. Android cloud backup is disabled for the app. Deleting a task removes it; uninstalling the app removes everything. A one-off task is removed when you mark it as started.
 
-Alarm notifications show the task, first step and note, and may appear on the lock screen.
+Alarm notifications show the task, first step, plan and note, and may appear on the lock screen.
 
 Permissions: notifications, exact alarms and full-screen alarms (to ring on time), and start on boot (to restore alarms after a restart).
 

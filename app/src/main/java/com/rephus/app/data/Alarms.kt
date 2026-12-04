@@ -54,7 +54,7 @@ object Alarms {
         fun action(label: Int, intent: PendingIntent) =
             Notification.Action.Builder(icon, context.getString(label), intent).build()
 
-        val text = listOf(task.firstStep, task.note).filter { it.isNotBlank() }.joinToString("\n")
+        val text = listOf(task.firstStep, task.plan, task.note).filter { it.isNotBlank() }.joinToString("\n")
         val notification = Notification.Builder(context, CHANNEL)
             .setSmallIcon(icon)
             .setContentTitle(task.title)

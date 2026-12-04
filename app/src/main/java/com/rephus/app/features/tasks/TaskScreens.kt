@@ -33,11 +33,28 @@ import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
 
+private val AREAS = listOf(
+    "personal" to R.string.area_personal, "home" to R.string.area_home,
+    "work" to R.string.area_work, "study" to R.string.area_study,
+)
+
 @Composable
 fun TaskListScreen(tasks: List<Task>, onEdit: (Int) -> Unit) {
+    var filter by rememberSaveable { mutableStateOf("") }
     Page(stringResource(R.string.all_tasks)) {
+        @OptIn(ExperimentalLayoutApi::class)
+        FlowRow {
+            AREAS.forEach { (key, label) ->
+                FilterChip(
+                    selected = filter == key,
+                    onClick = { filter = if (filter == key) "" else key },
+                    label = { Text(stringResource(label)) },
+                    modifier = Modifier.padding(end = 8.dp),
+                )
+            }
+        }
         if (tasks.isEmpty()) Text(stringResource(R.string.now_empty))
-        tasks.sortedWith(compareBy({ it.hour }, { it.minute })).forEach {
+        tasks.filter { filter.isEmpty() || it.area == filter }.sortedWith(compareBy({ it.hour }, { it.minute })).forEach {
             ListItem(
                 headlineContent = { Text(it.title) },
                 supportingContent = { Text(String.format(Locale.ROOT, "%02d:%02d · %s", it.hour, it.minute, it.firstStep)) },
@@ -49,10 +66,14 @@ fun TaskListScreen(tasks: List<Task>, onEdit: (Int) -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun TaskEditScreen(task: Task?, onSave: (Task) -> Unit, onDelete: (Int) -> Unit) {
-    var title by rememberSaveable { mutableStateOf(task?.title ?: "") }
+fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean, onSave: (Task) -> Unit, onDelete: (Int) -> Unit) {
+    var title by rememberSaveable { mutableStateOf(task?.title ?: initialTitle) }
     var step by rememberSaveable { mutableStateOf(task?.firstStep ?: "") }
     var note by rememberSaveable { mutableStateOf(task?.note ?: "") }
+    var obstacle by rememberSaveable { mutableStateOf(task?.obstacle ?: "") }
+    var plan by rememberSaveable { mutableStateOf(task?.plan ?: "") }
+    var area by rememberSaveable { mutableStateOf(task?.area ?: "") }
+    var important by rememberSaveable { mutableStateOf(task?.important ?: initialImportant) }
     var days by rememberSaveable { mutableStateOf(ArrayList(task?.days ?: emptySet())) }
     val time = rememberTimePickerState(task?.hour ?: 12, task?.minute ?: 0, DateFormat.is24HourFormat(LocalContext.current))
     val full = Modifier.fillMaxWidth()
@@ -61,6 +82,19 @@ fun TaskEditScreen(task: Task?, onSave: (Task) -> Unit, onDelete: (Int) -> Unit)
         OutlinedTextField(title, { title = it }, full, label = { Text(stringResource(R.string.field_title)) })
         OutlinedTextField(step, { step = it }, full, label = { Text(stringResource(R.string.field_step)) })
         OutlinedTextField(note, { note = it }, full, label = { Text(stringResource(R.string.field_note)) })
+        OutlinedTextField(obstacle, { obstacle = it }, full, label = { Text(stringResource(R.string.field_obstacle)) })
+        OutlinedTextField(plan, { plan = it }, full, label = { Text(stringResource(R.string.field_plan)) })
+        FlowRow {
+            AREAS.forEach { (key, label) ->
+                FilterChip(
+                    selected = area == key,
+                    onClick = { area = if (area == key) "" else key },
+                    label = { Text(stringResource(label)) },
+                    modifier = Modifier.padding(end = 8.dp),
+                )
+            }
+        }
+        FilterChip(important, { important = !important }, label = { Text(stringResource(R.string.important)) })
         Spacer(Modifier.height(16.dp))
         TimeInput(time)
         Text(stringResource(R.string.repeat_hint))
@@ -76,10 +110,11 @@ fun TaskEditScreen(task: Task?, onSave: (Task) -> Unit, onDelete: (Int) -> Unit)
             }
         }
         Button(
-            enabled = title.isNotBlank() && step.isNotBlank(),
+            enabled = title.isNotBlank() && step.isNotBlank() && obstacle.isBlank() == plan.isBlank(),
             modifier = full,
             onClick = {
-                onSave(Task(task?.id ?: 0, title.trim(), step.trim(), note.trim(), time.hour, time.minute, days.toSet()))
+                onSave(Task(task?.id ?: 0, title.trim(), step.trim(), note.trim(), time.hour, time.minute, days.toSet(),
+                    area = area, important = important, obstacle = obstacle.trim(), plan = plan.trim()))
             },
         ) { Text(stringResource(R.string.save)) }
         if (task != null) TextButton(onClick = { onDelete(task.id) }) { Text(stringResource(R.string.delete)) }

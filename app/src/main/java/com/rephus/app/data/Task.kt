@@ -17,6 +17,10 @@ data class Task(
     val pending: Boolean = false,
     val postponed: Int = 0,
     val lastReason: String = "",
+    val area: String = "",
+    val important: Boolean = false,
+    val obstacle: String = "",
+    val plan: String = "",
 )
 
 const val POSTPONE_MINUTES = 15L

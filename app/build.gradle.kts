@@ -56,4 +56,5 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.activity:activity-compose:1.13.0")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303") // Android only ships stubs to unit tests
 }

@@ -37,4 +37,22 @@
     <string name="repeat_hint">Repeat on (none selected = once)</string>
     <string name="save">Save</string>
     <string name="delete">Delete</string>
+    <string name="inbox">Inbox</string>
+    <string name="inbox_count">Inbox (%1$d)</string>
+    <string name="capture_hint">What is on your mind?</string>
+    <string name="capture">Keep</string>
+    <string name="important">Important</string>
+    <string name="urgent">Urgent</string>
+    <string name="make_task">Make it a task</string>
+    <string name="advice_do">Do it now or give it the next free time.</string>
+    <string name="advice_plan">Give it a day and time before it becomes urgent.</string>
+    <string name="advice_small">Make it as small as possible, or say no.</string>
+    <string name="advice_drop">Consider deleting it.</string>
+    <string name="field_obstacle">What may get in the way?</string>
+    <string name="field_plan">If that happens, I will…</string>
+    <string name="if_then">If this happens: %1$s\nI will: %2$s</string>
+    <string name="area_personal">Personal</string>
+    <string name="area_home">Home</string>
+    <string name="area_work">Work</string>
+    <string name="area_study">Studies</string>
 </resources>

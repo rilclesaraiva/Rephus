@@ -36,4 +36,22 @@
     <string name="repeat_hint">Repetir em (nenhum dia = uma vez)</string>
     <string name="save">Salvar</string>
     <string name="delete">Excluir</string>
+    <string name="inbox">Caixa de entrada</string>
+    <string name="inbox_count">Caixa de entrada (%1$d)</string>
+    <string name="capture_hint">O que está na sua cabeça?</string>
+    <string name="capture">Guardar</string>
+    <string name="important">Importante</string>
+    <string name="urgent">Urgente</string>
+    <string name="make_task">Virar tarefa</string>
+    <string name="advice_do">Faça agora ou dê o próximo horário livre.</string>
+    <string name="advice_plan">Marque dia e hora antes que vire urgência.</string>
+    <string name="advice_small">Faça o menor possível, ou diga não.</string>
+    <string name="advice_drop">Pense em apagar.</string>
+    <string name="field_obstacle">O que pode atrapalhar?</string>
+    <string name="field_plan">Se isso acontecer, eu vou…</string>
+    <string name="if_then">Se acontecer: %1$s\nEu vou: %2$s</string>
+    <string name="area_personal">Pessoal</string>
+    <string name="area_home">Casa</string>
+    <string name="area_work">Trabalho</string>
+    <string name="area_study">Estudos</string>
 </resources>
