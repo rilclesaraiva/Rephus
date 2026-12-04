@@ -1,6 +1,5 @@
 <resources>
     <string name="now_title">Agora</string>
-    <string name="now_empty">Nada aqui ainda. As tarefas chegam numa próxima versão.</string>
     <string name="settings_title">Ajustes</string>
     <string name="about_section">Sobre</string>
     <string name="about_title">Sobre o Rephus</string>
@@ -16,4 +15,25 @@
     <string name="terms">Termos de uso</string>
     <string name="licenses">Licenças e atribuições</string>
     <string name="support">Quer apoiar o projeto? Entre no repositório do projeto.</string>
+    <string name="now_empty">Nenhuma tarefa ainda. Crie a primeira.</string>
+    <string name="alarm_channel">Alarmes de tarefas</string>
+    <string name="started">Comecei</string>
+    <string name="postpone">Adiar</string>
+    <string name="postpone_15">Adiar 15 min</string>
+    <string name="why_postpone">Por que vai adiar?</string>
+    <string name="cancel">Cancelar</string>
+    <string name="alarms_blocked">As notificações estão desligadas, então os alarmes não aparecem.</string>
+    <string name="allow">Permitir</string>
+    <string name="next_at">Próxima: %1$s</string>
+    <string name="your_note">Seu recado</string>
+    <string name="postponed_info">Adiada %1$d vez(es). Último motivo: %2$s</string>
+    <string name="new_task">Nova tarefa</string>
+    <string name="edit_task">Editar tarefa</string>
+    <string name="all_tasks">Todas as tarefas</string>
+    <string name="field_title">Tarefa</string>
+    <string name="field_step">Primeiro passo</string>
+    <string name="field_note">Recado pra você (opcional)</string>
+    <string name="repeat_hint">Repetir em (nenhum dia = uma vez)</string>
+    <string name="save">Salvar</string>
+    <string name="delete">Excluir</string>
 </resources>

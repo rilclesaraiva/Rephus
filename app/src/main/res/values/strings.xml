@@ -1,7 +1,6 @@
 <resources>
     <string name="app_name" translatable="false">Rephus</string>
     <string name="now_title">Now</string>
-    <string name="now_empty">Nothing here yet. Tasks are coming in a next version.</string>
     <string name="settings_title">Settings</string>
     <string name="about_section">About</string>
     <string name="about_title">About Rephus</string>
@@ -17,4 +16,25 @@
     <string name="terms">Terms of use</string>
     <string name="licenses">Licenses and attributions</string>
     <string name="support">Want to support the project? Visit the project repository.</string>
+    <string name="now_empty">No tasks yet. Create the first one.</string>
+    <string name="alarm_channel">Task alarms</string>
+    <string name="started">Started</string>
+    <string name="postpone">Postpone</string>
+    <string name="postpone_15">Postpone 15 min</string>
+    <string name="why_postpone">Why are you postponing?</string>
+    <string name="cancel">Cancel</string>
+    <string name="alarms_blocked">Notifications are off, so alarms will not show.</string>
+    <string name="allow">Allow</string>
+    <string name="next_at">Next: %1$s</string>
+    <string name="your_note">Your note</string>
+    <string name="postponed_info">Postponed %1$d time(s). Last reason: %2$s</string>
+    <string name="new_task">New task</string>
+    <string name="edit_task">Edit task</string>
+    <string name="all_tasks">All tasks</string>
+    <string name="field_title">Task</string>
+    <string name="field_step">First step</string>
+    <string name="field_note">Note to yourself (optional)</string>
+    <string name="repeat_hint">Repeat on (none selected = once)</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
 </resources>

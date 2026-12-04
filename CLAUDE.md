@@ -137,7 +137,8 @@ Um módulo `app`. `MainActivity` é a entrada e faz a navegação entre features
 - Outra pessoa acompanhando/cobrando (04/12/2026): o mantenedor quer só ele e o app.
 
 ## Contexto atual
-- Foco: v0.1 — tarefa com hora, primeiro passo e repetição; tela "Agora" com uma coisa só; alarme que volta até "Comecei" ou "Adiar" (com motivo); recado em texto para si mesmo no alarme.
+- Foco: v0.1 implementada, aguardando vistoria no aparelho — tarefa com hora, primeiro passo e repetição; tela "Agora" com uma coisa só; alarme que volta até "Comecei" ou "Adiar" (com motivo); recado em texto para si mesmo no alarme.
 - Pendente antes do primeiro release: aviso de atualização e Sistema → Atualizações (seção 9 da estrutura); foto do desenvolvedor no Sobre; ícone animado é opcional.
+- Ícone: 4 opções enviadas em 04/12/2026, aguardando escolha.
 - Depois da v0.1: gravação de voz, resumo semanal, estudo/faculdade/decisões.
 

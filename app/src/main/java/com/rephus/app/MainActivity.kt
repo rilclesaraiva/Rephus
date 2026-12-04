@@ -1,44 +1,124 @@
 package com.rephus.app
 
+import android.Manifest
+import android.app.NotificationManager
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.rephus.app.core.RephusTheme
+import com.rephus.app.data.EXTRA_ALARM
+import com.rephus.app.data.TaskStore
 import com.rephus.app.features.now.NowScreen
 import com.rephus.app.features.settings.AboutScreen
 import com.rephus.app.features.settings.SettingsScreen
+import com.rephus.app.features.tasks.TaskEditScreen
+import com.rephus.app.features.tasks.TaskListScreen
 
-private enum class Route { NOW, SETTINGS, ABOUT }
+private enum class Route { NOW, LIST, EDIT, SETTINGS, ABOUT }
 
 /** Entry point: the only place that knows every feature and navigates between them. */
 class MainActivity : ComponentActivity() {
+    private var alarmOpened by mutableIntStateOf(0)
+    private var resumed by mutableIntStateOf(0)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent {
-            RephusTheme {
-                var route by rememberSaveable { mutableStateOf(Route.NOW) }
-                BackHandler(enabled = route != Route.NOW) {
-                    route = if (route == Route.ABOUT) Route.SETTINGS else Route.NOW
-                }
-                when (route) {
-                    Route.NOW -> NowScreen(onOpenSettings = { route = Route.SETTINGS })
-                    Route.SETTINGS -> SettingsScreen(
-                        version = BuildConfig.VERSION_NAME,
-                        onOpenAbout = { route = Route.ABOUT },
+        handle(intent)
+        TaskStore(this).rescheduleAll()
+        setContent { RephusTheme { App() } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handle(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumed++
+    }
+
+    private fun handle(intent: Intent) {
+        if (!intent.getBooleanExtra(EXTRA_ALARM, false)) return
+        alarmOpened++
+        overLockScreen(true)
+    }
+
+    private fun overLockScreen(on: Boolean) {
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(on)
+            setTurnScreenOn(on)
+        }
+    }
+
+    @Composable
+    private fun App() {
+        val store = remember { TaskStore(applicationContext) }
+        var tasks by remember { mutableStateOf(store.all()) }
+        DisposableEffect(store) { onDispose(store.observe { tasks = store.all() }) }
+
+        var route by rememberSaveable { mutableStateOf(Route.NOW) }
+        var editing by rememberSaveable { mutableIntStateOf(0) }
+        LaunchedEffect(alarmOpened) { if (alarmOpened > 0) route = Route.NOW }
+        // Stay above the lock screen only while something is waiting on the Now screen.
+        val waiting = route == Route.NOW && tasks.any { it.pending }
+        LaunchedEffect(waiting) { if (!waiting) overLockScreen(false) }
+
+        var permissionAnswers by remember { mutableIntStateOf(0) }
+        val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+            permissionAnswers++
+        }
+        val blocked = remember(resumed, permissionAnswers) {
+            !getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+        }
+
+        BackHandler(enabled = route != Route.NOW) {
+            route = if (route == Route.ABOUT) Route.SETTINGS else Route.NOW
+        }
+        when (route) {
+            Route.NOW -> NowScreen(
+                tasks = tasks,
+                alarmsBlocked = blocked,
+                onFixAlarms = {
+                    startActivity(
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
                     )
-                    Route.ABOUT -> AboutScreen(
-                        version = BuildConfig.VERSION_NAME,
-                        buildType = BuildConfig.BUILD_TYPE.uppercase(),
-                    )
-                }
-            }
+                },
+                onStart = store::start,
+                onPostpone = store::postpone,
+                onAdd = { editing = 0; route = Route.EDIT },
+                onList = { route = Route.LIST },
+                onOpenSettings = { route = Route.SETTINGS },
+            )
+            Route.LIST -> TaskListScreen(tasks) { editing = it; route = Route.EDIT }
+            Route.EDIT -> TaskEditScreen(
+                task = tasks.firstOrNull { it.id == editing },
+                onSave = {
+                    store.add(it)
+                    if (Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    route = Route.NOW
+                },
+                onDelete = { store.delete(it); route = Route.NOW },
+            )
+            Route.SETTINGS -> SettingsScreen(version = BuildConfig.VERSION_NAME, onOpenAbout = { route = Route.ABOUT })
+            Route.ABOUT -> AboutScreen(version = BuildConfig.VERSION_NAME, buildType = BuildConfig.BUILD_TYPE.uppercase())
         }
     }
 }

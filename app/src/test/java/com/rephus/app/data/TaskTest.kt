@@ -1,0 +1,34 @@
+package com.rephus.app.data
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.ZoneId
+import java.time.ZonedDateTime
+
+class TaskTest {
+    private val zone = ZoneId.of("America/Sao_Paulo")
+    private fun at(day: Int, hour: Int, minute: Int = 0) = ZonedDateTime.of(2026, 12, day, hour, minute, 0, 0, zone)
+    private fun ms(time: ZonedDateTime) = time.toInstant().toEpochMilli()
+    private val lunch = Task(1, "Lunch", "Cook rice", "", 11, 0, setOf(1, 5)) // Monday and Friday
+
+    @Test fun sameDayWhenTimeIsAhead() = assertEquals(at(4, 11), nextOccurrence(at(4, 9), 11, 0, setOf(5)))
+
+    @Test fun skipsToNextSelectedDay() = assertEquals(at(7, 11), nextOccurrence(at(4, 11), 11, 0, setOf(1, 5)))
+
+    @Test fun oneOffGoesToTomorrow() = assertEquals(at(5, 8), nextOccurrence(at(4, 9), 8, 0, emptySet()))
+
+    @Test fun ringsAgainSoonerAfterTwoPostponements() {
+        assertEquals(5 * 60_000L, lunch.rung(0).nextAt)
+        assertEquals(2 * 60_000L, lunch.copy(postponed = 2).rung(0).nextAt)
+        assertTrue(lunch.rung(0).pending)
+    }
+
+    @Test fun startingEarlySkipsThatOccurrence() {
+        val next = lunch.copy(nextAt = ms(at(4, 11))).started(ms(at(4, 10)), zone)!!
+        assertEquals(ms(at(7, 11)), next.nextAt)
+    }
+
+    @Test fun oneOffEndsWhenStarted() = assertNull(lunch.copy(days = emptySet()).started(0, zone))
+}

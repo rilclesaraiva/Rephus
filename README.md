@@ -1,15 +1,15 @@
 # Rephus
 
-A life manager that keeps nudging you until you start. **Early development: not usable yet.**
+A life manager that keeps nudging you until you start. **Early development: no public release yet.**
 
-## Planned for the first version
-- Tasks with a time, a first step and repetition
+## Features
+- Tasks with a time, a first step and weekly repetition
 - A "Now" screen showing one thing at a time
 - An alarm that comes back until you choose "Started" or "Postpone" (with a reason)
 - Your own note to yourself shown with the alarm
 
 ## Privacy
-Rephus has no account, ads or analytics. The current build requests no network permission. See the [privacy policy](docs/privacy.md).
+Rephus has no account, ads or analytics. Tasks stay on your device and the current build requests no network permission. It asks for notification, exact alarm, full-screen alarm and start-on-boot permissions. See the [privacy policy](docs/privacy.md).
 
 ## 🤖 Built with AI ("vibe coding")
 

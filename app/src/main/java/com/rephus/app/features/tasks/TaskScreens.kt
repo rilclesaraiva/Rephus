@@ -1,0 +1,87 @@
+package com.rephus.app.features.tasks
+
+import android.text.format.DateFormat
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.rephus.app.R
+import com.rephus.app.core.Page
+import com.rephus.app.data.Task
+import java.time.DayOfWeek
+import java.time.format.TextStyle
+import java.util.Locale
+
+@Composable
+fun TaskListScreen(tasks: List<Task>, onEdit: (Int) -> Unit) {
+    Page(stringResource(R.string.all_tasks)) {
+        if (tasks.isEmpty()) Text(stringResource(R.string.now_empty))
+        tasks.sortedWith(compareBy({ it.hour }, { it.minute })).forEach {
+            ListItem(
+                headlineContent = { Text(it.title) },
+                supportingContent = { Text(String.format(Locale.ROOT, "%02d:%02d · %s", it.hour, it.minute, it.firstStep)) },
+                modifier = Modifier.clickable { onEdit(it.id) },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun TaskEditScreen(task: Task?, onSave: (Task) -> Unit, onDelete: (Int) -> Unit) {
+    var title by rememberSaveable { mutableStateOf(task?.title ?: "") }
+    var step by rememberSaveable { mutableStateOf(task?.firstStep ?: "") }
+    var note by rememberSaveable { mutableStateOf(task?.note ?: "") }
+    var days by rememberSaveable { mutableStateOf(ArrayList(task?.days ?: emptySet())) }
+    val time = rememberTimePickerState(task?.hour ?: 12, task?.minute ?: 0, DateFormat.is24HourFormat(LocalContext.current))
+    val full = Modifier.fillMaxWidth()
+
+    Page(stringResource(if (task == null) R.string.new_task else R.string.edit_task)) {
+        OutlinedTextField(title, { title = it }, full, label = { Text(stringResource(R.string.field_title)) })
+        OutlinedTextField(step, { step = it }, full, label = { Text(stringResource(R.string.field_step)) })
+        OutlinedTextField(note, { note = it }, full, label = { Text(stringResource(R.string.field_note)) })
+        Spacer(Modifier.height(16.dp))
+        TimeInput(time)
+        Text(stringResource(R.string.repeat_hint))
+        FlowRow {
+            DayOfWeek.entries.forEach { day ->
+                val selected = day.value in days
+                FilterChip(
+                    selected = selected,
+                    onClick = { days = ArrayList(if (selected) days - day.value else days + day.value) },
+                    label = { Text(day.getDisplayName(TextStyle.SHORT, Locale.getDefault())) },
+                    modifier = Modifier.padding(end = 8.dp),
+                )
+            }
+        }
+        Button(
+            enabled = title.isNotBlank() && step.isNotBlank(),
+            modifier = full,
+            onClick = {
+                onSave(Task(task?.id ?: 0, title.trim(), step.trim(), note.trim(), time.hour, time.minute, days.toSet()))
+            },
+        ) { Text(stringResource(R.string.save)) }
+        if (task != null) TextButton(onClick = { onDelete(task.id) }) { Text(stringResource(R.string.delete)) }
+    }
+}
