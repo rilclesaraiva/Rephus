@@ -1,1 +1,51 @@
 # Rephus
+
+A life manager that keeps nudging you until you start. **Early development: not usable yet.**
+
+## Planned for the first version
+- Tasks with a time, a first step and repetition
+- A "Now" screen showing one thing at a time
+- An alarm that comes back until you choose "Started" or "Postpone" (with a reason)
+- Your own note to yourself shown with the alarm
+
+## Privacy
+Rephus has no account, ads or analytics. The current build requests no network permission. See the [privacy policy](docs/privacy.md).
+
+## 🤖 Built with AI ("vibe coding")
+
+In the spirit of transparency: **Rephus is developed with heavy use of AI.**
+Most of the code is written by [Claude](https://claude.ai) (Anthropic) under the
+direction of the human maintainer, a workflow often called *vibe coding*.
+We take care that it doesn't turn into AI slop:
+
+- **The maintainer decides, the AI executes.** Every feature starts from a real
+  need, and every build is tested on real devices before the next round.
+- **Written rules the AI has to follow.** [`CLAUDE.md`](CLAUDE.md) sets the
+  architecture, privacy limits and process, and is updated with every decision.
+- **Tests and automated builds.** Every change goes through GitHub Actions,
+  and a failing test means no build.
+- **No release without approval.** Nothing is published without the
+  maintainer's explicit approval.
+- **Honest changelogs.** [`CHANGELOG.md`](CHANGELOG.md) says what changed,
+  including what is still broken.
+
+If AI-assisted code is a concern for you, now you know, and you are welcome to
+read every line. Found something careless? Please [open an issue](../../issues).
+
+## Installation
+There is no public release yet.
+
+## License
+[GPL-3.0](LICENSE)
+
+## Legal
+[Privacy](https://rilclesaraiva.github.io/Rephus/privacy) · [Terms](https://rilclesaraiva.github.io/Rephus/terms) · [Licenses](https://rilclesaraiva.github.io/Rephus/licenses)
+
+## ☕ Support the project
+
+Rephus is free and maintained independently. If it's useful to you, you can
+support its development with a coffee:
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/saraivarilcle)
+
+**Contact:** [saraivarilcle@gmail.com](mailto:saraivarilcle@gmail.com)

@@ -1,0 +1,19 @@
+<resources>
+    <string name="now_title">Agora</string>
+    <string name="now_empty">Nada aqui ainda. As tarefas chegam numa próxima versão.</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="about_section">Sobre</string>
+    <string name="about_title">Sobre o Rephus</string>
+    <string name="version_label">Versão %1$s</string>
+    <string name="about_description">Um app em desenvolvimento para ajudar a começar o que você vive adiando.</string>
+    <string name="developer">Desenvolvedor</string>
+    <string name="project">Projeto</string>
+    <string name="source_code">Código-fonte</string>
+    <string name="whats_new">Novidades</string>
+    <string name="report_problem">Reportar um problema</string>
+    <string name="legal">Legal</string>
+    <string name="privacy">Política de privacidade</string>
+    <string name="terms">Termos de uso</string>
+    <string name="licenses">Licenças e atribuições</string>
+    <string name="support">Quer apoiar o projeto? Entre no repositório do projeto.</string>
+</resources>

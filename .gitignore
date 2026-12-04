@@ -1,0 +1,11 @@
+*.iml
+.gradle/
+.idea/
+.kotlin/
+build/
+local.properties
+.env
+*.p12
+*.jks
+*.keystore
+*-github-secrets.txt

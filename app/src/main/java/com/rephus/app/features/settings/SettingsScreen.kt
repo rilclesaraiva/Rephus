@@ -1,0 +1,22 @@
+package com.rephus.app.features.settings
+
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.rephus.app.R
+import com.rephus.app.core.Page
+
+@Composable
+fun SettingsScreen(version: String, onOpenAbout: () -> Unit) {
+    Page(stringResource(R.string.settings_title)) {
+        Text(stringResource(R.string.about_section))
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.about_title)) },
+            supportingContent = { Text(stringResource(R.string.version_label, version)) },
+            modifier = Modifier.clickable(onClick = onOpenAbout),
+        )
+    }
+}
