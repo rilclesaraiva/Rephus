@@ -75,4 +75,16 @@
     <string name="average_left">Usual departure (14 days): %1$s</string>
     <string name="clear_history">Delete history</string>
     <string name="clear_history_ask">Delete all logged history? Tasks are kept.</string>
+    <string name="restart_title">Just this one</string>
+    <string name="show_all">Show everything</string>
+    <string name="routines">Routines</string>
+    <string name="on_waking">On waking</string>
+    <string name="wake_hint">The one thing to do first (empty = none)</string>
+    <string name="leaving_today">Leaving today at</string>
+    <string name="prep_minutes">Minutes to get ready</string>
+    <string name="get_ready">Get ready to leave</string>
+    <string name="remind_me">Remind me</string>
+    <string name="going_to_bed">Going to bed</string>
+    <string name="bed_hint">First step to put the phone away</string>
+    <string name="remind_daily">Remind me every day</string>
 </resources>

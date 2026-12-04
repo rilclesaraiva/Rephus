@@ -74,4 +74,16 @@
     <string name="average_left">Costuma sair (14 dias): %1$s</string>
     <string name="clear_history">Apagar histórico</string>
     <string name="clear_history_ask">Apagar todo o histórico registrado? As tarefas ficam.</string>
+    <string name="restart_title">Só esta</string>
+    <string name="show_all">Ver tudo</string>
+    <string name="routines">Rotinas</string>
+    <string name="on_waking">Ao acordar</string>
+    <string name="wake_hint">A primeira coisa a fazer (vazio = nenhuma)</string>
+    <string name="leaving_today">Hoje saio às</string>
+    <string name="prep_minutes">Minutos pra se arrumar</string>
+    <string name="get_ready">Se arrumar pra sair</string>
+    <string name="remind_me">Me lembrar</string>
+    <string name="going_to_bed">Ir dormir</string>
+    <string name="bed_hint">Primeiro passo pra largar o celular</string>
+    <string name="remind_daily">Me lembrar todo dia</string>
 </resources>

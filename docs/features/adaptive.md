@@ -1,6 +1,6 @@
 # Adaptive behaviour (design notes)
 
-Status: only the event log, finishing, the mood diary and the results screen exist. Everything else is an idea under study, not a promise.
+Status: the event log, finishing, the mood diary, the results screen, restart mode and the three routines exist. Everything else is an idea under study, not a promise.
 
 ## Loop
 Log what happens, notice patterns, change one thing, tell the person (with undo), check whether it helped, revert if not. Rules first, on the device.
@@ -11,8 +11,11 @@ Log what happens, notice patterns, change one thing, tell the person (with undo)
 - A "my day changed" action replans; outside causes do not count as failure.
 - Wake and sleep times come from the person's own logs, not from a fixed profile.
 
+## Current rules (first values, to be tuned with use)
+- Restart mode: 6 unanswered alarms, or an unanswered alarm 2 days old.
+- Leaving: rings the chosen minutes before departure; at once if that moment has passed.
+
 ## Under study
-- Anchor routines: waking, leaving home, going to bed.
 - Care tasks by interval ("every X days").
 - Optional water reminders (off by default).
 - Optional weather check to suggest preparing earlier (off by default; chosen city, no GPS).

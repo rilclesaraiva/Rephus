@@ -15,6 +15,26 @@ class EventsTest {
         type,
     )
 
+    @Test fun sixUnansweredAlarmsStartRestartMode() {
+        val rings = List(6) { event(EventType.RING, 4, 8, it * 5) }
+        val now = rings.last().at
+        assertEquals(false, needsRestart(rings.take(5), now))
+        assertEquals(true, needsRestart(rings, now))
+        assertEquals(false, needsRestart(rings + event(EventType.START, 4, 9), now))
+    }
+
+    @Test fun twoDaysWithoutAnswerStartRestartMode() {
+        val ring = listOf(event(EventType.RING, 1, 8))
+        assertEquals(true, needsRestart(ring, event(EventType.OPEN, 3, 8).at))
+        assertEquals(false, needsRestart(emptyList(), 0))
+    }
+
+    @Test fun getReadyCountsBackFromDeparture() {
+        val now = java.time.ZonedDateTime.of(2026, 12, 4, 14, 30, 0, 0, brazil)
+        assertEquals(now.withHour(14).withMinute(0), getReadyAt(now, 14, 45, 45))
+        assertEquals(now.plusDays(1).withHour(7).withMinute(15), getReadyAt(now, 8, 0, 45))
+    }
+
     @Test fun lineKeepsEverything() {
         val original = event(EventType.POSTPONE, 4, 23, 30).copy(taskId = 3, title = "A \"b\"", value = "rain\nlate")
         assertEquals(original, eventFromLine(original.toLine()))

@@ -9,6 +9,7 @@ A life manager that keeps nudging you until you start. **Early development: no p
 - Your own note to yourself shown with the alarm
 - An inbox sorted by importance and urgency, areas, and if-then plans for obstacles
 - A log of what you start and finish, a mood diary and a results screen
+- Routines for waking, leaving and bedtime, and a restart mode that shows one thing only
 
 Why these: [methods and their limits](docs/features/methods.md). Rephus is not a medical treatment.
 

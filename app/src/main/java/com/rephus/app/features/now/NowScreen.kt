@@ -45,6 +45,9 @@ fun NowScreen(
     onFinish: (Int, String) -> Unit,
     onRecord: (EventType, String) -> Unit,
     onResults: () -> Unit,
+    restart: Boolean,
+    onShowAll: () -> Unit,
+    onRoutines: () -> Unit,
     onPostpone: (Int, String) -> Unit,
     onAdd: () -> Unit,
     onList: () -> Unit,
@@ -59,6 +62,20 @@ fun NowScreen(
     val shownAt = remember(task?.id, task?.pending, task?.startedAt) { SystemClock.elapsedRealtime() }
     fun guarded(action: () -> Unit): () -> Unit = {
         if (SystemClock.elapsedRealtime() - shownAt > 700) action()
+    }
+    // Restart mode: only the first thing, with no past and no future.
+    if (restart && task != null && task.startedAt == 0L) {
+        Page(stringResource(R.string.restart_title)) {
+            Text(task.title, style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(12.dp))
+            Text(task.firstStep, style = MaterialTheme.typography.headlineMedium)
+            Spacer(Modifier.height(32.dp))
+            Button(onClick = guarded { onStart(task.id) }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.started))
+            }
+            TextButton(onClick = onShowAll) { Text(stringResource(R.string.show_all)) }
+        }
+        return
     }
     Page(stringResource(R.string.now_title)) {
         if (alarmsBlocked) {
@@ -118,6 +135,7 @@ fun NowScreen(
         OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.new_task)) }
         TextButton(onClick = { recording = true }) { Text(stringResource(R.string.record_now)) }
         TextButton(onClick = onResults) { Text(stringResource(R.string.results)) }
+        TextButton(onClick = onRoutines) { Text(stringResource(R.string.routines)) }
         TextButton(onClick = onInbox) { Text(stringResource(R.string.inbox_count, inboxCount)) }
         TextButton(onClick = onList) { Text(stringResource(R.string.all_tasks)) }
         TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.settings_title)) }

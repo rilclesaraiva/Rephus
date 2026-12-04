@@ -16,10 +16,11 @@ class TaskStore(private val context: Context) {
     fun find(id: Int) = all().firstOrNull { it.id == id }
 
     /** New or edited task: schedules it from now. */
-    fun add(task: Task) {
+    fun add(task: Task): Int {
         val id = if (task.id != 0) task.id else (all().maxOfOrNull { it.id } ?: 0) + 1
         Alarms.dismiss(context, id)
         put(task.copy(id = id).scheduled(System.currentTimeMillis(), ZoneId.systemDefault()))
+        return id
     }
 
     fun delete(id: Int) {

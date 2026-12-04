@@ -11,6 +11,8 @@
 - Provisional icon with a muscular Sisyphus.
 - "Finished" with how it went, a mood diary, "I woke up" and "I left home".
 - Results screen: 17-week map, 7-day average chart, usual wake-up and departure times, and delete history.
+- Restart mode: after unanswered alarms, the Now screen shows only the first thing.
+- Routines for waking up, leaving today and going to bed.
 
 ### Fixed
 - A double tap can no longer mark the next task.

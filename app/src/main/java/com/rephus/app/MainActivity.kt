@@ -21,20 +21,25 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import com.rephus.app.core.RephusTheme
 import com.rephus.app.data.EXTRA_ALARM
 import com.rephus.app.data.EventLog
+import com.rephus.app.data.EventType
 import com.rephus.app.data.InboxStore
+import com.rephus.app.data.Routines
+import com.rephus.app.data.needsRestart
 import com.rephus.app.data.TaskStore
 import com.rephus.app.features.inbox.InboxScreen
 import com.rephus.app.features.now.NowScreen
 import com.rephus.app.features.results.ResultsScreen
+import com.rephus.app.features.routines.RoutinesScreen
 import com.rephus.app.features.settings.AboutScreen
 import com.rephus.app.features.settings.SettingsScreen
 import com.rephus.app.features.tasks.TaskEditScreen
 import com.rephus.app.features.tasks.TaskListScreen
 
-private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, SETTINGS, ABOUT }
+private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, ABOUT }
 
 /** Entry point: the only place that knows every feature and navigates between them. */
 class MainActivity : ComponentActivity() {
@@ -91,6 +96,16 @@ class MainActivity : ComponentActivity() {
         var draft by rememberSaveable { mutableStateOf("") }
         var draftImportant by rememberSaveable { mutableStateOf(false) }
 
+        var showAll by remember { mutableStateOf(false) }
+        val restart = remember(tasks, resumed) {
+            needsRestart(EventLog(applicationContext).all(), System.currentTimeMillis())
+        }
+        LaunchedEffect(restart) { if (!restart) showAll = false }
+        val routines = remember { Routines(applicationContext) }
+        val wakeTitle = stringResource(R.string.on_waking)
+        val leaveTitle = stringResource(R.string.get_ready)
+        val bedTitle = stringResource(R.string.going_to_bed)
+
         var permissionAnswers by remember { mutableIntStateOf(0) }
         val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
             permissionAnswers++
@@ -113,7 +128,13 @@ class MainActivity : ComponentActivity() {
                 },
                 onStart = store::start,
                 onFinish = store::finish,
-                onRecord = { type, value -> EventLog(applicationContext).add(type, value = value) },
+                onRecord = { type, value ->
+                    EventLog(applicationContext).add(type, value = value)
+                    if (type == EventType.WOKE) routines.wokeUp(wakeTitle)
+                },
+                restart = restart && !showAll,
+                onShowAll = { showAll = true },
+                onRoutines = { route = Route.ROUTINES },
                 onResults = { route = Route.RESULTS },
                 onPostpone = store::postpone,
                 onAdd = { editing = 0; draft = ""; draftImportant = false; route = Route.EDIT },
@@ -149,6 +170,22 @@ class MainActivity : ComponentActivity() {
                     editing = 0; draft = item; draftImportant = important; route = Route.EDIT
                 },
             )
+            Route.ROUTINES -> {
+                // Saving an anchor may need to ask for notifications, then shows the Now screen.
+                fun saved() {
+                    if (Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    route = Route.NOW
+                }
+                RoutinesScreen(
+                    wakeStep = routines.wakeStep,
+                    bedtimeStep = routines.bedtimeStep,
+                    onWake = { routines.saveWakeStep(it); saved() },
+                    onLeave = { step, hour, minute, prep ->
+                        routines.leaveAt(leaveTitle, step, hour, minute, prep); saved()
+                    },
+                    onBedtime = { step, hour, minute -> routines.bedtime(bedTitle, step, hour, minute); saved() },
+                )
+            }
             Route.RESULTS -> {
                 val log = remember { EventLog(applicationContext) }
                 var events by remember { mutableStateOf(log.all()) }
