@@ -87,4 +87,13 @@
     <string name="going_to_bed">Going to bed</string>
     <string name="bed_hint">First step to put the phone away</string>
     <string name="remind_daily">Remind me every day</string>
+    <string name="flexible">The app may change the time</string>
+    <string name="free_time">Free time</string>
+    <string name="free_hint">When you are usually free. A task the app may move only goes to a window that covers all its days.</string>
+    <string name="free_from">From</string>
+    <string name="free_to">To</string>
+    <string name="add_free">Add free time</string>
+    <string name="moved_notice">I moved “%1$s” from %2$s to %3$s: it did not happen in the last 3 days it rang.</string>
+    <string name="keep_move">OK</string>
+    <string name="undo_move">Go back and stop moving it</string>
 </resources>

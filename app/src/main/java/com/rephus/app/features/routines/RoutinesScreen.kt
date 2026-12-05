@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -23,7 +25,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.rephus.app.R
+import com.rephus.app.core.DayChips
 import com.rephus.app.core.Page
+import com.rephus.app.core.dayName
+import com.rephus.app.core.formatTime
+import com.rephus.app.data.FreeWindow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,8 +39,15 @@ fun RoutinesScreen(
     onWake: (String) -> Unit,
     onLeave: (String, Int, Int, Int) -> Unit,
     onBedtime: (String, Int, Int) -> Unit,
+    windows: List<FreeWindow>,
+    onAddWindow: (FreeWindow) -> Unit,
+    onRemoveWindow: (FreeWindow) -> Unit,
 ) {
-    val is24 = DateFormat.is24HourFormat(LocalContext.current)
+    val context = LocalContext.current
+    val is24 = DateFormat.is24HourFormat(context)
+    var freeDays by rememberSaveable { mutableStateOf(ArrayList<Int>()) }
+    val freeFrom = rememberTimePickerState(18, 0, is24)
+    val freeTo = rememberTimePickerState(20, 0, is24)
     var wake by rememberSaveable { mutableStateOf(wakeStep) }
     var leaveStep by rememberSaveable { mutableStateOf("") }
     var prep by rememberSaveable { mutableStateOf("45") }
@@ -67,6 +80,37 @@ fun RoutinesScreen(
         Button(enabled = bed.isNotBlank(), onClick = { onBedtime(bed.trim(), bedTime.hour, bedTime.minute) }) {
             Text(stringResource(R.string.remind_daily))
         }
+
+        Title(R.string.free_time)
+        Text(stringResource(R.string.free_hint))
+        windows.forEach { window ->
+            ListItem(
+                headlineContent = {
+                    Text(
+                        formatTime(context, window.from / 60, window.from % 60) + " – " +
+                            formatTime(context, window.to / 60, window.to % 60),
+                    )
+                },
+                supportingContent = { Text(window.days.sorted().joinToString { dayName(it) }) },
+                trailingContent = {
+                    TextButton(onClick = { onRemoveWindow(window) }) { Text(stringResource(R.string.delete)) }
+                },
+            )
+        }
+        DayChips(freeDays) { day -> freeDays = ArrayList(if (day in freeDays) freeDays - day else freeDays + day) }
+        Text(stringResource(R.string.free_from))
+        TimeInput(freeFrom)
+        Text(stringResource(R.string.free_to))
+        TimeInput(freeTo)
+        val from = freeFrom.hour * 60 + freeFrom.minute
+        val to = freeTo.hour * 60 + freeTo.minute
+        Button(
+            enabled = freeDays.isNotEmpty() && to - from >= 30,
+            onClick = {
+                onAddWindow(FreeWindow(freeDays.toSet(), from, to))
+                freeDays = ArrayList()
+            },
+        ) { Text(stringResource(R.string.add_free)) }
     }
 }
 

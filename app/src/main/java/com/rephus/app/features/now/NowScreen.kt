@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.rephus.app.R
 import com.rephus.app.core.Page
+import com.rephus.app.core.formatTime
 import com.rephus.app.data.Task
 import com.rephus.app.data.currentTask
 
@@ -54,6 +55,8 @@ fun NowScreen(
     inboxCount: Int,
     onInbox: () -> Unit,
     onOpenSettings: () -> Unit,
+    onKeepMove: (Int) -> Unit,
+    onUndoMove: (Int) -> Unit,
 ) {
     val task = currentTask(tasks)
     var postponing by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -81,6 +84,20 @@ fun NowScreen(
         if (alarmsBlocked) {
             Text(stringResource(R.string.alarms_blocked), color = MaterialTheme.colorScheme.error)
             TextButton(onClick = onFixAlarms) { Text(stringResource(R.string.allow)) }
+        }
+        // The app says what it changed by itself, one change at a time.
+        tasks.firstOrNull { it.movedFrom >= 0 && !it.movedSeen }?.let { moved ->
+            val context = LocalContext.current
+            Text(
+                stringResource(
+                    R.string.moved_notice, moved.title,
+                    formatTime(context, moved.movedFrom / 60, moved.movedFrom % 60),
+                    formatTime(context, moved.hour, moved.minute),
+                ),
+            )
+            TextButton(onClick = { onKeepMove(moved.id) }) { Text(stringResource(R.string.keep_move)) }
+            TextButton(onClick = { onUndoMove(moved.id) }) { Text(stringResource(R.string.undo_move)) }
+            Spacer(Modifier.height(24.dp))
         }
         if (task == null) {
             Text(stringResource(R.string.now_empty))

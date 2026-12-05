@@ -22,6 +22,10 @@ data class Task(
     val obstacle: String = "",
     val plan: String = "",
     val startedAt: Long = 0, // not zero while the task is being done
+    val flexible: Boolean = false, // the app may change the time
+    val movedFrom: Int = -1, // minute of the day before the app moved it; -1 if it never did
+    val movedSeen: Boolean = false,
+    val since: Long = 0, // history before this moment is about another time or task
 )
 
 const val POSTPONE_MINUTES = 15L

@@ -1,6 +1,6 @@
 # Adaptive behaviour (design notes)
 
-Status: the event log, finishing, the mood diary, the results screen, restart mode and the three routines exist. Everything else is an idea under study, not a promise.
+Status: the event log, finishing, the mood diary, the results screen, restart mode, the three routines, free time windows and the first moving rule exist. Everything else is an idea under study, not a promise.
 
 ## Loop
 Log what happens, notice patterns, change one thing, tell the person (with undo), check whether it helped, revert if not. Rules first, on the device.
@@ -13,6 +13,7 @@ Log what happens, notice patterns, change one thing, tell the person (with undo)
 
 ## Current rules (first values, to be tuned with use)
 - Restart mode: 6 unanswered alarms, or an unanswered alarm 2 days old.
+- Moving: only repeating tasks marked as movable, and only into a free window covering all their days. After 3 alarm days in a row without a start within 30 minutes, the time changes (preferring the hour with most starts). The app says so; going back also stops further moves. It runs when the app is opened, and a task with an alarm waiting is not moved.
 - Leaving: rings the chosen minutes before departure; at once if that moment has passed.
 
 ## Under study

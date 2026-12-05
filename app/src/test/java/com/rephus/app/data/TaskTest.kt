@@ -31,7 +31,7 @@ class TaskTest {
     }
 
     @Test fun tasksSavedByTheFirstFormatStillLoad() {
-        val old = lunch.toJson().apply { listOf("area", "important", "obstacle", "plan", "startedAt").forEach { remove(it) } }
+        val old = lunch.toJson().apply { listOf("area", "important", "obstacle", "plan", "startedAt", "flexible", "movedFrom", "movedSeen", "since").forEach { remove(it) } }
         assertEquals(lunch, taskFromJson(org.json.JSONObject(old.toString())))
     }
 

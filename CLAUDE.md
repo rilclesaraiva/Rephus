@@ -142,6 +142,6 @@ Um módulo `app`. `MainActivity` é a entrada e faz a navegação entre features
 - Ícone: opção 1 (bronze) escolhida; versão com Sísifo musculoso aplicada em 04/12/2026 como provisória.
 - Métodos e evidências: `docs/features/methods.md`. Métodos novos entram lá, com fonte e força da evidência.
 - Registro de eventos (`events.jsonl`, uma linha por evento) é a base da adaptação: mudar o formato exige migração testada.
-- Desenho adaptativo combinado: `docs/features/adaptive.md`. Modo recomeço e rotinas (acordar, sair, dormir) feitos, aguardando vistoria. Próximo: horários livres e primeiras regras de adaptação. Nunca escrever problemas pessoais do mantenedor no repositório (é público).
+- Desenho adaptativo combinado: `docs/features/adaptive.md`. Modo recomeço, rotinas (acordar, sair, dormir), horários livres e primeira regra de mover tarefa feitos, aguardando vistoria. Próximo: aviso de atualização, ou o que a vistoria pedir. Nunca escrever problemas pessoais do mantenedor no repositório (é público).
 - Depois da v0.1: gravação de voz, resumo semanal, estudo/faculdade/decisões.
 

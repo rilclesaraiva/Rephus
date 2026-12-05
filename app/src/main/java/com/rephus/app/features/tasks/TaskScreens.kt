@@ -1,10 +1,8 @@
 package com.rephus.app.features.tasks
 
-import android.content.Context
 import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.AlertDialog
-import java.util.Calendar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -31,22 +29,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.rephus.app.R
+import com.rephus.app.core.DayChips
+import com.rephus.app.core.formatTime
 import com.rephus.app.core.Page
 import com.rephus.app.data.Task
-import java.time.DayOfWeek
-import java.time.format.TextStyle
-import java.util.Locale
 
 private val AREAS = listOf(
     "personal" to R.string.area_personal, "home" to R.string.area_home,
     "work" to R.string.area_work, "study" to R.string.area_study,
 )
-
-/** 12h or 24h, as the phone is set. */
-private fun formatTime(context: Context, hour: Int, minute: Int): String =
-    DateFormat.getTimeFormat(context).format(
-        Calendar.getInstance().apply { set(2000, 0, 1, hour, minute) }.time,
-    )
 
 @Composable
 fun TaskListScreen(tasks: List<Task>, onEdit: (Int) -> Unit) {
@@ -86,13 +77,14 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
     var area by rememberSaveable { mutableStateOf(task?.area ?: "") }
     var important by rememberSaveable { mutableStateOf(task?.important ?: initialImportant) }
     var days by rememberSaveable { mutableStateOf(ArrayList(task?.days ?: emptySet())) }
+    var flexible by rememberSaveable { mutableStateOf(task?.flexible ?: false) }
     val time = rememberTimePickerState(task?.hour ?: 12, task?.minute ?: 0, DateFormat.is24HourFormat(LocalContext.current))
     val full = Modifier.fillMaxWidth()
 
     val dirty = title != (task?.title ?: initialTitle) || step != (task?.firstStep ?: "") ||
         note != (task?.note ?: "") || obstacle != (task?.obstacle ?: "") || plan != (task?.plan ?: "") ||
         area != (task?.area ?: "") || important != (task?.important ?: initialImportant) ||
-        days.toSet() != (task?.days ?: emptySet<Int>()) ||
+        days.toSet() != (task?.days ?: emptySet<Int>()) || flexible != (task?.flexible ?: false) ||
         time.hour != (task?.hour ?: 12) || time.minute != (task?.minute ?: 0)
     var asking by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = dirty) { asking = true }
@@ -125,23 +117,18 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
         Spacer(Modifier.height(16.dp))
         TimeInput(time)
         Text(stringResource(R.string.repeat_hint))
-        FlowRow {
-            DayOfWeek.entries.forEach { day ->
-                val selected = day.value in days
-                FilterChip(
-                    selected = selected,
-                    onClick = { days = ArrayList(if (selected) days - day.value else days + day.value) },
-                    label = { Text(day.getDisplayName(TextStyle.SHORT, Locale.getDefault())) },
-                    modifier = Modifier.padding(end = 8.dp),
-                )
-            }
+        DayChips(days) { day -> days = ArrayList(if (day in days) days - day else days + day) }
+        // Only repeating tasks: the rule needs several days of the same task.
+        if (days.isNotEmpty()) {
+            FilterChip(flexible, { flexible = !flexible }, label = { Text(stringResource(R.string.flexible)) })
         }
         Button(
             enabled = title.isNotBlank() && step.isNotBlank() && obstacle.isBlank() == plan.isBlank(),
             modifier = full,
             onClick = {
                 onSave(Task(task?.id ?: 0, title.trim(), step.trim(), note.trim(), time.hour, time.minute, days.toSet(),
-                    area = area, important = important, obstacle = obstacle.trim(), plan = plan.trim()))
+                    area = area, important = important, obstacle = obstacle.trim(), plan = plan.trim(),
+                    flexible = flexible && days.isNotEmpty()))
             },
         ) { Text(stringResource(R.string.save)) }
         if (task != null) TextButton(onClick = { onDelete(task.id) }) { Text(stringResource(R.string.delete)) }

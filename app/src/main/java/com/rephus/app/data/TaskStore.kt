@@ -19,7 +19,8 @@ class TaskStore(private val context: Context) {
     fun add(task: Task): Int {
         val id = if (task.id != 0) task.id else (all().maxOfOrNull { it.id } ?: 0) + 1
         Alarms.dismiss(context, id)
-        put(task.copy(id = id).scheduled(System.currentTimeMillis(), ZoneId.systemDefault()))
+        val now = System.currentTimeMillis()
+        put(task.copy(id = id, since = now).scheduled(now, ZoneId.systemDefault()))
         return id
     }
 
@@ -58,6 +59,38 @@ class TaskStore(private val context: Context) {
         Alarms.dismiss(context, id)
         put(task.postpone(System.currentTimeMillis(), reason))
         log.add(EventType.POSTPONE, task, reason)
+    }
+
+    /** Moves the flexible tasks that keep not happening to a free time. */
+    fun adapt() {
+        val windows = FreeTimeStore(context).all()
+        if (windows.isEmpty()) return
+        val events = log.all()
+        val now = System.currentTimeMillis()
+        val zone = ZoneId.systemDefault()
+        all().forEach { old ->
+            val tasks = all()
+            val minute = newTimeFor(old, tasks, windows, events, now, zone) ?: return@forEach
+            val moved = old.movedTo(minute, events, now, zone)
+            put(moved)
+            log.add(EventType.MOVE, moved, "${old.hour * 60 + old.minute}>$minute")
+        }
+    }
+
+    fun keepMove(id: Int) {
+        find(id)?.let { put(it.copy(movedSeen = true)) }
+    }
+
+    /** Back to the old time, and the app stops moving this task. */
+    fun undoMove(id: Int) {
+        val task = find(id)?.takeIf { it.movedFrom >= 0 } ?: return
+        Alarms.dismiss(context, id)
+        val back = task.copy(
+            hour = task.movedFrom / 60, minute = task.movedFrom % 60,
+            flexible = false, movedFrom = -1, movedSeen = false,
+        )
+        put(back.scheduled(System.currentTimeMillis(), ZoneId.systemDefault()))
+        log.add(EventType.MOVE, back, "undo")
     }
 
     /** After a reboot, app update or clock change. Overdue alarms fire right away. */

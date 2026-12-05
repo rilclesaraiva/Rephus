@@ -26,6 +26,7 @@ import com.rephus.app.core.RephusTheme
 import com.rephus.app.data.EXTRA_ALARM
 import com.rephus.app.data.EventLog
 import com.rephus.app.data.EventType
+import com.rephus.app.data.FreeTimeStore
 import com.rephus.app.data.InboxStore
 import com.rephus.app.data.Routines
 import com.rephus.app.data.needsRestart
@@ -62,6 +63,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         EventLog(this).opened()
+        TaskStore(this).adapt()
         resumed++
     }
 
@@ -142,6 +144,8 @@ class MainActivity : ComponentActivity() {
                 inboxCount = inbox.size,
                 onInbox = { route = Route.INBOX },
                 onOpenSettings = { route = Route.SETTINGS },
+                onKeepMove = store::keepMove,
+                onUndoMove = store::undoMove,
             )
             Route.LIST -> TaskListScreen(tasks) { editing = it; draft = ""; route = Route.EDIT }
             Route.EDIT -> TaskEditScreen(
@@ -176,7 +180,12 @@ class MainActivity : ComponentActivity() {
                     if (Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     route = Route.NOW
                 }
+                val freeStore = remember { FreeTimeStore(applicationContext) }
+                var windows by remember { mutableStateOf(freeStore.all()) }
                 RoutinesScreen(
+                    windows = windows,
+                    onAddWindow = { freeStore.add(it); windows = freeStore.all(); store.adapt() },
+                    onRemoveWindow = { freeStore.remove(it); windows = freeStore.all() },
                     wakeStep = routines.wakeStep,
                     bedtimeStep = routines.bedtimeStep,
                     onWake = { routines.saveWakeStep(it); saved() },

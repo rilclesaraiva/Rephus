@@ -86,4 +86,13 @@
     <string name="going_to_bed">Ir dormir</string>
     <string name="bed_hint">Primeiro passo pra largar o celular</string>
     <string name="remind_daily">Me lembrar todo dia</string>
+    <string name="flexible">O app pode mudar o horário</string>
+    <string name="free_time">Horários livres</string>
+    <string name="free_hint">Quando você costuma estar livre. Uma tarefa que o app pode mover só vai para um horário que cubra todos os dias dela.</string>
+    <string name="free_from">Das</string>
+    <string name="free_to">Até</string>
+    <string name="add_free">Adicionar horário livre</string>
+    <string name="moved_notice">Mudei “%1$s” de %2$s para %3$s: não rolou nos últimos 3 dias em que tocou.</string>
+    <string name="keep_move">Ok</string>
+    <string name="undo_move">Voltar e não mudar mais</string>
 </resources>
