@@ -19,6 +19,7 @@
 - Optional water tracking with a daily goal and gentle reminders (off by default).
 - "My day changed" puts off the rest of today without counting against you.
 - Suggestions for a smaller first step and for days heavier than usual.
+- "Days without" counters, a meal and delivery-spending log, and a weekly comparison on Results.
 
 ### Fixed
 - A double tap can no longer mark the next task.

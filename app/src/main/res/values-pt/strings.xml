@@ -118,4 +118,22 @@
     <string name="heavy_day">%1$d tarefas hoje; você costuma começar %2$d.</string>
     <string name="lighten">Hoje só as importantes</string>
     <string name="keep_all">Manter todas</string>
+    <string name="free_days">Dias sem</string>
+    <string name="habit_count">%1$d dias limpos no total · %2$d seguidos</string>
+    <string name="slipped">Recaí hoje</string>
+    <string name="undo_slip">Desfazer a recaída de hoje</string>
+    <string name="habit_hint">Do que você quer ficar longe?</string>
+    <string name="habit_add">Contar a partir de hoje</string>
+    <string name="habit_remove">Excluir “%1$s” e a contagem?</string>
+    <string name="food">Refeições e delivery</string>
+    <string name="last_meal">Última refeição registrada há %1$d h</string>
+    <string name="ate_now">Comi agora</string>
+    <string name="delivery_total">Delivery: %1$s em 7 dias · %2$s no mês</string>
+    <string name="delivery_amount">Quanto gastou no delivery agora</string>
+    <string name="week_title">Últimos 7 dias (os 7 anteriores)</string>
+    <string name="week_starts">Começadas: %1$d (%2$d)</string>
+    <string name="week_finishes">Terminadas: %1$d (%2$d)</string>
+    <string name="week_good">Foram bem: %1$d (%2$d)</string>
+    <string name="week_postponed">Adiadas: %1$d (%2$d)</string>
+    <string name="week_opened">Dias em que abriu o app: %1$d (%2$d)</string>
 </resources>

@@ -36,6 +36,10 @@ import java.time.LocalDate
 import java.time.ZoneId
 import com.rephus.app.data.TaskStore
 import com.rephus.app.data.Water
+import com.rephus.app.data.HabitStore
+import com.rephus.app.data.spentSince
+import com.rephus.app.features.care.HabitsSection
+import com.rephus.app.features.care.FoodSection
 import com.rephus.app.features.care.CareScreen
 import com.rephus.app.features.care.WaterSection
 import com.rephus.app.features.inbox.InboxScreen
@@ -220,6 +224,10 @@ class MainActivity : ComponentActivity() {
                 val water = remember { Water(applicationContext) }
                 val plan = remember(changed, resumed) { water.plan() }
                 val drunk = remember(changed, resumed) { water.drunkToday() }
+                val habitStore = remember { HabitStore(applicationContext) }
+                val habits = remember(changed) { habitStore.all() }
+                val careLog = remember { EventLog(applicationContext) }
+                val history = remember(changed, resumed) { careLog.all() }
                 CareScreen {
                     WaterSection(
                         plan, drunk,
@@ -228,6 +236,21 @@ class MainActivity : ComponentActivity() {
                             if (it.on && Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
                         },
                         onDrink = { water.drink(); changed++ },
+                    )
+                    HabitsSection(
+                        habits,
+                        onAdd = { habitStore.add(it); changed++ },
+                        onSlip = { habitStore.toggleSlip(it); changed++ },
+                        onRemove = { habitStore.remove(it); changed++ },
+                    )
+                    val today = LocalDate.now()
+                    FoodSection(
+                        lastMealHours = history.lastOrNull { it.type == EventType.MEAL }
+                            ?.let { (System.currentTimeMillis() - it.at) / 3_600_000 },
+                        week = spentSince(history, today.minusDays(6)),
+                        month = spentSince(history, today.withDayOfMonth(1)),
+                        onMeal = { careLog.add(EventType.MEAL); changed++ },
+                        onSpend = { careLog.add(EventType.SPEND, value = it.toString()); changed++ },
                     )
                 }
             }

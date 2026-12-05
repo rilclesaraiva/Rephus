@@ -23,8 +23,6 @@ Log what happens, notice patterns, change one thing, tell the person (with undo)
 ## Under study
 - Optional weather check to suggest preparing earlier (off by default; chosen city, no GPS).
 - Optional intervention over other apps, with levels, an ignore list, category-based tolerance and a short "I need it now" exit.
-- Days free of a habit, counted as a total and not only as a streak.
-- Meal and delivery-spending awareness.
 
 ## Cautions
 Mood next to behaviour shows coincidence, not cause. Weather forecasts can be wrong. Rephus is not a medical treatment.

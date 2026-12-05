@@ -32,6 +32,7 @@ import com.rephus.app.data.Event
 import com.rephus.app.data.EventType
 import com.rephus.app.data.averageMinute
 import com.rephus.app.data.startsPerDay
+import com.rephus.app.data.week
 import com.rephus.app.data.weeklyAverage
 import java.time.LocalDate
 import java.time.LocalTime
@@ -53,6 +54,17 @@ fun ResultsScreen(events: List<Event>, onClear: () -> Unit) {
     val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
 
     Page(stringResource(R.string.results)) {
+        val now = remember(events) { week(events, today) }
+        val before = remember(events) { week(events, today.minusDays(7)) }
+        Text(stringResource(R.string.week_title), style = MaterialTheme.typography.titleMedium)
+        listOf(
+            R.string.week_starts to (now.starts to before.starts),
+            R.string.week_finishes to (now.finishes to before.finishes),
+            R.string.week_good to (now.good to before.good),
+            R.string.week_postponed to (now.postponed to before.postponed),
+            R.string.week_opened to (now.daysOpened to before.daysOpened),
+        ).forEach { (label, values) -> Text(stringResource(label, values.first, values.second)) }
+        Spacer(Modifier.height(24.dp))
         Text(stringResource(R.string.map_title))
         // Columns are weeks starting on Monday; the last one is the current week.
         val first = today.minusDays(today.dayOfWeek.value - 1L).minusWeeks(WEEKS - 1L)

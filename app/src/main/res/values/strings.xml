@@ -119,4 +119,22 @@
     <string name="heavy_day">%1$d tasks today; you usually start %2$d.</string>
     <string name="lighten">Only the important ones today</string>
     <string name="keep_all">Keep all</string>
+    <string name="free_days">Days without</string>
+    <string name="habit_count">%1$d clean days in total · %2$d in a row</string>
+    <string name="slipped">I slipped today</string>
+    <string name="undo_slip">Undo today\'s slip</string>
+    <string name="habit_hint">What do you want to stay away from?</string>
+    <string name="habit_add">Start counting today</string>
+    <string name="habit_remove">Delete “%1$s” and its count?</string>
+    <string name="food">Meals and delivery</string>
+    <string name="last_meal">Last meal logged %1$d h ago</string>
+    <string name="ate_now">I just ate</string>
+    <string name="delivery_total">Delivery: %1$s in 7 days · %2$s this month</string>
+    <string name="delivery_amount">Amount spent on delivery now</string>
+    <string name="week_title">Last 7 days (the 7 before)</string>
+    <string name="week_starts">Started: %1$d (%2$d)</string>
+    <string name="week_finishes">Finished: %1$d (%2$d)</string>
+    <string name="week_good">Went well: %1$d (%2$d)</string>
+    <string name="week_postponed">Postponed: %1$d (%2$d)</string>
+    <string name="week_opened">Days you opened the app: %1$d (%2$d)</string>
 </resources>
