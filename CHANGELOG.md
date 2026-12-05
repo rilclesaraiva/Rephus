@@ -14,6 +14,7 @@
 - Restart mode: after unanswered alarms, the Now screen shows only the first thing.
 - Routines for waking up, leaving today and going to bed.
 - Free time windows, and tasks the app may move: after three alarm days in a row without starting, it changes the time, says so and lets you go back.
+- Tasks that repeat every so many days, counted from when you last did them.
 
 ### Fixed
 - A double tap can no longer mark the next task.

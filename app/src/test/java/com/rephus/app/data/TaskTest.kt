@@ -31,8 +31,23 @@ class TaskTest {
     }
 
     @Test fun tasksSavedByTheFirstFormatStillLoad() {
-        val old = lunch.toJson().apply { listOf("area", "important", "obstacle", "plan", "startedAt", "flexible", "movedFrom", "movedSeen", "since").forEach { remove(it) } }
+        val old = lunch.toJson().apply { listOf("area", "important", "obstacle", "plan", "startedAt", "flexible", "movedFrom", "movedSeen", "since", "every").forEach { remove(it) } }
         assertEquals(lunch, taskFromJson(org.json.JSONObject(old.toString())))
+    }
+
+    private val nails = Task(3, "Nails", "Get the clipper", "", 20, 0, emptySet(), every = 10)
+
+    @Test fun intervalCountsFromTheDayItWasStarted() {
+        val done = nails.copy(pending = true).begin(ms(at(4, 22)), zone)
+        assertEquals(ms(at(14, 20)), done.nextAt)
+        assertEquals(done.copy(startedAt = 0), done.finish())
+    }
+
+    @Test fun editingKeepsTheDayAnIntervalTaskIsWaitingFor() {
+        val old = nails.copy(nextAt = ms(at(14, 20)))
+        val edited = nails.copy(note = "new", nextAt = ms(at(4, 20)))
+        assertEquals(ms(at(14, 20)), edited.keepingDayOf(old, ms(at(4, 9))).nextAt)
+        assertEquals(ms(at(4, 20)), edited.copy(every = 5).keepingDayOf(old, ms(at(4, 9))).nextAt)
     }
 
     @Test fun importantPendingTaskComesFirst() {

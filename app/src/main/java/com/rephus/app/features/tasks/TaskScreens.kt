@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -27,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.rephus.app.R
 import com.rephus.app.core.DayChips
@@ -59,7 +61,10 @@ fun TaskListScreen(tasks: List<Task>, onEdit: (Int) -> Unit) {
         tasks.filter { filter.isEmpty() || it.area == filter }.sortedWith(compareBy({ it.hour }, { it.minute })).forEach {
             ListItem(
                 headlineContent = { Text(it.title) },
-                supportingContent = { Text("${formatTime(context, it.hour, it.minute)} · ${it.firstStep}") },
+                supportingContent = {
+                    val interval = if (it.every > 0) stringResource(R.string.every_days, it.every) + " · " else ""
+                    Text("${formatTime(context, it.hour, it.minute)} · $interval${it.firstStep}")
+                },
                 modifier = Modifier.clickable { onEdit(it.id) },
             )
         }
@@ -78,6 +83,7 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
     var important by rememberSaveable { mutableStateOf(task?.important ?: initialImportant) }
     var days by rememberSaveable { mutableStateOf(ArrayList(task?.days ?: emptySet())) }
     var flexible by rememberSaveable { mutableStateOf(task?.flexible ?: false) }
+    var every by rememberSaveable { mutableStateOf(task?.every?.takeIf { it > 0 }?.toString() ?: "") }
     val time = rememberTimePickerState(task?.hour ?: 12, task?.minute ?: 0, DateFormat.is24HourFormat(LocalContext.current))
     val full = Modifier.fillMaxWidth()
 
@@ -85,6 +91,7 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
         note != (task?.note ?: "") || obstacle != (task?.obstacle ?: "") || plan != (task?.plan ?: "") ||
         area != (task?.area ?: "") || important != (task?.important ?: initialImportant) ||
         days.toSet() != (task?.days ?: emptySet<Int>()) || flexible != (task?.flexible ?: false) ||
+        (every.toIntOrNull() ?: 0) != (task?.every ?: 0) ||
         time.hour != (task?.hour ?: 12) || time.minute != (task?.minute ?: 0)
     var asking by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = dirty) { asking = true }
@@ -121,6 +128,12 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
         // Only repeating tasks: the rule needs several days of the same task.
         if (days.isNotEmpty()) {
             FilterChip(flexible, { flexible = !flexible }, label = { Text(stringResource(R.string.flexible)) })
+        } else {
+            OutlinedTextField(
+                every, { every = it.filter(Char::isDigit).take(3) }, full,
+                label = { Text(stringResource(R.string.field_every)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            )
         }
         Button(
             enabled = title.isNotBlank() && step.isNotBlank() && obstacle.isBlank() == plan.isBlank(),
@@ -128,7 +141,8 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
             onClick = {
                 onSave(Task(task?.id ?: 0, title.trim(), step.trim(), note.trim(), time.hour, time.minute, days.toSet(),
                     area = area, important = important, obstacle = obstacle.trim(), plan = plan.trim(),
-                    flexible = flexible && days.isNotEmpty()))
+                    flexible = flexible && days.isNotEmpty(),
+                    every = if (days.isEmpty()) every.toIntOrNull() ?: 0 else 0))
             },
         ) { Text(stringResource(R.string.save)) }
         if (task != null) TextButton(onClick = { onDelete(task.id) }) { Text(stringResource(R.string.delete)) }

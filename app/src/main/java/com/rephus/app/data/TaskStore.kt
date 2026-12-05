@@ -20,7 +20,8 @@ class TaskStore(private val context: Context) {
         val id = if (task.id != 0) task.id else (all().maxOfOrNull { it.id } ?: 0) + 1
         Alarms.dismiss(context, id)
         val now = System.currentTimeMillis()
-        put(task.copy(id = id, since = now).scheduled(now, ZoneId.systemDefault()))
+        val scheduled = task.copy(id = id, since = now).scheduled(now, ZoneId.systemDefault())
+        put(scheduled.keepingDayOf(find(id), now))
         return id
     }
 

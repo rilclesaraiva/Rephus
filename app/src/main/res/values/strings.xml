@@ -96,4 +96,6 @@
     <string name="moved_notice">I moved “%1$s” from %2$s to %3$s: it did not happen in the last 3 days it rang.</string>
     <string name="keep_move">OK</string>
     <string name="undo_move">Go back and stop moving it</string>
+    <string name="field_every">Or repeat every how many days (counted from when you do it)</string>
+    <string name="every_days">every %1$d day(s)</string>
 </resources>

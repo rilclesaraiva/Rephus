@@ -95,4 +95,6 @@
     <string name="moved_notice">Mudei “%1$s” de %2$s para %3$s: não rolou nos últimos 3 dias em que tocou.</string>
     <string name="keep_move">Ok</string>
     <string name="undo_move">Voltar e não mudar mais</string>
+    <string name="field_every">Ou repetir a cada quantos dias (conta de quando você faz)</string>
+    <string name="every_days">a cada %1$d dia(s)</string>
 </resources>

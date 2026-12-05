@@ -105,7 +105,7 @@ fun NowScreen(
             if (!task.pending && task.startedAt == 0L) {
                 val time = DateUtils.formatDateTime(
                     LocalContext.current, task.nextAt,
-                    DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_WEEKDAY,
+                    DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE,
                 )
                 Text(stringResource(R.string.next_at, time))
             }

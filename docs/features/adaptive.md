@@ -1,6 +1,6 @@
 # Adaptive behaviour (design notes)
 
-Status: the event log, finishing, the mood diary, the results screen, restart mode, the three routines, free time windows and the first moving rule exist. Everything else is an idea under study, not a promise.
+Status: the event log, finishing, the mood diary, the results screen, restart mode, the three routines, free time windows, the first moving rule and care tasks by interval exist. Everything else is an idea under study, not a promise.
 
 ## Loop
 Log what happens, notice patterns, change one thing, tell the person (with undo), check whether it helped, revert if not. Rules first, on the device.
@@ -17,7 +17,6 @@ Log what happens, notice patterns, change one thing, tell the person (with undo)
 - Leaving: rings the chosen minutes before departure; at once if that moment has passed.
 
 ## Under study
-- Care tasks by interval ("every X days").
 - Optional water reminders (off by default).
 - Optional weather check to suggest preparing earlier (off by default; chosen city, no GPS).
 - Optional intervention over other apps, with levels, an ignore list, category-based tolerance and a short "I need it now" exit.
