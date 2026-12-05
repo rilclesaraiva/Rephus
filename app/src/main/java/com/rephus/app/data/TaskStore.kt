@@ -3,6 +3,7 @@ package com.rephus.app.data
 import android.content.Context
 import android.content.SharedPreferences
 import org.json.JSONArray
+import java.time.LocalDate
 import java.time.ZoneId
 
 /** Tasks as JSON on the device. Every change also updates the alarm. Format version: 1. */
@@ -32,10 +33,16 @@ class TaskStore(private val context: Context) {
 
     fun ring(id: Int) {
         val task = find(id) ?: return
-        val rung = task.rung(System.currentTimeMillis())
+        val rung = task.rung(System.currentTimeMillis()).quieted(quiet(), ZoneId.systemDefault())
         put(rung)
         log.add(EventType.RING, rung)
         Alarms.show(context, rung)
+    }
+
+    /** Sleep hours from the bedtime routine and the wake-ups the person logged. */
+    fun quiet(): Quiet {
+        val bed = all().firstOrNull { it.area == "sleep" }?.let { it.hour * 60 + it.minute }
+        return quietHours(bed, averageMinute(log.all(), EventType.WOKE, LocalDate.now().minusDays(13)))
     }
 
     fun start(id: Int) {

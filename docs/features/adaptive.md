@@ -14,6 +14,7 @@ Log what happens, notice patterns, change one thing, tell the person (with undo)
 ## Current rules (first values, to be tuned with use)
 - Restart mode: 6 unanswered alarms, or an unanswered alarm 2 days old.
 - Moving: only repeating tasks marked as movable, and only into a free window covering all their days. After 3 alarm days in a row without a start within 30 minutes, the time changes (preferring the hour with most starts). The app says so; going back also stops further moves. It runs when the app is opened, and a task with an alarm waiting is not moved.
+- Sleep hours: from 1 hour after bedtime (23:00 if none) to the usual logged wake-up (07:00 if none), repeats wait.
 - Leaving: rings the chosen minutes before departure; at once if that moment has passed.
 
 ## Under study
