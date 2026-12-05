@@ -14,6 +14,9 @@ import java.time.LocalTime
 private const val CHANNEL = "nudge"
 private const val EVERY = 2 * 60 * 60_000L
 
+/** Fixed moments on the clock, so rescheduling never pushes the next check further away. */
+fun nextCheck(now: Long): Long = (now / EVERY + 1) * EVERY
+
 /** Gentle, non-insistent reminders, checked about every two hours while something needs them. */
 object Nudges {
     const val WATER = 1_000_001 // notification ids far from task ids
@@ -25,7 +28,7 @@ object Nudges {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         if (!Water(context).plan().on) manager.cancel(intent)
-        else manager.set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + EVERY, intent)
+        else manager.set(AlarmManager.RTC_WAKEUP, nextCheck(System.currentTimeMillis()), intent)
     }
 
     fun show(context: Context, id: Int, title: String, text: String) {

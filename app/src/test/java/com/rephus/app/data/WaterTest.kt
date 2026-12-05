@@ -20,6 +20,8 @@ class WaterTest {
         assertEquals(2000, WaterPlan(true, 0, 2000, day.minusDays(1)).goalFor(day))
     }
 
+    @Test fun reschedulingDoesNotDelayTheCheck() = assertEquals(nextCheck(1), nextCheck(60 * 60_000L))
+
     @Test fun behindOnlyWhileAwake() {
         assertTrue(waterBehind(0, 2000, 12 * 60, quiet))
         assertFalse(waterBehind(1000, 2000, 12 * 60, quiet))
