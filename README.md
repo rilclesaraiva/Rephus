@@ -17,7 +17,7 @@ A life manager that keeps nudging you until you start. **Early development: no p
 Why these: [methods and their limits](docs/features/methods.md). Rephus is not a medical treatment.
 
 ## Privacy
-Rephus has no account, ads or analytics. Tasks stay on your device and the current build requests no network permission. It asks for notification, exact alarm, full-screen alarm and start-on-boot permissions. See the [privacy policy](docs/privacy.md).
+Rephus has no account, ads or analytics. Tasks stay on your device and the current build requests no network permission. It asks for notification, exact alarm, full-screen alarm and start-on-boot permissions, and for the microphone only if you record a voice note. See the [privacy policy](docs/privacy.md).
 
 ## 🤖 Built with AI ("vibe coding")
 

@@ -23,13 +23,17 @@ class TaskStore(private val context: Context) {
         val now = System.currentTimeMillis()
         val scheduled = task.copy(id = id, since = now).scheduled(now, ZoneId.systemDefault())
         put(scheduled.keepingDayOf(find(id), now))
+        pruneVoice()
         return id
     }
 
     fun delete(id: Int) {
         Alarms.cancel(context, id)
         write(all().filterNot { it.id == id })
+        pruneVoice()
     }
+
+    private fun pruneVoice() = VoiceNotes.prune(context, all().map { it.voice }.toSet())
 
     fun ring(id: Int) {
         val task = find(id) ?: return

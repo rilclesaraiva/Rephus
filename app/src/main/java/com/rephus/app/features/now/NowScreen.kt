@@ -34,6 +34,7 @@ import com.rephus.app.core.formatDate
 import com.rephus.app.core.formatTime
 import java.time.LocalDate
 import com.rephus.app.data.Task
+import com.rephus.app.data.VoiceNotes
 import com.rephus.app.data.currentTask
 
 private val MOODS = listOf("😣", "🙁", "😐", "🙂", "😄")
@@ -150,6 +151,10 @@ fun NowScreen(
                 Spacer(Modifier.height(16.dp))
                 Text(stringResource(R.string.your_note), style = MaterialTheme.typography.titleSmall)
                 Text(task.note)
+            }
+            if (task.voice.isNotEmpty()) {
+                val context = LocalContext.current
+                OutlinedButton(onClick = { VoiceNotes.play(context, task.voice) }) { Text(stringResource(R.string.play_voice)) }
             }
             if (task.postponed > 0) {
                 Spacer(Modifier.height(16.dp))

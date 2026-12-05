@@ -150,4 +150,7 @@
     <string name="keep_asking">Keep asking me</string>
     <string name="decide_title">Decide: %s</string>
     <string name="decide_step">Write one good and one bad point of each option</string>
+    <string name="record_voice">Record a voice note to yourself</string>
+    <string name="stop_recording">Stop recording</string>
+    <string name="play_voice">Hear my note</string>
 </resources>

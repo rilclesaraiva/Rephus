@@ -149,4 +149,7 @@
     <string name="keep_asking">Me cobrar</string>
     <string name="decide_title">Decidir: %s</string>
     <string name="decide_step">Escreva um ponto bom e um ruim de cada opção</string>
+    <string name="record_voice">Gravar um recado em voz pra você</string>
+    <string name="stop_recording">Parar de gravar</string>
+    <string name="play_voice">Ouvir meu recado</string>
 </resources>

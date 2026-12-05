@@ -86,6 +86,7 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
     var flexible by rememberSaveable { mutableStateOf(task?.flexible ?: false) }
     var every by rememberSaveable { mutableStateOf(task?.every?.takeIf { it > 0 }?.toString() ?: "") }
     var due by rememberSaveable { mutableStateOf(task?.due ?: 0L) }
+    var voice by rememberSaveable { mutableStateOf(task?.voice ?: "") }
     val time = rememberTimePickerState(task?.hour ?: 12, task?.minute ?: 0, DateFormat.is24HourFormat(LocalContext.current))
     val full = Modifier.fillMaxWidth()
 
@@ -93,7 +94,7 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
         note != (task?.note ?: "") || obstacle != (task?.obstacle ?: "") || plan != (task?.plan ?: "") ||
         area != (task?.area ?: "") || important != (task?.important ?: initialImportant) ||
         days.toSet() != (task?.days ?: emptySet<Int>()) || flexible != (task?.flexible ?: false) ||
-        (every.toIntOrNull() ?: 0) != (task?.every ?: 0) || due != (task?.due ?: 0L) ||
+        (every.toIntOrNull() ?: 0) != (task?.every ?: 0) || due != (task?.due ?: 0L) || voice != (task?.voice ?: "") ||
         time.hour != (task?.hour ?: 12) || time.minute != (task?.minute ?: 0)
     var asking by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = dirty) { asking = true }
@@ -110,6 +111,7 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
         OutlinedTextField(title, { title = it }, full, label = { Text(stringResource(R.string.field_title)) })
         OutlinedTextField(step, { step = it }, full, label = { Text(stringResource(R.string.field_step)) })
         OutlinedTextField(note, { note = it }, full, label = { Text(stringResource(R.string.field_note)) })
+        VoiceNoteField(voice) { voice = it }
         OutlinedTextField(obstacle, { obstacle = it }, full, label = { Text(stringResource(R.string.field_obstacle)) })
         OutlinedTextField(plan, { plan = it }, full, label = { Text(stringResource(R.string.field_plan)) })
         FlowRow {
@@ -148,7 +150,7 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
                     area = area, important = important, obstacle = obstacle.trim(), plan = plan.trim(),
                     flexible = flexible && days.isNotEmpty(),
                     every = if (days.isEmpty()) every.toIntOrNull() ?: 0 else 0,
-                    due = if (days.isEmpty() && every.isEmpty()) due else 0))
+                    due = if (days.isEmpty() && every.isEmpty()) due else 0, voice = voice))
             },
         ) { Text(stringResource(R.string.save)) }
         if (task != null) TextButton(onClick = { onDelete(task.id) }) { Text(stringResource(R.string.delete)) }

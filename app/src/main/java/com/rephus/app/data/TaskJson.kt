@@ -11,7 +11,7 @@ fun Task.toJson(): JSONObject = JSONObject()
     .put("nextAt", nextAt).put("pending", pending)
     .put("postponed", postponed).put("lastReason", lastReason)
     .put("area", area).put("important", important).put("obstacle", obstacle).put("plan", plan).put("startedAt", startedAt)
-    .put("flexible", flexible).put("movedFrom", movedFrom).put("movedSeen", movedSeen).put("since", since).put("every", every).put("due", due)
+    .put("flexible", flexible).put("movedFrom", movedFrom).put("movedSeen", movedSeen).put("since", since).put("every", every).put("due", due).put("voice", voice)
 
 fun taskFromJson(o: JSONObject): Task {
     val days = o.getJSONArray("days")
@@ -22,7 +22,7 @@ fun taskFromJson(o: JSONObject): Task {
         area = o.optString("area"), important = o.optBoolean("important"),
         obstacle = o.optString("obstacle"), plan = o.optString("plan"), startedAt = o.optLong("startedAt"),
         flexible = o.optBoolean("flexible"), movedFrom = o.optInt("movedFrom", -1),
-        movedSeen = o.optBoolean("movedSeen"), since = o.optLong("since"), every = o.optInt("every"), due = o.optLong("due"),
+        movedSeen = o.optBoolean("movedSeen"), since = o.optLong("since"), every = o.optInt("every"), due = o.optLong("due"), voice = o.optString("voice"),
     )
 }
 

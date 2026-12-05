@@ -28,6 +28,7 @@ data class Task(
     val since: Long = 0, // history before this moment is about another time or task
     val every: Int = 0, // repeat this many days after it was last started; only without weekdays
     val due: Long = 0, // deadline as an epoch day; insists daily until the whole thing is done
+    val voice: String = "", // file name of the person's recorded note
 )
 
 const val POSTPONE_MINUTES = 15L
