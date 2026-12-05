@@ -12,12 +12,13 @@ A life manager that keeps nudging you until you start. **Early development: no p
 - Routines for waking, leaving and bedtime, and a restart mode that shows one thing only
 - Care tasks every so many days, counted from when you last did them
 - Deadlines that come back daily until done, and dated decisions
+- Optional rain check before leaving, for a city you choose
 - Free time windows: a task you allow to move changes time when it keeps not happening
 
 Why these: [methods and their limits](docs/features/methods.md). Rephus is not a medical treatment.
 
 ## Privacy
-Rephus has no account, ads or analytics. Tasks stay on your device and the current build requests no network permission. It asks for notification, exact alarm, full-screen alarm and start-on-boot permissions, and for the microphone only if you record a voice note. See the [privacy policy](docs/privacy.md).
+Rephus has no account, ads or analytics. Tasks stay on your device. The network is only used for optional features, such as the rain check ([Open-Meteo](https://open-meteo.com/)). It asks for notification, exact alarm, full-screen alarm and start-on-boot permissions, and for the microphone only if you record a voice note. See the [privacy policy](docs/privacy.md).
 
 ## 🤖 Built with AI ("vibe coding")
 

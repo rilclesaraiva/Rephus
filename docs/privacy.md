@@ -5,13 +5,15 @@ Last updated: December 5, 2026
 **Responsible:** rilclesaraiva (maintainer of Rephus), Brazil. **Contact:** saraivarilcle@gmail.com
 
 ## What the app does with data
-The current development build has no account, ads, analytics or trackers, and does not ask for network access.
+The current development build has no account, ads, analytics or trackers. It only uses the network for the optional features below; your tasks and history are never sent.
 
 What you type (tasks, first steps, notes, obstacles and plans, areas, inbox items, free time windows, the things you count days without, water settings (including weight, if you enter it) and postponement reasons) and the task times are stored only on your device. Voice notes you record (the microphone is used only while you record) are kept in the app's private storage and deleted when no task uses them. Android cloud backup is disabled for the app. The app also keeps a history on your device: when it was opened, when alarms rang, what you started, finished (and how it went) or postponed (task title, area and reason), time changes the app made, the glasses of water you log, when you say your day changed, meals and delivery amounts you log, the moods you pick and when you say you woke up or left home. "Delete history" on the Results screen erases it (the "days without" counters are deleted on their own screen). Deleting a task removes it from your task list but not past history entries; uninstalling the app removes everything. A one-off task is removed when you mark it as finished.
 
+**Weather (optional).** Nothing is sent until you type a city. Then the city name, and later its coordinates, go to [Open-Meteo](https://open-meteo.com/en/terms), which also receives your IP address and says it keeps server logs for 90 days. The app does not read your location. "Forget city" removes it from the device.
+
 Alarm notifications show the task, first step, plan and note, and may appear on the lock screen.
 
-Permissions: microphone (only for voice notes), notifications, exact alarms and full-screen alarms (to ring on time), and start on boot (to restore alarms after a restart).
+Permissions: network (optional features), microphone (only for voice notes), notifications, exact alarms and full-screen alarms (to ring on time), and start on boot (to restore alarms after a restart).
 
 Links on the About screen (GitHub and these pages) open in your browser. Those sites receive your request, including your IP address, under their own policies.
 

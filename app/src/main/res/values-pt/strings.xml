@@ -152,4 +152,13 @@
     <string name="record_voice">Gravar um recado em voz pra você</string>
     <string name="stop_recording">Parar de gravar</string>
     <string name="play_voice">Ouvir meu recado</string>
+    <string name="city_hint">Sua cidade, para ver chuva (opcional)</string>
+    <string name="use_city">Usar esta cidade</string>
+    <string name="check_rain">Ver chuva para essa saída</string>
+    <string name="forget_city">Esquecer cidade</string>
+    <string name="weather_failed">Não consegui. Confira a conexão e o nome da cidade.</string>
+    <string name="rain_chance">Chance de chuva nesse horário: %1$d%%</string>
+    <string name="max_temperature">Máxima do dia: %1$d °C</string>
+    <string name="add_rain_minutes">Me arrumar %1$d min mais cedo</string>
+    <string name="weather_credit">Dados do tempo por Open-Meteo.com</string>
 </resources>

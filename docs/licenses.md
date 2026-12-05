@@ -1,6 +1,6 @@
 # Licenses and attributions
 
-Last updated: December 4, 2026
+Last updated: December 5, 2026
 
 **Rephus:** GPL-3.0.
 
@@ -11,5 +11,7 @@ Last updated: December 4, 2026
 | AndroidX Activity | Apache-2.0 |
 | JUnit 4 (tests only, not shipped) | EPL-1.0 |
 | org.json (tests only, not shipped) | Public domain |
+
+Weather data by [Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); free API for non-commercial use.
 
 The app icon is original to this project.

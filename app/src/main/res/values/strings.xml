@@ -153,4 +153,13 @@
     <string name="record_voice">Record a voice note to yourself</string>
     <string name="stop_recording">Stop recording</string>
     <string name="play_voice">Hear my note</string>
+    <string name="city_hint">Your city, to check for rain (optional)</string>
+    <string name="use_city">Use this city</string>
+    <string name="check_rain">Check rain for this departure</string>
+    <string name="forget_city">Forget city</string>
+    <string name="weather_failed">Could not get it. Check the connection and the city name.</string>
+    <string name="rain_chance">Chance of rain around then: %1$d%%</string>
+    <string name="max_temperature">High of the day: %1$d °C</string>
+    <string name="add_rain_minutes">Get ready %1$d min earlier</string>
+    <string name="weather_credit">Weather data by Open-Meteo.com</string>
 </resources>

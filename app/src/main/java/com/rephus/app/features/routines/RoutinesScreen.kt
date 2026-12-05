@@ -69,6 +69,7 @@ fun RoutinesScreen(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
         OutlinedTextField(leaveStep, { leaveStep = it }, full, label = { Text(stringResource(R.string.field_step)) })
+        WeatherBlock(leaveTime.hour, leaveTime.minute) { extra -> prep = ((prep.toIntOrNull() ?: 0) + extra).toString() }
         Button(
             enabled = leaveStep.isNotBlank() && prep.isNotBlank(),
             onClick = { onLeave(leaveStep.trim(), leaveTime.hour, leaveTime.minute, prep.toInt()) },

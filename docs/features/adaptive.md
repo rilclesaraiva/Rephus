@@ -18,10 +18,10 @@ Log what happens, notice patterns, change one thing, tell the person (with undo)
 - Water (off by default): a gentle check every 2 hours while awake, only when behind the share of the day that has passed.
 - A task stopped halfway 3 times in a row: suggest a smaller first step.
 - 3 or more tasks above the usual starts per day: offer to leave only the important ones for today.
+- Rain (optional, on request): 50% or more around the departure suggests 20 more minutes.
 - Leaving: rings the chosen minutes before departure; at once if that moment has passed.
 
 ## Under study
-- Optional weather check to suggest preparing earlier (off by default; chosen city, no GPS).
 - Optional intervention over other apps, with levels, an ignore list, category-based tolerance and a short "I need it now" exit.
 
 ## Cautions
