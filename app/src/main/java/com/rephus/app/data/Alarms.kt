@@ -44,7 +44,7 @@ object Alarms {
     fun dismiss(context: Context, id: Int) =
         context.getSystemService(NotificationManager::class.java).cancel(id)
 
-    fun show(context: Context, task: Task) {
+    fun show(context: Context, task: Task, about: String? = null) {
         val manager = context.getSystemService(NotificationManager::class.java)
         val channel = NotificationChannel(CHANNEL, context.getString(R.string.alarm_channel), NotificationManager.IMPORTANCE_HIGH)
         channel.setSound(
@@ -58,11 +58,11 @@ object Alarms {
         fun action(label: Int, intent: PendingIntent) =
             Notification.Action.Builder(icon, context.getString(label), intent).build()
 
-        val text = listOf(task.firstStep, task.plan, task.note).filter { it.isNotBlank() }.joinToString("\n")
+        val text = listOfNotNull(about, task.firstStep, task.plan, task.note).filter { it.isNotBlank() }.joinToString("\n")
         val notification = Notification.Builder(context, CHANNEL)
             .setSmallIcon(icon)
             .setContentTitle(task.title)
-            .setContentText(task.firstStep)
+            .setContentText(about ?: task.firstStep)
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setCategory(Notification.CATEGORY_ALARM)
             .setOngoing(true)

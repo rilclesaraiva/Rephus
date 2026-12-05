@@ -67,6 +67,7 @@ fun NowScreen(
     heavyDay: Pair<Int, Int>?,
     onLighten: () -> Unit,
     onDecide: () -> Unit,
+    onFocus: () -> Unit,
 ) {
     val task = currentTask(tasks)
     var postponing by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -191,6 +192,7 @@ fun NowScreen(
         TextButton(onClick = { recording = true }) { Text(stringResource(R.string.record_now)) }
         TextButton(onClick = { changing = true }) { Text(stringResource(R.string.day_changed)) }
         TextButton(onClick = onDecide) { Text(stringResource(R.string.decide)) }
+        TextButton(onClick = onFocus) { Text(stringResource(R.string.focus_title)) }
         TextButton(onClick = onCare) { Text(stringResource(R.string.care)) }
         TextButton(onClick = onResults) { Text(stringResource(R.string.results)) }
         TextButton(onClick = onRoutines) { Text(stringResource(R.string.routines)) }

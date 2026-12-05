@@ -40,7 +40,11 @@ class TaskStore(private val context: Context) {
         val rung = task.rung(System.currentTimeMillis()).quieted(quiet(), ZoneId.systemDefault())
         put(rung)
         log.add(EventType.RING, rung)
-        Alarms.show(context, rung)
+        // Looking at other apps must never stop the alarm itself.
+        val focus = Intervention(context)
+        val about = runCatching { focus.message() }.getOrNull()
+        Alarms.show(context, rung, about)
+        if (about != null) runCatching { focus.cover() }
     }
 
     /** "My day changed": puts off today's tasks without counting it against the person. */

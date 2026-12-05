@@ -23,6 +23,7 @@
 - Deadlines: a dated task comes back every day until it is all done. A screen to turn decisions into dated tasks.
 - Voice note to yourself on a task.
 - Optional rain check for a departure, for a city you choose (weather data by Open-Meteo).
+- Optional: when an alarm rings while you are on another app, say so or open over it, with a list of apps to ignore.
 
 ### Fixed
 - A double tap can no longer mark the next task.

@@ -3,6 +3,7 @@ package com.rephus.app
 import android.Manifest
 import android.app.NotificationManager
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -36,6 +37,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 import com.rephus.app.data.Task
 import com.rephus.app.data.TaskStore
+import com.rephus.app.data.Intervention
+import com.rephus.app.features.focus.FocusScreen
 import com.rephus.app.features.decide.DecideScreen
 import com.rephus.app.data.Water
 import com.rephus.app.data.HabitStore
@@ -53,7 +56,7 @@ import com.rephus.app.features.settings.SettingsScreen
 import com.rephus.app.features.tasks.TaskEditScreen
 import com.rephus.app.features.tasks.TaskListScreen
 
-private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, ABOUT, CARE, DECIDE }
+private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, ABOUT, CARE, DECIDE, FOCUS }
 
 /** Entry point: the only place that knows every feature and navigates between them. */
 class MainActivity : ComponentActivity() {
@@ -163,6 +166,7 @@ class MainActivity : ComponentActivity() {
                 onInbox = { route = Route.INBOX },
                 onOpenSettings = { route = Route.SETTINGS },
                 onCare = { route = Route.CARE },
+                onFocus = { route = Route.FOCUS },
                 onDecide = { route = Route.DECIDE },
                 onDayChanged = store::dayChanged,
                 tooBig = tooBig(tasks, log),
@@ -266,6 +270,25 @@ class MainActivity : ComponentActivity() {
                 )
                 if (Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 route = Route.NOW
+            }
+            Route.FOCUS -> {
+                val focus = remember { Intervention(applicationContext) }
+                var changed by remember { mutableIntStateOf(0) }
+                val apps = remember { focus.apps() }
+                FocusScreen(
+                    level = remember(changed) { focus.level },
+                    // Read again after coming back from the system screens.
+                    canSeeApps = remember(resumed) { focus.canSeeApps() },
+                    canCover = remember(resumed) { focus.canCover() },
+                    apps = apps,
+                    ignored = remember(changed) { focus.ignored },
+                    onLevel = { focus.level = it; changed++ },
+                    onAllowUsage = { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) },
+                    onAllowCover = {
+                        startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+                    },
+                    onIgnore = { name, ignore -> focus.setIgnored(name, ignore); changed++ },
+                )
             }
             Route.SETTINGS -> SettingsScreen(version = BuildConfig.VERSION_NAME, onOpenAbout = { route = Route.ABOUT })
             Route.ABOUT -> AboutScreen(version = BuildConfig.VERSION_NAME, buildType = BuildConfig.BUILD_TYPE.uppercase())

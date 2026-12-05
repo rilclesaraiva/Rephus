@@ -161,4 +161,15 @@
     <string name="max_temperature">Máxima do dia: %1$d °C</string>
     <string name="add_rain_minutes">Me arrumar %1$d min mais cedo</string>
     <string name="weather_credit">Dados do tempo por Open-Meteo.com</string>
+    <string name="focus_title">Quando eu estiver em outro app</string>
+    <string name="focus_hint">Só é verificado na hora em que um alarme toca.</string>
+    <string name="focus_off">Não fazer nada</string>
+    <string name="focus_warn">Avisar no alarme</string>
+    <string name="focus_cover">Extremo: abrir o Rephus por cima</string>
+    <string name="focus_need_usage">O Rephus precisa do "acesso ao uso" para saber qual app está na tela.</string>
+    <string name="focus_need_cover">Permita "sobrepor a outros apps" para ele abrir por cima.</string>
+    <string name="focus_apps">Apps em que posso ficar (%1$d)</string>
+    <string name="focus_game">Você está no %1$s. Jogo não é desculpa.</string>
+    <string name="focus_social">Você está no %1$s. Termine só o que for preciso mesmo, e:</string>
+    <string name="focus_other">Você está no %1$s. Agora:</string>
 </resources>

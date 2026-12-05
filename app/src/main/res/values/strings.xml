@@ -162,4 +162,15 @@
     <string name="max_temperature">High of the day: %1$d °C</string>
     <string name="add_rain_minutes">Get ready %1$d min earlier</string>
     <string name="weather_credit">Weather data by Open-Meteo.com</string>
+    <string name="focus_title">When I am on another app</string>
+    <string name="focus_hint">Checked only at the moment an alarm rings.</string>
+    <string name="focus_off">Do nothing</string>
+    <string name="focus_warn">Say so in the alarm</string>
+    <string name="focus_cover">Extreme: open Rephus over it</string>
+    <string name="focus_need_usage">Rephus needs "usage access" to know which app is on screen.</string>
+    <string name="focus_need_cover">Allow "display over other apps" so it can open on top.</string>
+    <string name="focus_apps">Apps I may stay on (%1$d)</string>
+    <string name="focus_game">You are on %1$s. A game is no excuse.</string>
+    <string name="focus_social">You are on %1$s. Finish only what is really needed, then:</string>
+    <string name="focus_other">You are on %1$s. Now:</string>
 </resources>
