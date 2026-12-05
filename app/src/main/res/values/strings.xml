@@ -173,4 +173,18 @@
     <string name="focus_game">You are on %1$s. A game is no excuse.</string>
     <string name="focus_social">You are on %1$s. Finish only what is really needed, then:</string>
     <string name="focus_other">You are on %1$s. Now:</string>
+    <string name="system_section">System</string>
+    <string name="updates">Updates</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="update_notices">Update notices</string>
+    <string name="checking">Checking…</string>
+    <string name="check_failed">Could not check now.</string>
+    <string name="up_to_date">No newer version.</string>
+    <string name="update_available">Version %s is available</string>
+    <string name="download">Download</string>
+    <string name="not_now">Not now</string>
+    <string name="remind_options">Remind me later</string>
+    <string name="in_a_week">In 1 week</string>
+    <string name="in_a_month">In 1 month</string>
+    <string name="skip_version">Skip this version</string>
 </resources>

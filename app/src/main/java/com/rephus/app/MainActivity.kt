@@ -37,6 +37,13 @@ import java.time.LocalDate
 import java.time.ZoneId
 import com.rephus.app.data.Task
 import com.rephus.app.data.TaskStore
+import com.rephus.app.data.Updates
+import com.rephus.app.data.Release
+import com.rephus.app.data.WEEK_MS
+import com.rephus.app.data.MONTH_MS
+import com.rephus.app.data.inBackground
+import com.rephus.app.features.settings.UpdateNotice
+import com.rephus.app.features.settings.UpdatesScreen
 import com.rephus.app.data.Intervention
 import com.rephus.app.features.focus.FocusScreen
 import com.rephus.app.features.decide.DecideScreen
@@ -56,7 +63,7 @@ import com.rephus.app.features.settings.SettingsScreen
 import com.rephus.app.features.tasks.TaskEditScreen
 import com.rephus.app.features.tasks.TaskListScreen
 
-private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, ABOUT, CARE, DECIDE, FOCUS }
+private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, ABOUT, CARE, DECIDE, FOCUS, UPDATES }
 
 /** Entry point: the only place that knows every feature and navigates between them. */
 class MainActivity : ComponentActivity() {
@@ -137,8 +144,30 @@ class MainActivity : ComponentActivity() {
         val decideTitle = stringResource(R.string.decide_title)
         val decideStep = stringResource(R.string.decide_step)
 
+        val updates = remember { Updates(applicationContext) }
+        var notice by remember { mutableStateOf<Release?>(null) }
+        LaunchedEffect(resumed) {
+            notice = updates.toNotify(BuildConfig.VERSION_NAME)
+            if (updates.due()) {
+                inBackground({ updates.check(BuildConfig.VERSION_NAME) }) {
+                    notice = updates.toNotify(BuildConfig.VERSION_NAME)
+                }
+            }
+        }
+        // Never on top of an alarm that is waiting for an answer.
+        notice?.takeIf { route == Route.NOW && tasks.none { it.pending } }?.let { release ->
+            fun close(action: () -> Unit): () -> Unit = { action(); notice = null }
+            UpdateNotice(
+                release.version, release.url,
+                onLater = close { updates.later() },
+                onSnoozeWeek = close { updates.snooze(WEEK_MS) },
+                onSnoozeMonth = close { updates.snooze(MONTH_MS) },
+                onSkip = close { updates.skip(release.version) },
+            )
+        }
+
         BackHandler(enabled = route != Route.NOW) {
-            route = if (route == Route.ABOUT) Route.SETTINGS else Route.NOW
+            route = if (route == Route.ABOUT || route == Route.UPDATES) Route.SETTINGS else Route.NOW
         }
         when (route) {
             Route.NOW -> NowScreen(
@@ -290,7 +319,38 @@ class MainActivity : ComponentActivity() {
                     onIgnore = { name, ignore -> focus.setIgnored(name, ignore); changed++ },
                 )
             }
-            Route.SETTINGS -> SettingsScreen(version = BuildConfig.VERSION_NAME, onOpenAbout = { route = Route.ABOUT })
+            Route.SETTINGS -> SettingsScreen(
+                version = BuildConfig.VERSION_NAME,
+                onOpenUpdates = { route = Route.UPDATES },
+                onOpenAbout = { route = Route.ABOUT },
+            )
+            Route.UPDATES -> {
+                var notices by remember { mutableStateOf(updates.notices) }
+                var status by remember { mutableStateOf("") }
+                var url by remember { mutableStateOf("") }
+                val checking = stringResource(R.string.checking)
+                val failed = stringResource(R.string.check_failed)
+                val current = stringResource(R.string.up_to_date)
+                val available = stringResource(R.string.update_available)
+                UpdatesScreen(
+                    notices = notices,
+                    status = status,
+                    url = url,
+                    onNotices = { updates.notices = it; notices = it },
+                    onCheck = {
+                        status = checking
+                        url = ""
+                        inBackground({ updates.check(BuildConfig.VERSION_NAME) }) { release ->
+                            status = when {
+                                release == null -> failed
+                                release.version.isEmpty() -> current
+                                else -> available.format(release.version)
+                            }
+                            url = release?.url.orEmpty()
+                        }
+                    },
+                )
+            }
             Route.ABOUT -> AboutScreen(version = BuildConfig.VERSION_NAME, buildType = BuildConfig.BUILD_TYPE.uppercase())
         }
     }

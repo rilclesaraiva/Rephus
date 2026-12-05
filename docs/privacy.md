@@ -5,9 +5,11 @@ Last updated: December 5, 2026
 **Responsible:** rilclesaraiva (maintainer of Rephus), Brazil. **Contact:** saraivarilcle@gmail.com
 
 ## What the app does with data
-The current development build has no account, ads, analytics or trackers. It only uses the network for the optional features below; your tasks and history are never sent.
+The current development build has no account, ads, analytics or trackers. It uses the network only to check for updates (can be turned off) and for the optional features below; your tasks and history are never sent.
 
 What you type (tasks, first steps, notes, obstacles and plans, areas, inbox items, free time windows, the things you count days without, water settings (including weight, if you enter it) and postponement reasons) and the task times are stored only on your device. Voice notes you record (the microphone is used only while you record) are kept in the app's private storage and deleted when no task uses them. Android cloud backup is disabled for the app. The app also keeps a history on your device: when it was opened, when alarms rang, what you started, finished (and how it went) or postponed (task title, area and reason), time changes the app made, the glasses of water you log, when you say your day changed, meals and delivery amounts you log, the moods you pick and when you say you woke up or left home. "Delete history" on the Results screen erases it (the "days without" counters are deleted on their own screen). Deleting a task removes it from your task list but not past history entries; uninstalling the app removes everything. A one-off task is removed when you mark it as finished.
+
+**Updates.** When opened (at most every 10 minutes) the app asks GitHub whether there is a newer release; GitHub receives your IP address under its own policy. No task or history is sent. "Update notices" in Settings → System → Updates turns the automatic check off.
 
 **Other apps (optional).** If you turn it on and grant "usage access", at the moment an alarm rings the app reads which app is on screen (from the system's records of the last 2 hours) to name it in the alarm. That information is not stored or sent. The list of apps you choose to ignore stays on your device. To show that list, the app reads the names of the apps you can open. "Display over other apps" is used only to open Rephus on top in the extreme level.
 

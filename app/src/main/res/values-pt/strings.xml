@@ -172,4 +172,18 @@
     <string name="focus_game">Você está no %1$s. Jogo não é desculpa.</string>
     <string name="focus_social">Você está no %1$s. Termine só o que for preciso mesmo, e:</string>
     <string name="focus_other">Você está no %1$s. Agora:</string>
+    <string name="system_section">Sistema</string>
+    <string name="updates">Atualizações</string>
+    <string name="check_updates">Verificar atualizações</string>
+    <string name="update_notices">Avisos de atualização</string>
+    <string name="checking">Verificando…</string>
+    <string name="check_failed">Não consegui verificar agora.</string>
+    <string name="up_to_date">Nenhuma versão mais nova.</string>
+    <string name="update_available">Versão %s disponível</string>
+    <string name="download">Baixar</string>
+    <string name="not_now">Agora não</string>
+    <string name="remind_options">Lembrar depois</string>
+    <string name="in_a_week">Daqui a 1 semana</string>
+    <string name="in_a_month">Daqui a 1 mês</string>
+    <string name="skip_version">Pular esta versão</string>
 </resources>

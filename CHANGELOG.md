@@ -24,6 +24,7 @@
 - Voice note to yourself on a task.
 - Optional rain check for a departure, for a city you choose (weather data by Open-Meteo).
 - Optional: when an alarm rings while you are on another app, say so or open over it, with a list of apps to ignore.
+- Update notice from GitHub Releases, with Settings → System → Updates.
 
 ### Fixed
 - A double tap can no longer mark the next task.

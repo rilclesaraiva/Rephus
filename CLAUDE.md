@@ -138,7 +138,7 @@ Um módulo `app`. `MainActivity` é a entrada e faz a navegação entre features
 
 ## Contexto atual
 - Foco: v0.1 implementada, aguardando vistoria no aparelho — tarefa com hora, primeiro passo e repetição; tela "Agora" com uma coisa só; alarme que volta até "Comecei" ou "Adiar" (com motivo); recado em texto para si mesmo no alarme.
-- Pendente antes do primeiro release: aviso de atualização e Sistema → Atualizações (seção 9 da estrutura); foto do desenvolvedor no Sobre; ícone animado é opcional.
+- Pendente antes do primeiro release: foto do desenvolvedor no Sobre; ícone animado é opcional.
 - Ícone: opção 1 (bronze) escolhida; versão com Sísifo musculoso aplicada em 04/12/2026 como provisória.
 - Métodos e evidências: `docs/features/methods.md`. Métodos novos entram lá, com fonte e força da evidência.
 - Registro de eventos (`events.jsonl`, uma linha por evento) é a base da adaptação: mudar o formato exige migração testada.
