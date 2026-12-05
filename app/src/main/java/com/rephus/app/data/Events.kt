@@ -6,7 +6,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-enum class EventType { RING, START, FINISH, POSTPONE, OPEN, MOOD, WOKE, LEFT, MOVE, WATER }
+enum class EventType { RING, START, FINISH, POSTPONE, OPEN, MOOD, WOKE, LEFT, MOVE, WATER, CHANGED }
 
 /** [offset] keeps the local time of the moment, even if the phone later changes time zone. */
 data class Event(

@@ -19,7 +19,9 @@ private const val ON_TIME = 30 * 60_000L
 fun answeredDays(task: Task, events: List<Event>, now: Long): List<Boolean> {
     val mine = events.filter { it.taskId == task.id && it.at >= task.since }
     val starts = mine.filter { it.type == EventType.START }
-    return mine.filter { it.type == EventType.RING }
+    // Days that changed for outside reasons do not count against anything.
+    val changed = events.filter { it.type == EventType.CHANGED }.map { it.local.toLocalDate() }.toSet()
+    return mine.filter { it.type == EventType.RING && it.local.toLocalDate() !in changed }
         .groupBy { it.local.toLocalDate() }
         .toSortedMap()
         .values.mapNotNull { rings ->
@@ -47,7 +49,10 @@ fun newTimeFor(
     val current = task.hour * 60 + task.minute
     val taken = tasks.filter { it.id != task.id && it.days.any { day -> day in task.days } }
         .map { it.hour * 60 + it.minute }
-    val startsPerHour = events.filter { it.type == EventType.START }.groupingBy { it.local.hour }.eachCount()
+    // Hours with more starts win; finishing well weighs as much as starting.
+    val startsPerHour = events
+        .filter { it.type == EventType.START || it.type == EventType.FINISH && it.value == "good" }
+        .groupingBy { it.local.hour }.eachCount()
     return windows.filter { it.days.containsAll(task.days) }
         .flatMap { (it.from..it.to - 30 step 30).toList() }
         .filter { time ->

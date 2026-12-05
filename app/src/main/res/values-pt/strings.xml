@@ -108,4 +108,14 @@
     <string name="water_caution">A sugestão é uma regra aproximada, não orientação médica. Se te mandaram limitar líquidos, siga isso.</string>
     <string name="water_nudge">%1$d de %2$d ml até agora. Um copo agora?</string>
     <string name="nudge_channel">Lembretes leves</string>
+    <string name="day_changed">Meu dia mudou</string>
+    <string name="day_changed_hint">O que falta de hoje vai… (isso não conta contra você)</string>
+    <string name="later_1">1 hora depois</string>
+    <string name="later_3">3 horas depois</string>
+    <string name="tomorrow">Para amanhã</string>
+    <string name="too_big">“%1$s” parou no meio nas últimas 3 vezes. Tente um primeiro passo menor.</string>
+    <string name="make_smaller">Diminuir</string>
+    <string name="heavy_day">%1$d tarefas hoje; você costuma começar %2$d.</string>
+    <string name="lighten">Hoje só as importantes</string>
+    <string name="keep_all">Manter todas</string>
 </resources>

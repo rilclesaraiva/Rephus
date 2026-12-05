@@ -17,6 +17,8 @@
 - Tasks that repeat every so many days, counted from when you last did them.
 - Repeated alarms pause during sleep hours, unless the task itself is set for those hours.
 - Optional water tracking with a daily goal and gentle reminders (off by default).
+- "My day changed" puts off the rest of today without counting against you.
+- Suggestions for a smaller first step and for days heavier than usual.
 
 ### Fixed
 - A double tap can no longer mark the next task.

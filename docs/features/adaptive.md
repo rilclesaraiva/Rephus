@@ -8,7 +8,7 @@ Log what happens, notice patterns, change one thing, tell the person (with undo)
 ## Decided
 - The app moves flexible tasks by itself and says so. Fixed commitments are not moved.
 - Restart mode: when everything is being ignored, hide the past and the future and show only the first thing.
-- A "my day changed" action replans; outside causes do not count as failure.
+- "My day changed" puts today off by 1 hour, 3 hours or to tomorrow (not bedtime); that day does not count against any task.
 - Wake and sleep times come from the person's own logs, not from a fixed profile.
 
 ## Current rules (first values, to be tuned with use)
@@ -16,6 +16,8 @@ Log what happens, notice patterns, change one thing, tell the person (with undo)
 - Moving: only repeating tasks marked as movable, and only into a free window covering all their days. After 3 alarm days in a row without a start within 30 minutes, the time changes (preferring the hour with most starts). The app says so; going back also stops further moves. It runs when the app is opened, and a task with an alarm waiting is not moved.
 - Sleep hours: from 1 hour after bedtime (23:00 if none) to the usual logged wake-up (07:00 if none), repeats wait.
 - Water (off by default): a gentle check every 2 hours while awake, only when behind the share of the day that has passed.
+- A task stopped halfway 3 times in a row: suggest a smaller first step.
+- 3 or more tasks above the usual starts per day: offer to leave only the important ones for today.
 - Leaving: rings the chosen minutes before departure; at once if that moment has passed.
 
 ## Under study

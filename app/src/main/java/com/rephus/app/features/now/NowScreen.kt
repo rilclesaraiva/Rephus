@@ -58,10 +58,17 @@ fun NowScreen(
     onKeepMove: (Int) -> Unit,
     onUndoMove: (Int) -> Unit,
     onCare: () -> Unit,
+    onDayChanged: (Int) -> Unit,
+    tooBig: Task?,
+    onEdit: (Int) -> Unit,
+    heavyDay: Pair<Int, Int>?,
+    onLighten: () -> Unit,
 ) {
     val task = currentTask(tasks)
     var postponing by rememberSaveable { mutableStateOf<Int?>(null) }
     var recording by rememberSaveable { mutableStateOf(false) }
+    var changing by rememberSaveable { mutableStateOf(false) }
+    var keepAll by rememberSaveable { mutableStateOf(false) }
     // When the card changes, ignore taps for a moment: a double tap must not hit the next button.
     val shownAt = remember(task?.id, task?.pending, task?.startedAt) { SystemClock.elapsedRealtime() }
     fun guarded(action: () -> Unit): () -> Unit = {
@@ -98,6 +105,17 @@ fun NowScreen(
             )
             TextButton(onClick = { onKeepMove(moved.id) }) { Text(stringResource(R.string.keep_move)) }
             TextButton(onClick = { onUndoMove(moved.id) }) { Text(stringResource(R.string.undo_move)) }
+            Spacer(Modifier.height(24.dp))
+        }
+        tooBig?.let {
+            Text(stringResource(R.string.too_big, it.title))
+            TextButton(onClick = { onEdit(it.id) }) { Text(stringResource(R.string.make_smaller)) }
+            Spacer(Modifier.height(24.dp))
+        }
+        if (heavyDay != null && !keepAll) {
+            Text(stringResource(R.string.heavy_day, heavyDay.first, heavyDay.second))
+            TextButton(onClick = onLighten) { Text(stringResource(R.string.lighten)) }
+            TextButton(onClick = { keepAll = true }) { Text(stringResource(R.string.keep_all)) }
             Spacer(Modifier.height(24.dp))
         }
         if (task == null) {
@@ -152,6 +170,7 @@ fun NowScreen(
         Spacer(Modifier.height(32.dp))
         OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.new_task)) }
         TextButton(onClick = { recording = true }) { Text(stringResource(R.string.record_now)) }
+        TextButton(onClick = { changing = true }) { Text(stringResource(R.string.day_changed)) }
         TextButton(onClick = onCare) { Text(stringResource(R.string.care)) }
         TextButton(onClick = onResults) { Text(stringResource(R.string.results)) }
         TextButton(onClick = onRoutines) { Text(stringResource(R.string.routines)) }
@@ -183,6 +202,21 @@ fun NowScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { recording = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    if (changing) {
+        AlertDialog(
+            onDismissRequest = { changing = false },
+            title = { Text(stringResource(R.string.day_changed)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.day_changed_hint))
+                    listOf(1 to R.string.later_1, 3 to R.string.later_3, 0 to R.string.tomorrow).forEach { (hours, label) ->
+                        TextButton(onClick = { onDayChanged(hours); changing = false }) { Text(stringResource(label)) }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { changing = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     postponing?.let { id ->

@@ -11,7 +11,7 @@ private const val AWAY = 2 * 24 * 60 * 60_000L
  */
 fun needsRestart(events: List<Event>, now: Long): Boolean {
     val last = events.indexOfLast {
-        it.type == EventType.START || it.type == EventType.FINISH || it.type == EventType.POSTPONE
+        it.type == EventType.START || it.type == EventType.FINISH || it.type == EventType.POSTPONE || it.type == EventType.CHANGED
     }
     val unanswered = events.drop(last + 1).filter { it.type == EventType.RING }
     return unanswered.size >= IGNORED_RINGS ||

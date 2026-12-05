@@ -30,6 +30,10 @@ import com.rephus.app.data.FreeTimeStore
 import com.rephus.app.data.InboxStore
 import com.rephus.app.data.Routines
 import com.rephus.app.data.needsRestart
+import com.rephus.app.data.heavyDay
+import com.rephus.app.data.tooBig
+import java.time.LocalDate
+import java.time.ZoneId
 import com.rephus.app.data.TaskStore
 import com.rephus.app.data.Water
 import com.rephus.app.features.care.CareScreen
@@ -106,6 +110,8 @@ class MainActivity : ComponentActivity() {
             needsRestart(EventLog(applicationContext).all(), System.currentTimeMillis())
         }
         LaunchedEffect(restart) { if (!restart) showAll = false }
+        // Read once per change: what the Now screen may suggest.
+        val log = remember(tasks, resumed) { EventLog(applicationContext).all() }
         val routines = remember { Routines(applicationContext) }
         val wakeTitle = stringResource(R.string.on_waking)
         val leaveTitle = stringResource(R.string.get_ready)
@@ -148,6 +154,11 @@ class MainActivity : ComponentActivity() {
                 onInbox = { route = Route.INBOX },
                 onOpenSettings = { route = Route.SETTINGS },
                 onCare = { route = Route.CARE },
+                onDayChanged = store::dayChanged,
+                tooBig = tooBig(tasks, log),
+                onEdit = { editing = it; draft = ""; route = Route.EDIT },
+                heavyDay = heavyDay(tasks, log, System.currentTimeMillis(), LocalDate.now(), ZoneId.systemDefault()),
+                onLighten = store::lighten,
                 onKeepMove = store::keepMove,
                 onUndoMove = store::undoMove,
             )

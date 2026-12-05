@@ -39,6 +39,24 @@ class TaskStore(private val context: Context) {
         Alarms.show(context, rung)
     }
 
+    /** "My day changed": puts off today's tasks without counting it against the person. */
+    fun dayChanged(hours: Int) {
+        putOff(hours) { true }
+        log.add(EventType.CHANGED, value = hours.toString())
+    }
+
+    /** A day with more than usual: only what is not important goes to tomorrow. */
+    fun lighten() = putOff(0) { !it.important }
+
+    private fun putOff(hours: Int, only: (Task) -> Boolean) {
+        val now = System.currentTimeMillis()
+        all().filter(only).forEach { task ->
+            val later = task.putOff(now, hours, ZoneId.systemDefault()) ?: return@forEach
+            Alarms.dismiss(context, task.id)
+            put(later)
+        }
+    }
+
     /** Sleep hours from the bedtime routine and the wake-ups the person logged. */
     fun quiet(): Quiet {
         val bed = all().firstOrNull { it.area == "sleep" }?.let { it.hour * 60 + it.minute }
