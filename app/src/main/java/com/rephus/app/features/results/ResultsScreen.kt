@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -43,7 +44,7 @@ private val MOODS = listOf("😣", "🙁", "😐", "🙂", "😄")
 private const val WEEKS = 17
 
 @Composable
-fun ResultsScreen(events: List<Event>, onClear: () -> Unit) {
+fun ResultsScreen(events: List<Event>, onClear: () -> Unit, onMood: (LocalDate, Int) -> Unit) {
     val today = LocalDate.now()
     val starts = remember(events) { startsPerDay(events) }
     var selected by remember { mutableStateOf(today) }
@@ -98,8 +99,22 @@ fun ResultsScreen(events: List<Event>, onClear: () -> Unit) {
             ),
         )
         ofDay.filter { it.type == EventType.MOOD }.forEach {
-            val face = it.value.toIntOrNull()?.let { value -> MOODS.getOrNull(value - 1) } ?: return@forEach
-            Text(stringResource(R.string.day_mood, "$face ${it.local.toLocalTime().format(time)}"))
+            val face = it.value.substringBefore(',').toIntOrNull()?.let { value -> MOODS.getOrNull(value - 1) }
+                ?: return@forEach
+            // A mood filled in later has no real time of day.
+            val shown = if (it.value.endsWith(",later")) face else "$face ${it.local.toLocalTime().format(time)}"
+            Text(stringResource(R.string.day_mood, shown))
+        }
+        if (selected.isBefore(today)) {
+            Text(stringResource(R.string.mood_that_day))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                MOODS.forEachIndexed { i, face ->
+                    Text(
+                        face, style = MaterialTheme.typography.headlineMedium,
+                        modifier = Modifier.clickable { onMood(selected, i + 1) }.padding(4.dp),
+                    )
+                }
+            }
         }
 
         Spacer(Modifier.height(24.dp))
@@ -116,7 +131,7 @@ fun ResultsScreen(events: List<Event>, onClear: () -> Unit) {
 
         Spacer(Modifier.height(16.dp))
         val since = today.minusDays(13)
-        listOf(EventType.WOKE to R.string.average_woke, EventType.LEFT to R.string.average_left).forEach { (type, label) ->
+        listOf(EventType.WOKE to R.string.average_woke, EventType.LEFT to R.string.average_left, EventType.ARRIVED to R.string.average_arrived).forEach { (type, label) ->
             averageMinute(events, type, since)?.let {
                 Text(stringResource(label, LocalTime.of(it / 60, it % 60).format(time)))
             }

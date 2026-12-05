@@ -221,6 +221,7 @@ fun NowScreen(
                     }
                     TextButton(onClick = { record(EventType.WOKE) }) { Text(stringResource(R.string.woke_up)) }
                     TextButton(onClick = { record(EventType.LEFT) }) { Text(stringResource(R.string.left_home)) }
+                    TextButton(onClick = { record(EventType.ARRIVED) }) { Text(stringResource(R.string.arrived)) }
                 }
             },
             confirmButton = { TextButton(onClick = { recording = false }) { Text(stringResource(R.string.cancel)) } },

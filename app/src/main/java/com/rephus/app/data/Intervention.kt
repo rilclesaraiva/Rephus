@@ -16,6 +16,21 @@ const val FOCUS_WARN = 1
 const val FOCUS_COVER = 2
 
 private const val LOOK_BACK = 2 * 60 * 60_000L
+private const val JUST_WOKE = 30 * 60_000L
+
+enum class Watch { NONE, NIGHT, WAKING }
+
+/** From bedtime (one hour before the quiet hours) to waking up, and the first half hour after "I woke up". */
+fun watchNow(minute: Int, quiet: Quiet, now: Long, events: List<Event>): Watch {
+    val woke = events.lastOrNull { it.type == EventType.WOKE }?.at
+    return when {
+        woke != null && now - woke in 0..JUST_WOKE -> Watch.WAKING
+        // Someone who already got up is not told to sleep.
+        woke != null && now - woke < 3 * 60 * 60_000L -> Watch.NONE
+        minute in Quiet((quiet.from - 60 + 1440) % 1440, quiet.to) -> Watch.NIGHT
+        else -> Watch.NONE
+    }
+}
 
 data class InstalledApp(val packageName: String, val label: String)
 
@@ -37,7 +52,33 @@ class Intervention(private val context: Context) {
 
     var level: Int
         get() = prefs.getInt("level", FOCUS_OFF)
-        set(value) = prefs.edit().putInt("level", value).apply()
+        set(value) {
+            prefs.edit().putInt("level", value).apply()
+            Nudges.schedule(context)
+        }
+
+    /** Also look at bedtime and right after waking, not only when an alarm rings. */
+    var night: Boolean
+        get() = prefs.getBoolean("night", false)
+        set(value) {
+            prefs.edit().putBoolean("night", value).apply()
+            Nudges.schedule(context)
+        }
+
+    /** Periodic check at bedtime and after waking. */
+    fun watch(minute: Int, quiet: Quiet, wakeStep: String) {
+        if (!night || level == FOCUS_OFF) return
+        val watch = watchNow(minute, quiet, System.currentTimeMillis(), EventLog(context).all())
+        if (watch == Watch.NONE) return
+        val about = message() ?: return
+        val advice = when {
+            watch == Watch.NIGHT -> context.getString(R.string.watch_night)
+            wakeStep.isNotBlank() -> wakeStep
+            else -> context.getString(R.string.watch_waking)
+        }
+        Nudges.show(context, Nudges.FOCUS, about, advice)
+        cover()
+    }
 
     /** Apps the person may stay on, such as one needed for work. */
     val ignored: Set<String> get() = prefs.getStringSet("ignored", emptySet()).orEmpty().toSet()

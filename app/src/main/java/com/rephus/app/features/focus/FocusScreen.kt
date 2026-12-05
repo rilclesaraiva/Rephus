@@ -7,6 +7,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,6 +36,8 @@ fun FocusScreen(
     onAllowUsage: () -> Unit,
     onAllowCover: () -> Unit,
     onIgnore: (String, Boolean) -> Unit,
+    night: Boolean,
+    onNight: (Boolean) -> Unit,
 ) {
     var showApps by remember { mutableStateOf(false) }
     Page(stringResource(R.string.focus_title)) {
@@ -56,6 +59,10 @@ fun FocusScreen(
             Text(stringResource(R.string.focus_need_cover), color = MaterialTheme.colorScheme.error)
             TextButton(onClick = onAllowCover) { Text(stringResource(R.string.allow)) }
         }
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.focus_night)) },
+            trailingContent = { Switch(night, onNight) },
+        )
         Spacer(Modifier.height(16.dp))
         TextButton(onClick = { showApps = !showApps }) { Text(stringResource(R.string.focus_apps, ignored.size)) }
         if (showApps) {

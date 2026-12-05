@@ -189,4 +189,10 @@
     <string name="rain_title">Rain likely (%1$d%%)</string>
     <string name="rain_moved">I moved today\'s get-ready alarm to %1$s.</string>
     <string name="moved_notice_late">“%1$s” went from %2$s to %3$s: you left late the last 3 times.</string>
+    <string name="arrived">I got to work (clocked in)</string>
+    <string name="average_arrived">Usual arrival (14 days): %1$s</string>
+    <string name="mood_that_day">How was this day?</string>
+    <string name="focus_night">Also at bedtime and after waking</string>
+    <string name="watch_night">Time to sleep. Put the phone away.</string>
+    <string name="watch_waking">Get up first; the phone can wait.</string>
 </resources>

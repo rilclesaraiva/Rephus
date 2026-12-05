@@ -142,5 +142,5 @@ Um módulo `app`. `MainActivity` é a entrada e faz a navegação entre features
 - Ícone: opção 1 (bronze) escolhida; versão com Sísifo musculoso aplicada em 04/12/2026 como provisória.
 - Métodos e evidências: `docs/features/methods.md`. Métodos novos entram lá, com fonte e força da evidência.
 - Registro de eventos (`events.jsonl`, uma linha por evento) é a base da adaptação: mudar o formato exige migração testada.
-- Desenho adaptativo combinado: `docs/features/adaptive.md`. Em 05/12/2026 todas as etapas do plano ganharam uma primeira versão (build para vistoria, nada testado em aparelho). Próximo: o que a vistoria pedir; depois interface e ícone definitivos. Parciais: movimento por sensor (água), diário de dias passados, clima automático, uso do celular fora dos alarmes. Nunca escrever problemas pessoais do mantenedor no repositório (é público).
+- Desenho adaptativo combinado: `docs/features/adaptive.md`. Em 05/12/2026 todas as etapas do plano ganharam uma primeira versão (build para vistoria, nada testado em aparelho). Próximo: o que a vistoria pedir; depois interface e ícone definitivos. Clima agora é automático (mantenedor não quer consulta manual). Falta: movimento por sensor para a água (leitura em segundo plano exige serviço sempre ativo; não feito). Nunca escrever problemas pessoais do mantenedor no repositório (é público).
 

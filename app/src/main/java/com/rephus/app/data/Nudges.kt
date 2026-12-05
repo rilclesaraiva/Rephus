@@ -22,9 +22,11 @@ fun nextCheck(now: Long, every: Long): Long = (now / every + 1) * every
 object Nudges {
     const val WATER = 1_000_001 // notification ids far from task ids
     const val RAIN = 1_000_002
+    const val FOCUS = 1_000_003
 
     /** How often something needs a look; null when nothing does. */
     private fun every(context: Context): Long? = when {
+        Intervention(context).let { it.night && it.level != FOCUS_OFF } -> HOUR / 4
         Weather(context).city() != null -> HOUR
         Water(context).plan().on -> 2 * HOUR
         else -> null
@@ -67,7 +69,10 @@ class NudgeReceiver : BroadcastReceiver() {
             try {
                 runCatching { AutoWeather.run(app) }
                 val now = LocalTime.now()
-                Water(app).remind(now.hour * 60 + now.minute, TaskStore(app).quiet())
+                val minute = now.hour * 60 + now.minute
+                val quiet = TaskStore(app).quiet()
+                Water(app).remind(minute, quiet)
+                runCatching { Intervention(app).watch(minute, quiet, Routines(app).wakeStep) }
                 Nudges.schedule(app)
             } finally {
                 result.finish()

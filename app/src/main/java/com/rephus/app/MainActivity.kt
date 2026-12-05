@@ -263,7 +263,11 @@ class MainActivity : ComponentActivity() {
             Route.RESULTS -> {
                 val log = remember { EventLog(applicationContext) }
                 var events by remember { mutableStateOf(log.all()) }
-                ResultsScreen(events, onClear = { log.clear(); events = emptyList() })
+                ResultsScreen(
+                    events,
+                    onClear = { log.clear(); events = emptyList() },
+                    onMood = { day, mood -> log.addPastMood(day, mood); events = log.all() },
+                )
             }
             Route.CARE -> {
                 var changed by remember { mutableIntStateOf(0) }
@@ -318,6 +322,11 @@ class MainActivity : ComponentActivity() {
                     canCover = remember(resumed) { focus.canCover() },
                     apps = apps,
                     ignored = remember(changed) { focus.ignored },
+                    night = remember(changed) { focus.night },
+                    onNight = {
+                        focus.night = it; changed++
+                        if (it && Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    },
                     onLevel = { focus.level = it; changed++ },
                     onAllowUsage = { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) },
                     onAllowCover = {

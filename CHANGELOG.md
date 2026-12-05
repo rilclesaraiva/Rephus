@@ -26,6 +26,7 @@
 - Optional: when an alarm rings while you are on another app, say so or open over it, with a list of apps to ignore.
 - Update notice from GitHub Releases, with Settings → System → Updates.
 - Usual departure, with an automatic rain check that brings the get-ready alarm forward, and an earlier time after 3 late departures.
+- Log arrival at work, fill in the mood of a past day, and optionally watch phone use at bedtime and after waking.
 
 ### Fixed
 - A double tap can no longer mark the next task.

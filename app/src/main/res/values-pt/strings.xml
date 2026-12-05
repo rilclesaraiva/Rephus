@@ -188,4 +188,10 @@
     <string name="rain_title">Provável chuva (%1$d%%)</string>
     <string name="rain_moved">Passei o aviso de se arrumar de hoje para %1$s.</string>
     <string name="moved_notice_late">“%1$s” passou de %2$s para %3$s: você saiu atrasado nas últimas 3 vezes.</string>
+    <string name="arrived">Cheguei no trabalho (bati o ponto)</string>
+    <string name="average_arrived">Chegada habitual (14 dias): %1$s</string>
+    <string name="mood_that_day">Como foi esse dia?</string>
+    <string name="focus_night">Também na hora de dormir e ao acordar</string>
+    <string name="watch_night">Hora de dormir. Larga o celular.</string>
+    <string name="watch_waking">Levanta primeiro; o celular espera.</string>
 </resources>

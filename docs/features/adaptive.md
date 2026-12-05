@@ -20,7 +20,7 @@ Log what happens, notice patterns, change one thing, tell the person (with undo)
 - 3 or more tasks above the usual starts per day: offer to leave only the important ones for today.
 - Rain (optional, automatic): checked in the 4 hours before getting ready; 50% or more around the departure brings that alarm 20 minutes forward and says so. 30 °C or more raises the water goal that day.
 - Late departures: 3 in a row over 5 minutes late move the get-ready time earlier by the average delay (at most 30).
-- Other apps (off by default): checked when an alarm rings; two levels, an ignore list, wording by app category. Postponing is the way out for 15 minutes.
+- Other apps (off by default): checked when an alarm rings and, optionally, about every 15 minutes at bedtime and after waking; two levels, an ignore list, wording by app category. Postponing is the way out for 15 minutes.
 - Leaving: rings the chosen minutes before departure; at once if that moment has passed.
 
 ## Under study
