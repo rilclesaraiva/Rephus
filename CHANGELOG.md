@@ -16,6 +16,7 @@
 - Free time windows, and tasks the app may move: after three alarm days in a row without starting, it changes the time, says so and lets you go back.
 - Tasks that repeat every so many days, counted from when you last did them.
 - Repeated alarms pause during sleep hours, unless the task itself is set for those hours.
+- Optional water tracking with a daily goal and gentle reminders (off by default).
 
 ### Fixed
 - A double tap can no longer mark the next task.

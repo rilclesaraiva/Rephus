@@ -31,6 +31,9 @@ import com.rephus.app.data.InboxStore
 import com.rephus.app.data.Routines
 import com.rephus.app.data.needsRestart
 import com.rephus.app.data.TaskStore
+import com.rephus.app.data.Water
+import com.rephus.app.features.care.CareScreen
+import com.rephus.app.features.care.WaterSection
 import com.rephus.app.features.inbox.InboxScreen
 import com.rephus.app.features.now.NowScreen
 import com.rephus.app.features.results.ResultsScreen
@@ -40,7 +43,7 @@ import com.rephus.app.features.settings.SettingsScreen
 import com.rephus.app.features.tasks.TaskEditScreen
 import com.rephus.app.features.tasks.TaskListScreen
 
-private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, ABOUT }
+private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, ABOUT, CARE }
 
 /** Entry point: the only place that knows every feature and navigates between them. */
 class MainActivity : ComponentActivity() {
@@ -144,6 +147,7 @@ class MainActivity : ComponentActivity() {
                 inboxCount = inbox.size,
                 onInbox = { route = Route.INBOX },
                 onOpenSettings = { route = Route.SETTINGS },
+                onCare = { route = Route.CARE },
                 onKeepMove = store::keepMove,
                 onUndoMove = store::undoMove,
             )
@@ -199,6 +203,22 @@ class MainActivity : ComponentActivity() {
                 val log = remember { EventLog(applicationContext) }
                 var events by remember { mutableStateOf(log.all()) }
                 ResultsScreen(events, onClear = { log.clear(); events = emptyList() })
+            }
+            Route.CARE -> {
+                var changed by remember { mutableIntStateOf(0) }
+                val water = remember { Water(applicationContext) }
+                val plan = remember(changed, resumed) { water.plan() }
+                val drunk = remember(changed, resumed) { water.drunkToday() }
+                CareScreen {
+                    WaterSection(
+                        plan, drunk,
+                        onSave = {
+                            water.save(it); changed++
+                            if (it.on && Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        },
+                        onDrink = { water.drink(); changed++ },
+                    )
+                }
             }
             Route.SETTINGS -> SettingsScreen(version = BuildConfig.VERSION_NAME, onOpenAbout = { route = Route.ABOUT })
             Route.ABOUT -> AboutScreen(version = BuildConfig.VERSION_NAME, buildType = BuildConfig.BUILD_TYPE.uppercase())

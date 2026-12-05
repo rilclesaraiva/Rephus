@@ -10,4 +10,7 @@ Goal: help people with heavy procrastination start. Rephus is not a diagnosis or
 | Importance versus urgency (Eisenhower) | People tend to favour urgent tasks over more valuable ones ([popular summary](https://todoist.com/productivity-methods/eisenhower-matrix)); no trial of the matrix itself was found | Weak, but simple | Inbox sorting; important tasks come first |
 | Getting Things Done: capture everything | No trial was found in this search | Not established | Inbox |
 
+## Water
+[EFSA adequate intakes](https://www.efsa.europa.eu/lv/podcast/episode-9-thirsty-work) are about 2.5 L a day for men and 2.0 L for women, counting food and all drinks, in moderate weather and activity. The in-app suggestion (35 ml per kg, +500 ml on hard days) is a common rule of thumb with no study checked here; the person can change it.
+
 Not done: no claim of effectiveness is made for Rephus itself.

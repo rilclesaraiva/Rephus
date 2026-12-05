@@ -22,6 +22,7 @@
             </intent-filter>
         </activity>
         <receiver android:name=".data.AlarmReceiver" android:exported="false" />
+        <receiver android:name=".data.NudgeReceiver" android:exported="false" />
         <receiver android:name=".data.RescheduleReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

@@ -98,4 +98,15 @@
     <string name="undo_move">Go back and stop moving it</string>
     <string name="field_every">Or repeat every how many days (counted from when you do it)</string>
     <string name="every_days">every %1$d day(s)</string>
+    <string name="care">Self-care</string>
+    <string name="water">Water</string>
+    <string name="water_on">Count my water and remind me</string>
+    <string name="water_today">Today: %1$d of %2$d ml</string>
+    <string name="drank_glass">I drank a glass (250 ml)</string>
+    <string name="hard_day">Hot or very active day (+500 ml)</string>
+    <string name="weight_kg">Weight in kg (optional)</string>
+    <string name="water_goal">Daily goal in ml</string>
+    <string name="water_caution">The suggestion is a rough rule, not medical advice. If you were told to limit liquids, follow that.</string>
+    <string name="water_nudge">%1$d of %2$d ml so far. One glass now?</string>
+    <string name="nudge_channel">Gentle reminders</string>
 </resources>

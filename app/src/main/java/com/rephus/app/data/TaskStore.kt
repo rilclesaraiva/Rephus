@@ -102,7 +102,10 @@ class TaskStore(private val context: Context) {
     }
 
     /** After a reboot, app update or clock change. Overdue alarms fire right away. */
-    fun rescheduleAll() = all().forEach { Alarms.schedule(context, it) }
+    fun rescheduleAll() {
+        all().forEach { Alarms.schedule(context, it) }
+        Nudges.schedule(context)
+    }
 
     /** Calls [onChange] on every change; returns how to stop listening. */
     fun observe(onChange: () -> Unit): () -> Unit {

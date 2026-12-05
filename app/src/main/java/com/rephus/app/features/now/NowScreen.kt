@@ -57,6 +57,7 @@ fun NowScreen(
     onOpenSettings: () -> Unit,
     onKeepMove: (Int) -> Unit,
     onUndoMove: (Int) -> Unit,
+    onCare: () -> Unit,
 ) {
     val task = currentTask(tasks)
     var postponing by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -151,6 +152,7 @@ fun NowScreen(
         Spacer(Modifier.height(32.dp))
         OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.new_task)) }
         TextButton(onClick = { recording = true }) { Text(stringResource(R.string.record_now)) }
+        TextButton(onClick = onCare) { Text(stringResource(R.string.care)) }
         TextButton(onClick = onResults) { Text(stringResource(R.string.results)) }
         TextButton(onClick = onRoutines) { Text(stringResource(R.string.routines)) }
         TextButton(onClick = onInbox) { Text(stringResource(R.string.inbox_count, inboxCount)) }
