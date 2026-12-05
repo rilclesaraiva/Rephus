@@ -75,8 +75,9 @@ class TaskStore(private val context: Context) {
     /** [rating] is how it went: good, ok or stopped. */
     fun finish(id: Int, rating: String) {
         val task = find(id)?.takeIf { it.startedAt != 0L } ?: return
-        log.add(EventType.FINISH, task, rating)
-        val next = task.finish()
+        // "done" closes a deadline task for good and counts as having gone well.
+        log.add(EventType.FINISH, task, if (rating == "done") "good" else rating)
+        val next = if (rating == "done") null else task.finish()
         if (next == null) delete(id) else put(next)
     }
 

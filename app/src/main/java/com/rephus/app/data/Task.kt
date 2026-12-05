@@ -27,6 +27,7 @@ data class Task(
     val movedSeen: Boolean = false,
     val since: Long = 0, // history before this moment is about another time or task
     val every: Int = 0, // repeat this many days after it was last started; only without weekdays
+    val due: Long = 0, // deadline as an epoch day; insists daily until the whole thing is done
 )
 
 const val POSTPONE_MINUTES = 15L
@@ -54,17 +55,18 @@ fun Task.rung(now: Long): Task =
  */
 fun Task.begin(now: Long, zone: ZoneId): Task = when {
     startedAt != 0L -> this
-    every > 0 -> copy(startedAt = now, pending = false, postponed = 0, nextAt = daysLater(now, zone))
+    every > 0 || due > 0 ->
+        copy(startedAt = now, pending = false, postponed = 0, nextAt = daysLater(maxOf(every, 1), now, zone))
     days.isEmpty() -> copy(startedAt = now, pending = false, postponed = 0, nextAt = 0)
     else -> scheduled(if (pending) now else maxOf(now, nextAt), zone).copy(startedAt = now)
 }
 
 /** Done: null when a one-off task is over. */
-fun Task.finish(): Task? = if (days.isEmpty() && every == 0) null else copy(startedAt = 0)
+fun Task.finish(): Task? = if (days.isEmpty() && every == 0 && due == 0L) null else copy(startedAt = 0)
 
-/** The usual time, [Task.every] days after the day of [now]. */
-private fun Task.daysLater(now: Long, zone: ZoneId): Long =
-    Instant.ofEpochMilli(now).atZone(zone).toLocalDate().plusDays(every.toLong())
+/** The usual time, [count] days after the day of [now]. */
+private fun Task.daysLater(count: Int, now: Long, zone: ZoneId): Long =
+    Instant.ofEpochMilli(now).atZone(zone).toLocalDate().plusDays(count.toLong())
         .atTime(hour, minute).atZone(zone).toInstant().toEpochMilli()
 
 /** Editing an interval task keeps the day it was waiting for, unless its time or interval changed. */

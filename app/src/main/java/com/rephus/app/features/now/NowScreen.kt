@@ -30,7 +30,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.rephus.app.R
 import com.rephus.app.core.Page
+import com.rephus.app.core.formatDate
 import com.rephus.app.core.formatTime
+import java.time.LocalDate
 import com.rephus.app.data.Task
 import com.rephus.app.data.currentTask
 
@@ -63,6 +65,7 @@ fun NowScreen(
     onEdit: (Int) -> Unit,
     heavyDay: Pair<Int, Int>?,
     onLighten: () -> Unit,
+    onDecide: () -> Unit,
 ) {
     val task = currentTask(tasks)
     var postponing by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -131,6 +134,14 @@ fun NowScreen(
             Text(task.title, style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(12.dp))
             Text(task.firstStep, style = MaterialTheme.typography.headlineMedium)
+            if (task.due > 0) {
+                val left = task.due - LocalDate.now().toEpochDay()
+                Text(
+                    if (left >= 0) stringResource(R.string.days_left, left, formatDate(task.due))
+                    else stringResource(R.string.overdue, formatDate(task.due)),
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
             if (task.plan.isNotBlank()) {
                 Spacer(Modifier.height(16.dp))
                 Text(stringResource(R.string.if_then, task.obstacle, task.plan))
@@ -156,6 +167,9 @@ fun NowScreen(
                 OutlinedButton(onClick = guarded { onFinish(task.id, "stopped") }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.finished_stopped))
                 }
+                if (task.due > 0) {
+                    TextButton(onClick = guarded { onFinish(task.id, "done") }) { Text(stringResource(R.string.all_done)) }
+                }
             } else {
                 Button(onClick = guarded { onStart(task.id) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.started))
@@ -171,6 +185,7 @@ fun NowScreen(
         OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.new_task)) }
         TextButton(onClick = { recording = true }) { Text(stringResource(R.string.record_now)) }
         TextButton(onClick = { changing = true }) { Text(stringResource(R.string.day_changed)) }
+        TextButton(onClick = onDecide) { Text(stringResource(R.string.decide)) }
         TextButton(onClick = onCare) { Text(stringResource(R.string.care)) }
         TextButton(onClick = onResults) { Text(stringResource(R.string.results)) }
         TextButton(onClick = onRoutines) { Text(stringResource(R.string.routines)) }

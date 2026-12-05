@@ -11,6 +11,7 @@ A life manager that keeps nudging you until you start. **Early development: no p
 - A log of what you start and finish, a mood diary and a results screen
 - Routines for waking, leaving and bedtime, and a restart mode that shows one thing only
 - Care tasks every so many days, counted from when you last did them
+- Deadlines that come back daily until done, and dated decisions
 - Free time windows: a task you allow to move changes time when it keeps not happening
 
 Why these: [methods and their limits](docs/features/methods.md). Rephus is not a medical treatment.

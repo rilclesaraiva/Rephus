@@ -34,7 +34,9 @@ import com.rephus.app.data.heavyDay
 import com.rephus.app.data.tooBig
 import java.time.LocalDate
 import java.time.ZoneId
+import com.rephus.app.data.Task
 import com.rephus.app.data.TaskStore
+import com.rephus.app.features.decide.DecideScreen
 import com.rephus.app.data.Water
 import com.rephus.app.data.HabitStore
 import com.rephus.app.data.spentSince
@@ -51,7 +53,7 @@ import com.rephus.app.features.settings.SettingsScreen
 import com.rephus.app.features.tasks.TaskEditScreen
 import com.rephus.app.features.tasks.TaskListScreen
 
-private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, ABOUT, CARE }
+private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, ABOUT, CARE, DECIDE }
 
 /** Entry point: the only place that knows every feature and navigates between them. */
 class MainActivity : ComponentActivity() {
@@ -129,6 +131,9 @@ class MainActivity : ComponentActivity() {
             !getSystemService(NotificationManager::class.java).areNotificationsEnabled()
         }
 
+        val decideTitle = stringResource(R.string.decide_title)
+        val decideStep = stringResource(R.string.decide_step)
+
         BackHandler(enabled = route != Route.NOW) {
             route = if (route == Route.ABOUT) Route.SETTINGS else Route.NOW
         }
@@ -158,6 +163,7 @@ class MainActivity : ComponentActivity() {
                 onInbox = { route = Route.INBOX },
                 onOpenSettings = { route = Route.SETTINGS },
                 onCare = { route = Route.CARE },
+                onDecide = { route = Route.DECIDE },
                 onDayChanged = store::dayChanged,
                 tooBig = tooBig(tasks, log),
                 onEdit = { editing = it; draft = ""; route = Route.EDIT },
@@ -253,6 +259,13 @@ class MainActivity : ComponentActivity() {
                         onSpend = { careLog.add(EventType.SPEND, value = it.toString()); changed++ },
                     )
                 }
+            }
+            Route.DECIDE -> DecideScreen { question, note, due ->
+                store.add(
+                    Task(0, decideTitle.format(question), decideStep, note, 19, 0, emptySet(), important = true, due = due),
+                )
+                if (Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                route = Route.NOW
             }
             Route.SETTINGS -> SettingsScreen(version = BuildConfig.VERSION_NAME, onOpenAbout = { route = Route.ABOUT })
             Route.ABOUT -> AboutScreen(version = BuildConfig.VERSION_NAME, buildType = BuildConfig.BUILD_TYPE.uppercase())

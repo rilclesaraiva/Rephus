@@ -136,4 +136,17 @@
     <string name="week_good">Foram bem: %1$d (%2$d)</string>
     <string name="week_postponed">Adiadas: %1$d (%2$d)</string>
     <string name="week_opened">Dias em que abriu o app: %1$d (%2$d)</string>
+    <string name="deadline">Prazo</string>
+    <string name="no_deadline">Sem data</string>
+    <string name="days_left">Faltam %1$d dia(s), até %2$s</string>
+    <string name="overdue">O prazo era %1$s</string>
+    <string name="all_done">Terminei tudo</string>
+    <string name="decide">Decidir algo</string>
+    <string name="question_label">O que você precisa decidir?</string>
+    <string name="options_label">Opções, uma por linha</string>
+    <string name="matters_label">O que mais importa aqui</string>
+    <string name="decide_by">Decidir até</string>
+    <string name="keep_asking">Me cobrar</string>
+    <string name="decide_title">Decidir: %s</string>
+    <string name="decide_step">Escreva um ponto bom e um ruim de cada opção</string>
 </resources>

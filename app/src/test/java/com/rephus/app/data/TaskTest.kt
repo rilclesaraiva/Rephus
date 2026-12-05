@@ -31,7 +31,7 @@ class TaskTest {
     }
 
     @Test fun tasksSavedByTheFirstFormatStillLoad() {
-        val old = lunch.toJson().apply { listOf("area", "important", "obstacle", "plan", "startedAt", "flexible", "movedFrom", "movedSeen", "since", "every").forEach { remove(it) } }
+        val old = lunch.toJson().apply { listOf("area", "important", "obstacle", "plan", "startedAt", "flexible", "movedFrom", "movedSeen", "since", "every", "due").forEach { remove(it) } }
         assertEquals(lunch, taskFromJson(org.json.JSONObject(old.toString())))
     }
 
@@ -48,6 +48,13 @@ class TaskTest {
         val edited = nails.copy(note = "new", nextAt = ms(at(4, 20)))
         assertEquals(ms(at(14, 20)), edited.keepingDayOf(old, ms(at(4, 9))).nextAt)
         assertEquals(ms(at(4, 20)), edited.copy(every = 5).keepingDayOf(old, ms(at(4, 9))).nextAt)
+    }
+
+    @Test fun aDeadlineTaskComesBackEveryDayUntilDone() {
+        val essay = nails.copy(every = 0, due = 20_800, pending = true)
+        val worked = essay.begin(ms(at(4, 22)), zone)
+        assertEquals(ms(at(5, 20)), worked.nextAt)
+        assertEquals(worked.copy(startedAt = 0), worked.finish())
     }
 
     @Test fun importantPendingTaskComesFirst() {

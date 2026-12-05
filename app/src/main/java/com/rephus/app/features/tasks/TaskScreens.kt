@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.rephus.app.R
+import com.rephus.app.core.DateButton
 import com.rephus.app.core.DayChips
 import com.rephus.app.core.formatTime
 import com.rephus.app.core.Page
@@ -84,6 +85,7 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
     var days by rememberSaveable { mutableStateOf(ArrayList(task?.days ?: emptySet())) }
     var flexible by rememberSaveable { mutableStateOf(task?.flexible ?: false) }
     var every by rememberSaveable { mutableStateOf(task?.every?.takeIf { it > 0 }?.toString() ?: "") }
+    var due by rememberSaveable { mutableStateOf(task?.due ?: 0L) }
     val time = rememberTimePickerState(task?.hour ?: 12, task?.minute ?: 0, DateFormat.is24HourFormat(LocalContext.current))
     val full = Modifier.fillMaxWidth()
 
@@ -91,7 +93,7 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
         note != (task?.note ?: "") || obstacle != (task?.obstacle ?: "") || plan != (task?.plan ?: "") ||
         area != (task?.area ?: "") || important != (task?.important ?: initialImportant) ||
         days.toSet() != (task?.days ?: emptySet<Int>()) || flexible != (task?.flexible ?: false) ||
-        (every.toIntOrNull() ?: 0) != (task?.every ?: 0) ||
+        (every.toIntOrNull() ?: 0) != (task?.every ?: 0) || due != (task?.due ?: 0L) ||
         time.hour != (task?.hour ?: 12) || time.minute != (task?.minute ?: 0)
     var asking by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = dirty) { asking = true }
@@ -134,6 +136,9 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
                 label = { Text(stringResource(R.string.field_every)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
+            if (every.isEmpty()) {
+                DateButton(stringResource(R.string.deadline), due, stringResource(R.string.no_deadline)) { due = it }
+            }
         }
         Button(
             enabled = title.isNotBlank() && step.isNotBlank() && obstacle.isBlank() == plan.isBlank(),
@@ -142,7 +147,8 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
                 onSave(Task(task?.id ?: 0, title.trim(), step.trim(), note.trim(), time.hour, time.minute, days.toSet(),
                     area = area, important = important, obstacle = obstacle.trim(), plan = plan.trim(),
                     flexible = flexible && days.isNotEmpty(),
-                    every = if (days.isEmpty()) every.toIntOrNull() ?: 0 else 0))
+                    every = if (days.isEmpty()) every.toIntOrNull() ?: 0 else 0,
+                    due = if (days.isEmpty() && every.isEmpty()) due else 0))
             },
         ) { Text(stringResource(R.string.save)) }
         if (task != null) TextButton(onClick = { onDelete(task.id) }) { Text(stringResource(R.string.delete)) }

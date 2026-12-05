@@ -20,6 +20,7 @@
 - "My day changed" puts off the rest of today without counting against you.
 - Suggestions for a smaller first step and for days heavier than usual.
 - "Days without" counters, a meal and delivery-spending log, and a weekly comparison on Results.
+- Deadlines: a dated task comes back every day until it is all done. A screen to turn decisions into dated tasks.
 
 ### Fixed
 - A double tap can no longer mark the next task.
