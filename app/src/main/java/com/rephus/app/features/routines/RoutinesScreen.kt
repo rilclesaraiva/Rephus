@@ -42,9 +42,15 @@ fun RoutinesScreen(
     windows: List<FreeWindow>,
     onAddWindow: (FreeWindow) -> Unit,
     onRemoveWindow: (FreeWindow) -> Unit,
+    commuteStep: String,
+    onCommute: (String, Int, Int, Int, Set<Int>) -> Unit,
 ) {
     val context = LocalContext.current
     val is24 = DateFormat.is24HourFormat(context)
+    var usualStep by rememberSaveable { mutableStateOf(commuteStep) }
+    var usualPrep by rememberSaveable { mutableStateOf("45") }
+    var usualDays by rememberSaveable { mutableStateOf(ArrayList<Int>()) }
+    val usualTime = rememberTimePickerState(8, 0, is24)
     var freeDays by rememberSaveable { mutableStateOf(ArrayList<Int>()) }
     val freeFrom = rememberTimePickerState(18, 0, is24)
     val freeTo = rememberTimePickerState(20, 0, is24)
@@ -69,11 +75,28 @@ fun RoutinesScreen(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
         OutlinedTextField(leaveStep, { leaveStep = it }, full, label = { Text(stringResource(R.string.field_step)) })
-        WeatherBlock(leaveTime.hour, leaveTime.minute) { extra -> prep = ((prep.toIntOrNull() ?: 0) + extra).toString() }
         Button(
             enabled = leaveStep.isNotBlank() && prep.isNotBlank(),
             onClick = { onLeave(leaveStep.trim(), leaveTime.hour, leaveTime.minute, prep.toInt()) },
         ) { Text(stringResource(R.string.remind_me)) }
+
+        Title(R.string.usual_departure)
+        TimeInput(usualTime)
+        DayChips(usualDays) { day -> usualDays = ArrayList(if (day in usualDays) usualDays - day else usualDays + day) }
+        OutlinedTextField(
+            usualPrep, { usualPrep = it.filter(Char::isDigit).take(3) }, full,
+            label = { Text(stringResource(R.string.prep_minutes)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        )
+        OutlinedTextField(usualStep, { usualStep = it }, full, label = { Text(stringResource(R.string.field_step)) })
+        Button(
+            enabled = usualStep.isNotBlank() && usualDays.isNotEmpty() && usualPrep.isNotEmpty() &&
+                usualTime.hour * 60 + usualTime.minute >= (usualPrep.toIntOrNull() ?: 0),
+            onClick = {
+                onCommute(usualStep.trim(), usualTime.hour, usualTime.minute, usualPrep.toInt(), usualDays.toSet())
+            },
+        ) { Text(stringResource(R.string.save)) }
+        WeatherBlock()
 
         Title(R.string.going_to_bed)
         TimeInput(bedTime)

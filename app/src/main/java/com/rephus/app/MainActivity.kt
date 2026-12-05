@@ -37,6 +37,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import com.rephus.app.data.Task
 import com.rephus.app.data.TaskStore
+import com.rephus.app.data.AutoWeather
 import com.rephus.app.data.Updates
 import com.rephus.app.data.Release
 import com.rephus.app.data.WEEK_MS
@@ -87,6 +88,8 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         EventLog(this).opened()
         TaskStore(this).adapt()
+        val app = applicationContext
+        inBackground({ runCatching { AutoWeather.run(app) } }) {}
         resumed++
     }
 
@@ -242,6 +245,10 @@ class MainActivity : ComponentActivity() {
                 var windows by remember { mutableStateOf(freeStore.all()) }
                 RoutinesScreen(
                     windows = windows,
+                    commuteStep = routines.commuteStep,
+                    onCommute = { step, hour, minute, prep, days ->
+                        routines.commute(leaveTitle, step, hour, minute, prep, days); saved()
+                    },
                     onAddWindow = { freeStore.add(it); windows = freeStore.all(); store.adapt() },
                     onRemoveWindow = { freeStore.remove(it); windows = freeStore.all() },
                     wakeStep = routines.wakeStep,

@@ -64,6 +64,16 @@ class AdaptTest {
     @Test fun alreadyStartedTodayRingsOnlyTomorrow() =
         assertEquals(ms(5, 18), walk.movedTo(18 * 60, listOf(event(EventType.START, ms(4, 11))), now, zone).nextAt)
 
+    private val ready = Task(1, "Get ready", "Shower", "", 14, 0, (1..7).toSet(), flexible = true, area = "commute")
+    private fun left(day: Int, hour: Int, minute: Int) = event(EventType.LEFT, ms(day, hour, minute))
+
+    @Test fun threeLateDeparturesMeanGettingReadyEarlier() {
+        val late = listOf(left(1, 15, 10), left(2, 15, 12), left(3, 15, 14))
+        assertEquals(13 * 60 + 45, leaveEarlier(ready, 15 * 60, late))
+        assertNull(leaveEarlier(ready, 15 * 60, late.drop(1)))
+        assertNull(leaveEarlier(ready, 15 * 60, late.drop(1) + left(4, 14, 59)))
+    }
+
     @Test fun freeWindowSurvivesStorage() =
         assertEquals(evening, freeWindowFromJson(JSONObject(evening.toJson().toString())))
 }

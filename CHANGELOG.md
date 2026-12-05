@@ -22,9 +22,10 @@
 - "Days without" counters, a meal and delivery-spending log, and a weekly comparison on Results.
 - Deadlines: a dated task comes back every day until it is all done. A screen to turn decisions into dated tasks.
 - Voice note to yourself on a task.
-- Optional rain check for a departure, for a city you choose (weather data by Open-Meteo).
+- Optional weather for a city you choose (weather data by Open-Meteo); hot days raise the water goal.
 - Optional: when an alarm rings while you are on another app, say so or open over it, with a list of apps to ignore.
 - Update notice from GitHub Releases, with Settings → System → Updates.
+- Usual departure, with an automatic rain check that brings the get-ready alarm forward, and an earlier time after 3 late departures.
 
 ### Fixed
 - A double tap can no longer mark the next task.

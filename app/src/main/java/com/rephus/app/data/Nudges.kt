@@ -10,16 +10,25 @@ import android.content.Context
 import android.content.Intent
 import com.rephus.app.R
 import java.time.LocalTime
+import kotlin.concurrent.thread
 
 private const val CHANNEL = "nudge"
-private const val EVERY = 2 * 60 * 60_000L
+private const val HOUR = 60 * 60_000L
 
 /** Fixed moments on the clock, so rescheduling never pushes the next check further away. */
-fun nextCheck(now: Long): Long = (now / EVERY + 1) * EVERY
+fun nextCheck(now: Long, every: Long): Long = (now / every + 1) * every
 
-/** Gentle, non-insistent reminders, checked about every two hours while something needs them. */
+/** Gentle, non-insistent reminders and automatic checks. */
 object Nudges {
     const val WATER = 1_000_001 // notification ids far from task ids
+    const val RAIN = 1_000_002
+
+    /** How often something needs a look; null when nothing does. */
+    private fun every(context: Context): Long? = when {
+        Weather(context).city() != null -> HOUR
+        Water(context).plan().on -> 2 * HOUR
+        else -> null
+    }
 
     fun schedule(context: Context) {
         val manager = context.getSystemService(AlarmManager::class.java)
@@ -27,10 +36,10 @@ object Nudges {
             context, 0, Intent(context, NudgeReceiver::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        if (!Water(context).plan().on) manager.cancel(intent)
-        else manager.set(AlarmManager.RTC_WAKEUP, nextCheck(System.currentTimeMillis()), intent)
+        val every = every(context)
+        if (every == null) manager.cancel(intent)
+        else manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextCheck(System.currentTimeMillis(), every), intent)
     }
-
     fun show(context: Context, id: Int, title: String, text: String) {
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
@@ -52,8 +61,17 @@ object Nudges {
 
 class NudgeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val now = LocalTime.now()
-        Water(context).remind(now.hour * 60 + now.minute, TaskStore(context).quiet())
-        Nudges.schedule(context)
+        val app = context.applicationContext
+        val result = goAsync() // the weather needs the network, off the main thread
+        thread {
+            try {
+                runCatching { AutoWeather.run(app) }
+                val now = LocalTime.now()
+                Water(app).remind(now.hour * 60 + now.minute, TaskStore(app).quiet())
+                Nudges.schedule(app)
+            } finally {
+                result.finish()
+            }
+        }
     }
 }

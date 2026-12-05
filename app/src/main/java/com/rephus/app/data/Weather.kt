@@ -51,6 +51,15 @@ class Weather(context: Context) {
 
     fun forget() = prefs.edit().clear().apply()
 
+    var checkedAt: Long
+        get() = prefs.getLong("checkedAt", 0)
+        set(value) = prefs.edit().putLong("checkedAt", value).apply()
+
+    /** What the last automatic check found, in words. */
+    var status: String
+        get() = prefs.getString("status", "").orEmpty()
+        set(value) = prefs.edit().putString("status", value).apply()
+
     /** Network: call off the main thread. */
     fun choose(query: String, language: String): City? {
         val url = "https://geocoding-api.open-meteo.com/v1/search?count=1&language=$language&name=" +

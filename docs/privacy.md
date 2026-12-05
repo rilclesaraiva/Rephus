@@ -13,7 +13,7 @@ What you type (tasks, first steps, notes, obstacles and plans, areas, inbox item
 
 **Other apps (optional).** If you turn it on and grant "usage access", at the moment an alarm rings the app reads which app is on screen (from the system's records of the last 2 hours) to name it in the alarm. That information is not stored or sent. The list of apps you choose to ignore stays on your device. To show that list, the app reads the names of the apps you can open. "Display over other apps" is used only to open Rephus on top in the extreme level.
 
-**Weather (optional).** Nothing is sent until you type a city. Then the city name, and later its coordinates, go to [Open-Meteo](https://open-meteo.com/en/terms), which also receives your IP address and says it keeps server logs for 90 days. The app does not read your location. "Forget city" removes it from the device.
+**Weather (optional).** Nothing is sent until you type a city. Then the city name goes once, and its coordinates are sent automatically (about once an hour at most, only when a departure is coming up or water tracking is on) to [Open-Meteo](https://open-meteo.com/en/terms), which also receives your IP address and says it keeps server logs for 90 days. The app does not read your location. "Forget city" removes it from the device.
 
 Alarm notifications show the task, first step, plan and note, and may appear on the lock screen.
 

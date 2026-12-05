@@ -96,20 +96,30 @@ class TaskStore(private val context: Context) {
         log.add(EventType.POSTPONE, task, reason)
     }
 
-    /** Moves the flexible tasks that keep not happening to a free time. */
+    /** Moves the tasks that keep not happening, and gets ready earlier after repeated late departures. */
     fun adapt() {
         val windows = FreeTimeStore(context).all()
-        if (windows.isEmpty()) return
         val events = log.all()
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()
+        val routines = Routines(context)
         all().forEach { old ->
-            val tasks = all()
-            val minute = newTimeFor(old, tasks, windows, events, now, zone) ?: return@forEach
+            val minute = routines.departureMinute(old)?.takeIf { old.area == "commute" }
+                ?.let { leaveEarlier(old, it, events) }
+                ?: newTimeFor(old, all(), windows, events, now, zone)
+                ?: return@forEach
             val moved = old.movedTo(minute, events, now, zone)
             put(moved)
             log.add(EventType.MOVE, moved, "${old.hour * 60 + old.minute}>$minute")
         }
+    }
+
+    /** Rain: only this occurrence rings earlier. */
+    fun advance(id: Int, minutes: Int): Task? {
+        val task = find(id)?.takeIf { !it.pending && it.early == 0L } ?: return null
+        val earlier = task.advanced(System.currentTimeMillis(), minutes)
+        put(earlier)
+        return earlier
     }
 
     fun keepMove(id: Int) {

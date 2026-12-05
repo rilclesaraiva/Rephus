@@ -12,7 +12,7 @@ A life manager that keeps nudging you until you start. **Early development: no p
 - Routines for waking, leaving and bedtime, and a restart mode that shows one thing only
 - Care tasks every so many days, counted from when you last did them
 - Deadlines that come back daily until done, and dated decisions
-- Optional rain check before leaving, for a city you choose
+- Optional automatic rain check: the get-ready alarm rings earlier when rain is likely
 - Optional: notices when an alarm finds you on another app
 - Free time windows: a task you allow to move changes time when it keeps not happening
 

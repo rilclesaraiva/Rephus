@@ -42,7 +42,8 @@ fun answeredDays(task: Task, events: List<Event>, now: Long): List<Boolean> {
 fun newTimeFor(
     task: Task, tasks: List<Task>, windows: List<FreeWindow>, events: List<Event>, now: Long, zone: ZoneId,
 ): Int? {
-    if (!task.flexible || task.days.isEmpty() || task.pending) return null
+    // The "get ready" task has its own rule: it follows the departure, not free time.
+    if (!task.flexible || task.days.isEmpty() || task.pending || task.area == "commute") return null
     val days = answeredDays(task, events, now)
     if (days.size < BAD_DAYS || days.takeLast(BAD_DAYS).any { it }) return null
 
@@ -63,6 +64,26 @@ fun newTimeFor(
         .minWithOrNull(
             compareByDescending<Int> { startsPerHour[it / 60] ?: 0 }.thenBy { (it - current + 1440) % 1440 },
         )
+}
+
+/**
+ * A new, earlier minute for the "get ready" task when the last three departures were late,
+ * or null. It moves by the average delay, in steps of 5, at most 30 minutes.
+ */
+fun leaveEarlier(task: Task, departureMinute: Int, events: List<Event>): Int? {
+    if (!task.flexible || task.pending) return null
+    val changed = events.filter { it.type == EventType.CHANGED }.map { it.local.toLocalDate() }.toSet()
+    val late = events
+        .filter { it.type == EventType.LEFT && it.at >= task.since }
+        .groupBy { it.local.toLocalDate() }
+        .filterKeys { it.dayOfWeek.value in task.days && it !in changed }
+        .toSortedMap()
+        .values.map { day -> day.minOf { it.local.hour * 60 + it.local.minute } - departureMinute }
+        .takeLast(BAD_DAYS)
+    // Hours late is another trip or a forgotten tap, not a habit to learn from.
+    if (late.size < BAD_DAYS || late.any { it !in 6..180 }) return null
+    val delay = minOf((late.sum() / late.size + 4) / 5 * 5, 30)
+    return (task.hour * 60 + task.minute - delay).takeIf { it >= 0 }
 }
 
 /** The task at its new time. If it was already started today, it only rings again from tomorrow. */

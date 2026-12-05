@@ -31,7 +31,7 @@ class TaskTest {
     }
 
     @Test fun tasksSavedByTheFirstFormatStillLoad() {
-        val old = lunch.toJson().apply { listOf("area", "important", "obstacle", "plan", "startedAt", "flexible", "movedFrom", "movedSeen", "since", "every", "due", "voice").forEach { remove(it) } }
+        val old = lunch.toJson().apply { listOf("area", "important", "obstacle", "plan", "startedAt", "flexible", "movedFrom", "movedSeen", "since", "every", "due", "voice", "early").forEach { remove(it) } }
         assertEquals(lunch, taskFromJson(org.json.JSONObject(old.toString())))
     }
 
@@ -55,6 +55,12 @@ class TaskTest {
         val worked = essay.begin(ms(at(4, 22)), zone)
         assertEquals(ms(at(5, 20)), worked.nextAt)
         assertEquals(worked.copy(startedAt = 0), worked.finish())
+    }
+
+    @Test fun aBroughtForwardAlarmDoesNotRingAgainAtTheUsualTime() {
+        val early = lunch.copy(nextAt = ms(at(4, 11))).advanced(ms(at(4, 8)), 20)
+        assertEquals(ms(at(4, 10, 40)), early.nextAt)
+        assertEquals(ms(at(7, 11)), early.begin(ms(at(4, 10, 41)), zone).nextAt)
     }
 
     @Test fun importantPendingTaskComesFirst() {

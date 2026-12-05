@@ -154,12 +154,8 @@
     <string name="play_voice">Ouvir meu recado</string>
     <string name="city_hint">Sua cidade, para ver chuva (opcional)</string>
     <string name="use_city">Usar esta cidade</string>
-    <string name="check_rain">Ver chuva para essa saída</string>
     <string name="forget_city">Esquecer cidade</string>
     <string name="weather_failed">Não consegui. Confira a conexão e o nome da cidade.</string>
-    <string name="rain_chance">Chance de chuva nesse horário: %1$d%%</string>
-    <string name="max_temperature">Máxima do dia: %1$d °C</string>
-    <string name="add_rain_minutes">Me arrumar %1$d min mais cedo</string>
     <string name="weather_credit">Dados do tempo por Open-Meteo.com</string>
     <string name="focus_title">Quando eu estiver em outro app</string>
     <string name="focus_hint">Só é verificado na hora em que um alarme toca.</string>
@@ -186,4 +182,10 @@
     <string name="in_a_week">Daqui a 1 semana</string>
     <string name="in_a_month">Daqui a 1 mês</string>
     <string name="skip_version">Pular esta versão</string>
+    <string name="usual_departure">Saída habitual (trabalho, aula)</string>
+    <string name="weather_auto">Com a cidade definida, chuva perto de uma saída faz o alarme tocar 20 min antes, sozinho.</string>
+    <string name="weather_status">Última verificação às %2$s: %1$d%% de chance de chuva</string>
+    <string name="rain_title">Provável chuva (%1$d%%)</string>
+    <string name="rain_moved">Passei o aviso de se arrumar de hoje para %1$s.</string>
+    <string name="moved_notice_late">“%1$s” passou de %2$s para %3$s: você saiu atrasado nas últimas 3 vezes.</string>
 </resources>

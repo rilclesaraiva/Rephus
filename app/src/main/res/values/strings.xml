@@ -155,12 +155,8 @@
     <string name="play_voice">Hear my note</string>
     <string name="city_hint">Your city, to check for rain (optional)</string>
     <string name="use_city">Use this city</string>
-    <string name="check_rain">Check rain for this departure</string>
     <string name="forget_city">Forget city</string>
     <string name="weather_failed">Could not get it. Check the connection and the city name.</string>
-    <string name="rain_chance">Chance of rain around then: %1$d%%</string>
-    <string name="max_temperature">High of the day: %1$d °C</string>
-    <string name="add_rain_minutes">Get ready %1$d min earlier</string>
     <string name="weather_credit">Weather data by Open-Meteo.com</string>
     <string name="focus_title">When I am on another app</string>
     <string name="focus_hint">Checked only at the moment an alarm rings.</string>
@@ -187,4 +183,10 @@
     <string name="in_a_week">In 1 week</string>
     <string name="in_a_month">In 1 month</string>
     <string name="skip_version">Skip this version</string>
+    <string name="usual_departure">Usual departure (work, classes)</string>
+    <string name="weather_auto">With a city set, rain around a departure makes the alarm ring 20 min earlier, by itself.</string>
+    <string name="weather_status">Last check at %2$s: %1$d%% chance of rain</string>
+    <string name="rain_title">Rain likely (%1$d%%)</string>
+    <string name="rain_moved">I moved today\'s get-ready alarm to %1$s.</string>
+    <string name="moved_notice_late">“%1$s” went from %2$s to %3$s: you left late the last 3 times.</string>
 </resources>

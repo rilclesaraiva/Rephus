@@ -103,7 +103,7 @@ fun NowScreen(
             val context = LocalContext.current
             Text(
                 stringResource(
-                    R.string.moved_notice, moved.title,
+                    if (moved.area == "commute") R.string.moved_notice_late else R.string.moved_notice, moved.title,
                     formatTime(context, moved.movedFrom / 60, moved.movedFrom % 60),
                     formatTime(context, moved.hour, moved.minute),
                 ),

@@ -9,6 +9,7 @@ data class WaterPlan(val on: Boolean, val weight: Int, val goal: Int, val hardDa
 
 const val GLASS_ML = 250
 private const val EXTRA_HARD_ML = 500
+private const val WATER_GAP = 110 * 60_000L // a little under the 2 h between checks
 
 /** A rough starting point from body weight; the person can change it. */
 fun suggestedWater(weightKg: Int): Int = if (weightKg in 30..250) weightKg * 35 / 50 * 50 else 2000
@@ -41,6 +42,10 @@ class Water(private val context: Context) {
         Nudges.schedule(context)
     }
 
+    fun markHardDay() {
+        if (plan().hardDay != LocalDate.now()) save(plan().copy(hardDay = LocalDate.now()))
+    }
+
     fun drink() = EventLog(context).add(EventType.WATER, value = GLASS_ML.toString())
 
     fun drunkToday() = waterOn(EventLog(context).all(), LocalDate.now())
@@ -50,7 +55,9 @@ class Water(private val context: Context) {
         val plan = plan()
         val goal = plan.goalFor(LocalDate.now())
         val drunk = drunkToday()
-        if (plan.on && waterBehind(drunk, goal, minute, quiet)) {
+        val now = System.currentTimeMillis()
+        if (plan.on && now - prefs.getLong("nudged", 0) >= WATER_GAP && waterBehind(drunk, goal, minute, quiet)) {
+            prefs.edit().putLong("nudged", now).apply()
             Nudges.show(context, Nudges.WATER, context.getString(R.string.water), context.getString(R.string.water_nudge, drunk, goal))
         }
     }

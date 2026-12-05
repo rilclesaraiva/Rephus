@@ -29,6 +29,7 @@ data class Task(
     val every: Int = 0, // repeat this many days after it was last started; only without weekdays
     val due: Long = 0, // deadline as an epoch day; insists daily until the whole thing is done
     val voice: String = "", // file name of the person's recorded note
+    val early: Long = 0, // the usual moment, when this occurrence was brought forward
 )
 
 const val POSTPONE_MINUTES = 15L
@@ -44,6 +45,7 @@ fun Task.scheduled(now: Long, zone: ZoneId): Task = copy(
     nextAt = nextOccurrence(Instant.ofEpochMilli(now).atZone(zone), hour, minute, days).toInstant().toEpochMilli(),
     pending = false,
     postponed = 0,
+    early = 0,
 )
 
 /** The alarm fired: wait for an answer and ring again soon. Firmer after two postponements. */
@@ -59,7 +61,7 @@ fun Task.begin(now: Long, zone: ZoneId): Task = when {
     every > 0 || due > 0 ->
         copy(startedAt = now, pending = false, postponed = 0, nextAt = daysLater(maxOf(every, 1), now, zone))
     days.isEmpty() -> copy(startedAt = now, pending = false, postponed = 0, nextAt = 0)
-    else -> scheduled(if (pending) now else maxOf(now, nextAt), zone).copy(startedAt = now)
+    else -> scheduled(maxOf(early, if (pending) now else maxOf(now, nextAt)), zone).copy(startedAt = now)
 }
 
 /** Done: null when a one-off task is over. */
@@ -75,6 +77,10 @@ fun Task.keepingDayOf(old: Task?, now: Long): Task =
     if (old != null && every > 0 && every == old.every && hour == old.hour && minute == old.minute &&
         !old.pending && old.nextAt > now
     ) copy(nextAt = old.nextAt) else this
+
+/** Brings this occurrence forward, never into the past; the usual time is remembered. */
+fun Task.advanced(now: Long, minutes: Int): Task =
+    copy(nextAt = maxOf(now + MINUTE, nextAt - minutes * MINUTE), early = nextAt)
 
 fun Task.postpone(now: Long, reason: String): Task = copy(
     pending = false,
