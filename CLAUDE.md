@@ -40,7 +40,7 @@ Um módulo `app`. `MainActivity` é a entrada e faz a navegação entre features
   testada; nunca apagar dados para "começar limpo".
 
 ## Limites do produto (não mudam)
-- Sem conta e sem servidor próprio; as tarefas ficam só no aparelho (`allowBackup=false`).
+- Sem conta e sem servidor próprio. As tarefas ficam no aparelho (`allowBackup=false`). Só o texto da decisão que a pessoa manda ao MAGI vai à API configurada por ela, com a chave dela (guardada só no aparelho, nunca no repositório nem no APK).
 - Nada de anúncios, analytics ou rastreadores.
 
 ## Fluxo de trabalho
@@ -130,7 +130,7 @@ Um módulo `app`. `MainActivity` é a entrada e faz a navegação entre features
 - Projeto pessoal/privado: nada desta seção. Tudo entra quando virar público.
 
 ## Decisões mantidas (não propor mudar sem o mantenedor pedir)
-- Nenhuma ainda.
+- MAGI é obrigatório por enquanto, sem modo sem ele (19/12/2026). Contrato v1 em `docs/features/magi.md`; o contrato é de outra sessão: não mudar prompts nem regras sem pedir.
 
 ## Decisões recusadas (não propor de novo sem o mantenedor pedir)
 - Testar a ideia à mão antes de programar (04/12/2026): o mantenedor já tentou.
@@ -142,5 +142,6 @@ Um módulo `app`. `MainActivity` é a entrada e faz a navegação entre features
 - Ícone: opção 1 (bronze) escolhida; versão com Sísifo musculoso aplicada em 04/12/2026 como provisória.
 - Métodos e evidências: `docs/features/methods.md`. Métodos novos entram lá, com fonte e força da evidência.
 - Registro de eventos (`events.jsonl`, uma linha por evento) é a base da adaptação: mudar o formato exige migração testada.
+- MAGI: fase 1 feita (botão na tela Decidir, ajustes, três votos). Fases 2 (contexto opcional) e 3 (perfis, ações) só depois da vistoria. Padrões escolhidos pela IA, aguardando o mantenedor: Anthropic Messages, modelo claude-sonnet-5-5 (editável), respostas no idioma do app, categoria MAGI nos Ajustes.
 - Desenho adaptativo combinado: `docs/features/adaptive.md`. Em 05/12/2026 todas as etapas do plano ganharam uma primeira versão (build para vistoria, nada testado em aparelho). Próximo: o que a vistoria pedir; depois interface e ícone definitivos. Clima agora é automático (mantenedor não quer consulta manual). Falta: movimento por sensor para a água (leitura em segundo plano exige serviço sempre ativo; não feito). Nunca escrever problemas pessoais do mantenedor no repositório (é público).
 

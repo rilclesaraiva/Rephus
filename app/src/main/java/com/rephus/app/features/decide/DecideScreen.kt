@@ -2,6 +2,7 @@ package com.rephus.app.features.decide
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,7 +18,10 @@ import com.rephus.app.core.Page
 
 /** A decision becomes something with a date that the app keeps asking about. */
 @Composable
-fun DecideScreen(onCreate: (question: String, note: String, due: Long) -> Unit) {
+fun DecideScreen(
+    onAskMagi: (question: String, note: String, due: Long) -> Unit,
+    onCreate: (question: String, note: String, due: Long) -> Unit,
+) {
     var question by rememberSaveable { mutableStateOf("") }
     var options by rememberSaveable { mutableStateOf("") }
     var matters by rememberSaveable { mutableStateOf("") }
@@ -31,14 +35,14 @@ fun DecideScreen(onCreate: (question: String, note: String, due: Long) -> Unit) 
         OutlinedTextField(options, { options = it }, full, label = { Text(optionsLabel) }, minLines = 3)
         OutlinedTextField(matters, { matters = it }, full, label = { Text(mattersLabel) }, minLines = 2)
         DateButton(stringResource(R.string.decide_by), due, stringResource(R.string.no_deadline)) { due = it }
-        Button(
-            enabled = question.isNotBlank() && options.isNotBlank() && due > 0,
-            modifier = full,
-            onClick = {
-                val note = "$optionsLabel:\n${options.trim()}" +
-                    if (matters.isBlank()) "" else "\n$mattersLabel: ${matters.trim()}"
-                onCreate(question.trim(), note, due)
-            },
-        ) { Text(stringResource(R.string.keep_asking)) }
+        val ready = question.isNotBlank() && options.isNotBlank() && due > 0
+        fun note() = "$optionsLabel:\n${options.trim()}" +
+            if (matters.isBlank()) "" else "\n$mattersLabel: ${matters.trim()}"
+        OutlinedButton(enabled = ready, modifier = full, onClick = { onAskMagi(question.trim(), note(), due) }) {
+            Text(stringResource(R.string.magi_ask))
+        }
+        Button(enabled = ready, modifier = full, onClick = { onCreate(question.trim(), note(), due) }) {
+            Text(stringResource(R.string.keep_asking))
+        }
     }
 }

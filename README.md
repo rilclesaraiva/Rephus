@@ -11,6 +11,7 @@ A life manager that keeps nudging you until you start. **Early development: no p
 - A log of what you start and finish, a mood diary and a results screen
 - Routines for waking, leaving and bedtime, and a restart mode that shows one thing only
 - Care tasks every so many days, counted from when you last did them
+- MAGI: three perspectives on a decision before it becomes a dated task (needs your own API key)
 - Deadlines that come back daily until done, and dated decisions
 - Optional automatic rain check: the get-ready alarm rings earlier when rain is likely
 - Optional: notices when an alarm finds you on another app
@@ -19,7 +20,7 @@ A life manager that keeps nudging you until you start. **Early development: no p
 Why these: [methods and their limits](docs/features/methods.md). Rephus is not a medical treatment.
 
 ## Privacy
-Rephus has no account, ads or analytics. Tasks stay on your device. The network is only used to check GitHub for updates (can be turned off) and for the optional rain check ([Open-Meteo](https://open-meteo.com/)). It asks for notification, exact alarm, full-screen alarm and start-on-boot permissions, and for the microphone only if you record a voice note. See the [privacy policy](docs/privacy.md).
+Rephus has no account, ads or analytics. Tasks stay on your device. The network is used to check GitHub for updates (can be turned off), for the optional weather check, and to send a decision to the AI provider you configure when you ask MAGI (with your own key, kept only on your device) ([Open-Meteo](https://open-meteo.com/)). It asks for notification, exact alarm, full-screen alarm and start-on-boot permissions, and for the microphone only if you record a voice note. See the [privacy policy](docs/privacy.md).
 
 ## 🤖 Built with AI ("vibe coding")
 

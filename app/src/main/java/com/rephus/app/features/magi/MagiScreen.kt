@@ -1,0 +1,106 @@
+package com.rephus.app.features.magi
+
+import android.os.Handler
+import android.os.Looper
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.rephus.app.R
+import com.rephus.app.core.Page
+import com.rephus.app.data.CORES
+import com.rephus.app.data.HttpMagiClient
+import com.rephus.app.data.MagiConfigStore
+import com.rephus.app.data.MagiRun
+import com.rephus.app.data.Outcome
+import com.rephus.app.data.Vote
+import com.rephus.app.data.deliberate
+import java.util.Locale
+import kotlin.concurrent.thread
+
+private val LABELS = mapOf("melchior" to "MELCHIOR", "balthasar" to "BALTHASAR", "casper" to "CASPER")
+
+/** Asks the three cores about [proposal]; [onCreate] gets the result as text for the task note. */
+@Composable
+fun MagiScreen(proposal: String, onCreate: (String) -> Unit, onSettings: () -> Unit) {
+    val context = LocalContext.current.applicationContext
+    val config = remember { MagiConfigStore(context).load() }
+    var run by remember { mutableStateOf(MagiRun(null, emptyMap(), null)) }
+    var started by remember { mutableStateOf(false) }
+    val lang = if (Locale.getDefault().language == "pt") "pt" else "en"
+
+    LaunchedEffect(Unit) {
+        if (!config.ready || started) return@LaunchedEffect
+        started = true
+        val main = Handler(Looper.getMainLooper())
+        thread { deliberate(HttpMagiClient(config), proposal, lang) { result -> main.post { run = result } } }
+    }
+
+    val approves = stringResource(R.string.vote_approve)
+    val rejects = stringResource(R.string.vote_reject)
+    val holds = stringResource(R.string.vote_hold)
+    fun voteText(vote: Vote) = when (vote) { Vote.APPROVE -> approves; Vote.REJECT -> rejects; Vote.HOLD -> holds }
+    val outcomeText = when (run.outcome) {
+        Outcome.APPROVED -> stringResource(R.string.magi_approved)
+        Outcome.REJECTED -> stringResource(R.string.magi_rejected)
+        Outcome.NO_MAJORITY -> stringResource(R.string.magi_no_majority)
+        Outcome.INTRUSION -> stringResource(R.string.magi_intrusion)
+        null -> ""
+    }
+    val failed = stringResource(R.string.magi_failed)
+    val seconds = stringResource(R.string.magi_seconds)
+
+    Page(stringResource(R.string.magi_title)) {
+        if (!config.ready) {
+            Text(stringResource(R.string.magi_need_key), color = MaterialTheme.colorScheme.error)
+            TextButton(onClick = onSettings) { Text(stringResource(R.string.magi_settings)) }
+            return@Page
+        }
+        CORES.forEach { core ->
+            val result = run.cores[core]
+            Text(LABELS.getValue(core), style = MaterialTheme.typography.titleMedium)
+            when {
+                result == null -> Text(stringResource(R.string.magi_waiting))
+                result.verdict == null -> Text(failed.format(result.error.orEmpty()))
+                else -> {
+                    val verdict = result.verdict
+                    verdict.analysis.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    Text("${voteText(verdict.vote)} · ${verdict.confidence}% · ${seconds.format(result.millis / 1000.0)}")
+                    Text(verdict.reason)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+        if (run.finished) {
+            Text(
+                outcomeText.ifEmpty { stringResource(R.string.magi_all_failed) },
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Text(stringResource(R.string.magi_limits))
+            Spacer(Modifier.height(16.dp))
+            if (run.outcome != Outcome.INTRUSION) {
+                val summary = "MAGI: $outcomeText\n" + CORES.mapNotNull { core ->
+                    run.cores[core]?.verdict?.let { "${LABELS.getValue(core)}: ${voteText(it.vote)} (${it.confidence}%) ${it.reason}" }
+                }.joinToString("\n")
+                Button(onClick = { onCreate(summary) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.magi_create))
+                }
+            }
+        } else {
+            Text(stringResource(R.string.magi_running))
+        }
+    }
+}

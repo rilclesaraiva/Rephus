@@ -25,6 +25,25 @@ fun httpGet(url: String, etag: String? = null): HttpAnswer? = runCatching {
     }
 }.getOrNull()
 
+/** HTTPS POST of JSON. Throws on network errors; the answer carries error bodies too. */
+fun httpPost(url: String, headers: Map<String, String>, body: String, timeoutMs: Int): HttpAnswer {
+    val connection = URL(url).openConnection() as HttpURLConnection
+    try {
+        connection.requestMethod = "POST"
+        connection.connectTimeout = timeoutMs
+        connection.readTimeout = timeoutMs
+        connection.doOutput = true
+        connection.setRequestProperty("Content-Type", "application/json")
+        headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
+        connection.outputStream.use { it.write(body.toByteArray()) }
+        val code = connection.responseCode
+        val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+        return HttpAnswer(code, stream?.bufferedReader()?.use { it.readText() }, null)
+    } finally {
+        connection.disconnect()
+    }
+}
+
 /** Runs [work] off the main thread and hands the result back on it. */
 fun <T> inBackground(work: () -> T, done: (T) -> Unit) {
     thread {

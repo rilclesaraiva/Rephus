@@ -48,6 +48,9 @@ import com.rephus.app.features.settings.UpdatesScreen
 import com.rephus.app.data.Intervention
 import com.rephus.app.features.focus.FocusScreen
 import com.rephus.app.features.decide.DecideScreen
+import com.rephus.app.features.magi.MagiScreen
+import com.rephus.app.features.magi.MagiSettingsScreen
+import com.rephus.app.data.MagiConfigStore
 import com.rephus.app.data.Water
 import com.rephus.app.data.HabitStore
 import com.rephus.app.data.spentSince
@@ -65,7 +68,7 @@ import com.rephus.app.features.settings.SettingsScreen
 import com.rephus.app.features.tasks.TaskEditScreen
 import com.rephus.app.features.tasks.TaskListScreen
 
-private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, ABOUT, CARE, DECIDE, FOCUS, UPDATES, MENU }
+private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, ABOUT, CARE, DECIDE, FOCUS, UPDATES, MENU, MAGI, MAGI_SETTINGS }
 
 /** Entry point: the only place that knows every feature and navigates between them. */
 class MainActivity : ComponentActivity() {
@@ -145,6 +148,9 @@ class MainActivity : ComponentActivity() {
             !getSystemService(NotificationManager::class.java).areNotificationsEnabled()
         }
 
+        var magiQuestion by rememberSaveable { mutableStateOf("") }
+        var magiNote by rememberSaveable { mutableStateOf("") }
+        var magiDue by rememberSaveable { mutableStateOf(0L) }
         val decideTitle = stringResource(R.string.decide_title)
         val decideStep = stringResource(R.string.decide_step)
 
@@ -170,8 +176,18 @@ class MainActivity : ComponentActivity() {
             )
         }
 
+        fun createDecision(question: String, note: String, due: Long) {
+            store.add(Task(0, decideTitle.format(question), decideStep, note, 19, 0, emptySet(), important = true, due = due))
+            if (Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            route = Route.NOW
+        }
+
         BackHandler(enabled = route != Route.NOW) {
-            route = if (route == Route.ABOUT || route == Route.UPDATES) Route.SETTINGS else Route.NOW
+            route = when (route) {
+                Route.ABOUT, Route.UPDATES, Route.MAGI_SETTINGS -> Route.SETTINGS
+                Route.MAGI -> Route.DECIDE
+                else -> Route.NOW
+            }
         }
         when (route) {
             Route.NOW -> NowScreen(
@@ -309,12 +325,21 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
-            Route.DECIDE -> DecideScreen { question, note, due ->
-                store.add(
-                    Task(0, decideTitle.format(question), decideStep, note, 19, 0, emptySet(), important = true, due = due),
-                )
-                if (Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                route = Route.NOW
+            Route.DECIDE -> DecideScreen(
+                onAskMagi = { question, note, due ->
+                    magiQuestion = question; magiNote = note; magiDue = due; route = Route.MAGI
+                },
+                onCreate = { question, note, due -> createDecision(question, note, due) },
+            )
+            Route.MAGI -> MagiScreen(
+                proposal = "$magiQuestion\n$magiNote",
+                onCreate = { result -> createDecision(magiQuestion, "$magiNote\n\n$result", magiDue) },
+                onSettings = { route = Route.MAGI_SETTINGS },
+            )
+            Route.MAGI_SETTINGS -> {
+                val magiStore = remember { MagiConfigStore(applicationContext) }
+                var config by remember { mutableStateOf(magiStore.load()) }
+                MagiSettingsScreen(config) { magiStore.save(it); config = it; route = Route.SETTINGS }
             }
             Route.FOCUS -> {
                 val focus = remember { Intervention(applicationContext) }
@@ -343,6 +368,7 @@ class MainActivity : ComponentActivity() {
             Route.SETTINGS -> SettingsScreen(
                 version = BuildConfig.VERSION_NAME,
                 onOpenUpdates = { route = Route.UPDATES },
+                onOpenMagi = { route = Route.MAGI_SETTINGS },
                 onOpenAbout = { route = Route.ABOUT },
             )
             Route.UPDATES -> {

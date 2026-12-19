@@ -10,13 +10,18 @@ import com.rephus.app.R
 import com.rephus.app.core.Page
 
 @Composable
-fun SettingsScreen(version: String, onOpenUpdates: () -> Unit, onOpenAbout: () -> Unit) {
+fun SettingsScreen(version: String, onOpenUpdates: () -> Unit, onOpenMagi: () -> Unit, onOpenAbout: () -> Unit) {
     Page(stringResource(R.string.settings_title)) {
         // "System" is a category; today it holds only updates.
         Text(stringResource(R.string.system_section))
         ListItem(
             headlineContent = { Text(stringResource(R.string.updates)) },
             modifier = Modifier.clickable(onClick = onOpenUpdates),
+        )
+        Text(stringResource(R.string.magi_title))
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.magi_settings)) },
+            modifier = Modifier.clickable(onClick = onOpenMagi),
         )
         Text(stringResource(R.string.about_section))
         ListItem(
