@@ -194,4 +194,5 @@
     <string name="focus_night">Também na hora de dormir e ao acordar</string>
     <string name="watch_night">Hora de dormir. Larga o celular.</string>
     <string name="watch_waking">Levanta primeiro; o celular espera.</string>
+    <string name="menu">Menu</string>
 </resources>

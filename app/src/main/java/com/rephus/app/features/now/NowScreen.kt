@@ -48,26 +48,18 @@ fun NowScreen(
     onStart: (Int) -> Unit,
     onFinish: (Int, String) -> Unit,
     onRecord: (EventType, String) -> Unit,
-    onResults: () -> Unit,
     restart: Boolean,
     onShowAll: () -> Unit,
-    onRoutines: () -> Unit,
     onPostpone: (Int, String) -> Unit,
     onAdd: () -> Unit,
-    onList: () -> Unit,
-    inboxCount: Int,
-    onInbox: () -> Unit,
-    onOpenSettings: () -> Unit,
+    onMenu: () -> Unit,
     onKeepMove: (Int) -> Unit,
     onUndoMove: (Int) -> Unit,
-    onCare: () -> Unit,
     onDayChanged: (Int) -> Unit,
     tooBig: Task?,
     onEdit: (Int) -> Unit,
     heavyDay: Pair<Int, Int>?,
     onLighten: () -> Unit,
-    onDecide: () -> Unit,
-    onFocus: () -> Unit,
 ) {
     val task = currentTask(tasks)
     var postponing by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -190,15 +182,8 @@ fun NowScreen(
         Spacer(Modifier.height(32.dp))
         OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.new_task)) }
         TextButton(onClick = { recording = true }) { Text(stringResource(R.string.record_now)) }
+        TextButton(onClick = onMenu) { Text(stringResource(R.string.menu)) }
         TextButton(onClick = { changing = true }) { Text(stringResource(R.string.day_changed)) }
-        TextButton(onClick = onDecide) { Text(stringResource(R.string.decide)) }
-        TextButton(onClick = onFocus) { Text(stringResource(R.string.focus_title)) }
-        TextButton(onClick = onCare) { Text(stringResource(R.string.care)) }
-        TextButton(onClick = onResults) { Text(stringResource(R.string.results)) }
-        TextButton(onClick = onRoutines) { Text(stringResource(R.string.routines)) }
-        TextButton(onClick = onInbox) { Text(stringResource(R.string.inbox_count, inboxCount)) }
-        TextButton(onClick = onList) { Text(stringResource(R.string.all_tasks)) }
-        TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.settings_title)) }
     }
     if (recording) {
         fun record(type: EventType, value: String = "") {

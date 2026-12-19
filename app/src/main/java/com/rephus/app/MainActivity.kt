@@ -56,6 +56,7 @@ import com.rephus.app.features.care.FoodSection
 import com.rephus.app.features.care.CareScreen
 import com.rephus.app.features.care.WaterSection
 import com.rephus.app.features.inbox.InboxScreen
+import com.rephus.app.features.menu.MenuScreen
 import com.rephus.app.features.now.NowScreen
 import com.rephus.app.features.results.ResultsScreen
 import com.rephus.app.features.routines.RoutinesScreen
@@ -64,7 +65,7 @@ import com.rephus.app.features.settings.SettingsScreen
 import com.rephus.app.features.tasks.TaskEditScreen
 import com.rephus.app.features.tasks.TaskListScreen
 
-private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, ABOUT, CARE, DECIDE, FOCUS, UPDATES }
+private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, ABOUT, CARE, DECIDE, FOCUS, UPDATES, MENU }
 
 /** Entry point: the only place that knows every feature and navigates between them. */
 class MainActivity : ComponentActivity() {
@@ -189,17 +190,9 @@ class MainActivity : ComponentActivity() {
                 },
                 restart = restart && !showAll,
                 onShowAll = { showAll = true },
-                onRoutines = { route = Route.ROUTINES },
-                onResults = { route = Route.RESULTS },
                 onPostpone = store::postpone,
+                onMenu = { route = Route.MENU },
                 onAdd = { editing = 0; draft = ""; draftImportant = false; route = Route.EDIT },
-                onList = { route = Route.LIST },
-                inboxCount = inbox.size,
-                onInbox = { route = Route.INBOX },
-                onOpenSettings = { route = Route.SETTINGS },
-                onCare = { route = Route.CARE },
-                onFocus = { route = Route.FOCUS },
-                onDecide = { route = Route.DECIDE },
                 onDayChanged = store::dayChanged,
                 tooBig = tooBig(tasks, log),
                 onEdit = { editing = it; draft = ""; route = Route.EDIT },
@@ -207,6 +200,18 @@ class MainActivity : ComponentActivity() {
                 onLighten = store::lighten,
                 onKeepMove = store::keepMove,
                 onUndoMove = store::undoMove,
+            )
+            Route.MENU -> MenuScreen(
+                listOf(
+                    stringResource(R.string.results) to { route = Route.RESULTS },
+                    stringResource(R.string.routines) to { route = Route.ROUTINES },
+                    stringResource(R.string.inbox_count, inbox.size) to { route = Route.INBOX },
+                    stringResource(R.string.all_tasks) to { route = Route.LIST },
+                    stringResource(R.string.decide) to { route = Route.DECIDE },
+                    stringResource(R.string.care) to { route = Route.CARE },
+                    stringResource(R.string.focus_title) to { route = Route.FOCUS },
+                    stringResource(R.string.settings_title) to { route = Route.SETTINGS },
+                ),
             )
             Route.LIST -> TaskListScreen(tasks) { editing = it; draft = ""; route = Route.EDIT }
             Route.EDIT -> TaskEditScreen(
