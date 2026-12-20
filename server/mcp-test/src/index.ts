@@ -1,5 +1,8 @@
 // Rephus MCP test server (milestones 1 and 2 of the v2 contract).
 // One tool, `ping`. Sign-in with Google; only ALLOWED_EMAIL gets a token.
+import { deviceHash, json as jsonResponse, pairCallback, pairStart, pairToken, unauthorized } from "./device";
+import { applySync, ensureSchema, metaNumber, parseSync } from "./db";
+import { TOOLS, callTool } from "./tools";
 import {
   AuthorizationError,
   CimdFetchError,
@@ -28,7 +31,7 @@ function stack(origin: string) {
     resourceMetadata: { resource, authorization_servers: [origin] },
     requiredScopes: SCOPES,
     validateToken: (e) => (res, token) => authorizationServer.validateToken(res, token, e),
-    handler: { fetch: (request, _env, ctx) => handleMcp(request, ctx.props as Props) },
+    handler: { fetch: (request, e, ctx) => handleMcp(request, ctx.props as Props, e) },
   });
   s = { authorizationServer, mcp };
   cache.set(origin, s);
@@ -105,6 +108,7 @@ async function authorize(req: Request, e: Env): Promise<Response> {
 }
 
 async function callback(req: Request, e: Env): Promise<Response> {
+  if ((new URL(req.url).searchParams.get("state") ?? "").startsWith("pair.")) return pairCallback(req, e);
   const oauth = stack(new URL(req.url).origin).authorizationServer.getOAuthApi(e);
   try {
     const { request: original, data, headers } = await oauth.finishUpstream<{ verifier: string }>(req);
@@ -164,7 +168,7 @@ function renderError(error: unknown): Response {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
-async function handleMcp(request: Request, props: Props): Promise<Response> {
+async function handleMcp(request: Request, props: Props, e: Env): Promise<Response> {
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
   let msg: any;
   try { msg = await request.json(); } catch { return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }, 400); }
@@ -181,28 +185,48 @@ async function handleMcp(request: Request, props: Props): Promise<Response> {
     case "ping":
       return reply({});
     case "tools/list":
-      return reply({
-        tools: [{
-          name: "ping",
-          description: "Test for the Rephus project. Returns the server time and the signed-in e-mail.",
-          inputSchema: { type: "object", properties: {}, additionalProperties: false },
-          annotations: { readOnlyHint: true },
-        }],
-      });
-    case "tools/call":
-      if (msg.params?.name !== "ping") {
-        return json({ jsonrpc: "2.0", id: msg.id, error: { code: -32602, message: "Unknown tool" } });
-      }
-      return reply({ content: [{ type: "text", text: `pong ${new Date().toISOString()} (signed in as ${props.email})` }] });
+      return reply({ tools: TOOLS });
+    case "tools/call": {
+      await ensureSchema(e.DB);
+      const result = await callTool(e.DB, String(msg.params?.name), msg.params?.arguments ?? {}, Date.now());
+      if (result === null) return json({ jsonrpc: "2.0", id: msg.id, error: { code: -32602, message: "Unknown tool" } });
+      return reply(result);
+    }
     default:
       return json({ jsonrpc: "2.0", id: msg.id, error: { code: -32601, message: "Method not found" } });
   }
+}
+
+async function deviceRoutes(request: Request, e: Env, pathname: string): Promise<Response> {
+  const hash = await deviceHash(request, e);
+  if (!hash) return unauthorized();
+  if (pathname === "/device" && request.method === "DELETE") {
+    await e.DB.prepare("DELETE FROM devices WHERE hash = ?1").bind(hash).run();
+    return jsonResponse({ ok: true });
+  }
+  if (pathname === "/status" && request.method === "GET") {
+    const count = await e.DB.prepare("SELECT COUNT(*) AS n FROM tasks").first<{ n: number }>();
+    return jsonResponse({ ok: true, tasks: count?.n ?? 0, syncedAt: await metaNumber(e.DB, "synced_at"), queue: [] });
+  }
+  if (pathname === "/sync" && request.method === "PUT") {
+    const raw = await request.text();
+    if (raw.length > 400_000) return jsonResponse({ error: "too_large" }, 413);
+    const tasks = parseSync((() => { try { return JSON.parse(raw); } catch { return null; } })());
+    if (!tasks) return jsonResponse({ error: "bad_request" }, 400);
+    const result = await applySync(e.DB, tasks, Date.now());
+    // The queue of Claude's proposals arrives with milestone 4.
+    return jsonResponse({ ok: true, ...result, queue: [] });
+  }
+  return jsonResponse({ error: "not_found" }, 404);
 }
 
 export default {
   async fetch(request: Request, e: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname, origin } = new URL(request.url);
     const { authorizationServer, mcp } = stack(origin);
+    if (pathname === "/pair/start" && request.method === "GET") return pairStart(request, e);
+    if (pathname === "/pair/token" && request.method === "POST") return pairToken(request, e);
+    if (pathname === "/sync" || pathname === "/status" || pathname === "/device") return deviceRoutes(request, e, pathname);
     if (pathname === "/authorize") return authorize(request, e);
     if (pathname === "/callback") return callback(request, e);
     if (pathname === "/mcp" || pathname.startsWith("/.well-known/oauth-protected-resource")) {
@@ -217,6 +241,7 @@ declare global {
   namespace Cloudflare {
     interface Env {
       OAUTH_KV: KVNamespace;
+      DB: D1Database;
       ALLOWED_EMAIL: string;
       GOOGLE_CLIENT_ID: string;
       GOOGLE_CLIENT_SECRET: string;

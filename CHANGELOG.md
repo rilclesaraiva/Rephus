@@ -45,6 +45,7 @@
 - MAGI: optional context to attach, ready-made finance/health/well-being profile, import and export of profiles (.json or .md), and an optional second round between cores.
 
 ### Changed
+- Every task now carries a change counter and the time of its last change, and task ids are never reused. Tasks saved before keep loading.
 - Backup and restore are paused: the rows are hidden in Settings → System until the maintainer asks for them back (the code stays).
 - MAGI (contract v1.1): a result needs two valid votes, Casper only breaks a tie when all three voted, the second round shows each core its own vote and the others' confidence, and markdown profiles obey the same size limits as JSON.
 - The Updates screen is now part of Settings → System, and the weather city moved from Routines to Settings → Self-care.

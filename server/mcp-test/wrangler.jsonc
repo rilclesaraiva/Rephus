@@ -6,5 +6,7 @@
   "compatibility_flags": ["global_fetch_strictly_public"],
   // Created automatically on the first deploy.
   "kv_namespaces": [{ "binding": "OAUTH_KV" }],
+  // Tables are created on first use (see src/db.ts).
+  "d1_databases": [{ "binding": "DB", "database_name": "rephus", "database_id": "bf6cdf3c-5d86-4934-b5e1-cafd813a12a7" }],
   "vars": { "ALLOWED_EMAIL": "saraivarilcle@gmail.com" }
 }
