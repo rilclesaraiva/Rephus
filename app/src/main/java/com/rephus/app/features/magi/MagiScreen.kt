@@ -30,6 +30,7 @@ import com.rephus.app.data.CORES
 import com.rephus.app.data.HttpMagiClient
 import com.rephus.app.data.MagiConfigStore
 import com.rephus.app.data.MagiProfileStore
+import com.rephus.app.data.label
 import com.rephus.app.data.Task
 import com.rephus.app.data.contextText
 import com.rephus.app.data.MagiRun
