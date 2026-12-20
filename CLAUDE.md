@@ -18,7 +18,7 @@ Rephus — gerenciador de vida que insiste até a pessoa começar. Para quem só
 ## Stack
 - Stack: Kotlin 2.4.21 + Jetpack Compose · AGP 9.5.3 · Gradle 9.6.0 · minSdk 26
 - Build: `./gradlew assembleRelease` · Testes: `./gradlew testDebugUnitTest`
-- Mapa: core, data, features → `app/src/main/java/com/rephus/app/`
+- Mapa: core, data, features → `app/src/main/java/com/rephus/app/`; `server/mcp-test/` é o Worker de teste do contrato v2 (marcos 1 e 2), fora do app e do build Android
 - Versão: `APP_VERSION` em `gradle.properties` (versionCode = MAJOR*10000 + MINOR*100 + PATCH, nunca desce)
 - Versionamento: SemVer (o número é calculado pelo [Unreleased], nunca escolhido)
 - Release: `./gradlew assembleRelease` → APK

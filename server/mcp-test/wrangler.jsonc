@@ -1,0 +1,10 @@
+{
+  "name": "rephus-mcp-test",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-19",
+  // Needed so the sign-in library can fetch client metadata safely (SSRF protection).
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  // Created automatically on the first deploy.
+  "kv_namespaces": [{ "binding": "OAUTH_KV" }],
+  "vars": { "ALLOWED_EMAIL": "saraivarilcle@gmail.com" }
+}
