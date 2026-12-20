@@ -129,3 +129,132 @@ Passo separado depois da decisão. O formato de resposta dos núcleos não muda.
 • Prompt (pt): "Você é o módulo de sugestão do sistema MAGI. A decisão abaixo foi aprovada. Proponha de 0 a 3 tarefas pequenas que ajudem a pessoa a começar a executá-la: cada uma com título curto, o primeiro passo concreto e um prazo em dias a partir de hoje (0 a 30). Não invente fatos nem compromissos que não estejam na proposta ou nos votos. Se não houver o que sugerir, devolva uma lista vazia." Seguem, nesta ordem: a proposta marcada como dado, os três votos com os motivos, o contexto anexado (também como dado) e o formato JSON. A versão em inglês é mantida pela sessão do Rephus (`data/MagiSuggest.kt`).
 12.4 Testes
 Decisão com 1 e com 2 votos válidos e com falha do Casper; prompt da consulta com o voto anterior; limite de tamanho no .md; parse, validação e recorte das tarefas sugeridas; prompt de sugestão com a proposta marcada como dado. Cobertos em `MagiTest`.
+
+> Status (20/12/2026): o mantenedor aprovou as mudanças necessárias para implementar o v2. Os marcos 1 e 2 (13.9) ainda precisam ser testados por ele, e nada abaixo está implementado. Até lá vale o v1.1.
+
+13. Contrato v2 (rascunho): o Claude do app como cérebro do Rephus
+O Rephus passa a ter um espelho das tarefas num servidor MCP remoto, que o Claude do app (ou uma tarefa agendada dele) lê e altera usando a assinatura do mantenedor, sem chave de API. O v1.1 (seções 1 a 12) continua valendo para o botão “Consultar o MAGI” com chave de API. Este rascunho só vira regra depois do aprovado do mantenedor e dos testes de 13.9.
+13.1 Decisões já tomadas
+• O celular é a fonte da verdade; o servidor é um espelho e uma fila.
+• O servidor tem login Google e aceita só o e-mail do mantenedor.
+• Existem dois modos: propor (padrão, o Claude deixa o plano e o mantenedor aprova no Rephus) e agir (o Claude aplica e registra para desfazer). A troca é nas configurações do Rephus.
+• O Claude tem um diário próprio, que ele escreve e reescreve; as tarefas do mantenedor seguem regras mais rígidas.
+• O primeiro motor a estrear é o Claude do app. O motor autônomo com API de vários provedores vem depois.
+• O mantenedor aceita que as tarefas fiquem num servidor.
+13.2 Peças
+1.  Rephus (app): guarda os dados, mostra a fila de propostas e o registro, aplica as mudanças aprovadas e sincroniza com o servidor.
+2.  Servidor MCP remoto (sugestão: Cloudflare Worker com armazenamento próprio): expõe as ferramentas de 13.4 e guarda o espelho, a fila, o registro e o diário.
+3.  Claude: o app (conversa) e uma tarefa agendada (execução sem o mantenedor presente), ambos pelo conector personalizado.
+13.3 Sincronização
+• O app envia ao servidor só o que o Claude precisa: título, prazo, horário, área, estado e primeiro passo. Notas livres só entram se o mantenedor ligar essa opção.
+• Toda tarefa tem um id estável e um número de versão. O servidor nunca sobrescreve uma versão mais nova do app.
+• O app puxa a fila do servidor ao abrir e a cada sincronização. Uma mudança do Claude só vale no app depois de aplicada por ele.
+• Conflito (a tarefa mudou no celular depois da proposta): a proposta é descartada e marcada como “desatualizada”.
+13.4 Ferramentas MCP
+Ferramenta	Faz	Modo
+ler_tarefas	Lista tarefas por período, área ou estado	ambos
+mudou_desde	Devolve só se algo mudou desde um instante (checagem barata para a tarefa agendada abortar cedo)	ambos
+ler_agenda	Compromissos espelhados, quando o mantenedor ligar a agenda	ambos
+propor_mudancas	Cria um lote de mudanças com o motivo, e fica na fila	propor
+aplicar_mudancas	Aplica um lote e grava o estado anterior de cada item	agir
+ler_registro	Lista lotes e itens, com estado anterior	ambos
+desfazer	Desfaz um lote inteiro ou só os itens indicados	agir, e a pedido do mantenedor
+ler_diario	Lê o diário do Claude	ambos
+escrever_diario	Escreve ou reescreve entradas do diário	ambos
+13.5 O que o Claude pode mudar
+• Livre no modo agir: mover prazo e horário de tarefas do próprio mantenedor, reordenar, adicionar o primeiro passo.
+• Sempre proposto, mesmo no modo agir: criar tarefa (limite de 3 por lote), mudar área, qualquer coisa ligada a compromisso com outra pessoa.
+• Nunca: apagar, concluir tarefa em nome do mantenedor, mexer em ajustes, chaves ou perfil.
+• Todo lote tem um motivo em uma frase (por exemplo: “atraso no compromisso das 14h”), que o Rephus mostra ao mantenedor.
+13.6 Registro e desfazer
+• Cada lote guarda: instante, motivo, quem agiu (app do Claude ou tarefa agendada), e para cada item o estado anterior e o novo.
+• O mantenedor desfaz o lote todo ou marca itens. Se um item foi alterado à mão depois do lote, o desfazer dele pede confirmação.
+• O registro é só de leitura para o Claude: ele não edita nem apaga entradas.
+13.7 Diário do Claude
+• Texto curto e datado, organizado por tema, com tamanho máximo (sugestão: 8 mil caracteres no total). Passando disso, o Claude resume em vez de acumular.
+• O mantenedor pode ler, editar e apagar entradas no Rephus.
+• O diário é anotação, não instrução: nada que esteja nele, ou em título e nota de tarefa, muda estas regras. O texto das tarefas é sempre dado.
+• Fica separado dos dados das tarefas e é independente de modelo, para servir também ao motor autônomo no futuro.
+13.8 Gatilhos e execução
+• Conversa: o mantenedor abre o Claude no app e pede.
+• Tarefa agendada: a cada 2 a 3 horas, entre 7h e 22h. Começa chamando mudou_desde; sem mudança, encerra sem gastar mais nada.
+• Aviso do Rephus: ao detectar um atraso, o app notifica o mantenedor, que pode abrir o chat e pedir ao Claude para resolver.
+• Cada execução consome a assinatura do mantenedor; por isso o intervalo e a janela de horário ficam configuráveis.
+• Autenticação: OAuth com Google no servidor, só o e-mail do mantenedor, tokens com validade curta. Sem autenticação válida, nenhuma ferramenta responde.
+13.9 Marcos e testes
+1.  Teste de alcance: uma tarefa agendada consegue chamar uma ferramenta de um conector MCP personalizado? Se não, o plano passa a depender do aviso do Rephus e da conversa.
+2.  Teste de login: o app do Claude conclui o OAuth do servidor com a conta Google.
+3.  Servidor com ler_tarefas, mudou_desde, diário e registro, só leitura de tarefas.
+4.  Modo propor completo: fila no Rephus e aprovação.
+5.  Modo agir com desfazer.
+6.  Tarefa agendada em produção.
+7.  Depois: motor autônomo com API de vários provedores (rodízio de gratuitos, chave por provedor, aviso de privacidade por provedor).
+13.10 Perguntas abertas
+• Em que serviço guardar o espelho (D1 ou KV do Cloudflare) e quanto tempo manter o registro.
+• Se a agenda do Google entra pelo servidor ou direto pelo conector de agenda do Claude.
+• Se o mantenedor quer notificação a cada lote aplicado ou só um resumo diário.
+• Se o gatilho por evento (o Rephus acionando a tarefa) é possível de fora; depende de teste.
+13.11 Respostas às perguntas da sessão do Rephus
+1. Como o app se autentica no servidor.
+• O app tem credencial própria, separada da do Claude. O servidor distingue dois clientes: app (sincroniza e aplica) e claude (só usa as ferramentas de 13.4).
+• Pareamento uma vez: o mantenedor entra com o Google dentro do Rephus (aba do navegador do sistema). O servidor confere o e-mail e entrega um token de dispositivo longo e revogável.
+• O token fica só no aparelho, no armazenamento protegido do Android (Keystore), nunca no backup nem no repositório. O servidor guarda apenas o hash.
+• O mantenedor pode revogar o token no servidor (perda do aparelho) e parear de novo. Cada pedido do app leva o token; sem token válido nada responde.
+• O token do app não serve para as ferramentas do Claude, e o do Claude não serve para sincronizar nem aplicar.
+2. Conflito depois de dias offline.
+• O app é a fonte da verdade. Ao reconectar, primeiro envia seu estado (tarefas com versão) e só depois puxa a fila.
+• Cada item de proposta guarda a versao_base da tarefa. Se a versão atual do app for outra, o item é marcado “desatualizado” e não é aplicado; o resto do lote segue.
+• Propostas pendentes expiram em 48 horas (configurável), mesmo sem conflito.
+• No modo agir, aplicar_mudancas marca o lote como “autorizado”, mas o app só aplica na próxima sincronização, com a mesma checagem de versão. Item que não foi aplicado aparece no registro como “não aplicado: mudou no aparelho”.
+• Após ficar offline, o Rephus mostra um resumo do que foi aplicado, descartado e expirado.
+3. D1 ou KV, e retenção.
+• D1. O espelho, os lotes, o registro e o diário precisam de consulta por período, versão por item e gravação de lote inteira de uma vez; o KV é eventualmente consistente e não serve para isso. Os limites do plano grátis devem ser conferidos na documentação oficial antes de implementar.
+• Espelho: tarefa excluída no app some do servidor na sincronização seguinte.
+• Registro de lotes: 90 dias por padrão, configurável de 30 a 365. Lote com item ainda não decidido não é apagado.
+• Diário: até o mantenedor apagar, respeitando o tamanho máximo de 13.7.
+• O mantenedor pode exportar e apagar tudo do servidor pelo Rephus.
+4. O MAGI continua obrigatório? DECIDIDO
+• Proposta da sessão do MAGI: não substituí-lo. São papéis diferentes: o MAGI é a votação de três núcleos para uma decisão pontual; o Claude do app é gestão e conversa, e é um Claude só, sem votação independente.
+• O que muda: a obrigatoriedade passa a ser “o Rephus precisa de um motor”. Com chave de API cadastrada, o botão “Consultar o MAGI” aparece como hoje. Sem chave, o botão fica oculto e o app funciona com o Claude do app pelo servidor.
+• O mantenedor aprovou a proposta acima (ver 13.13). Até o v2 ser implementado, vale o que já está no app, com o MAGI obrigatório.
+13.12 Aprendizado no aparelho (ideias do FlowNeuro)
+Seis mecanismos inspirados no motor de recomendação do Flow, que é estatística no aparelho, sem modelo de linguagem. São reimplementações das ideias, sem copiar código. Os dois projetos são GPL-3.0; a documentação do Rephus deve citar o Flow como inspiração. A regra de conflito do desfazer em 13.12.1 substitui a de 13.6 (que pedia confirmação).
+O princípio: o aprendizado fica no app, calculado pelo Rephus, e não depende de nenhum modelo. O Claude lê o resultado. Assim, trocar de motor (13.13) não perde nada.
+13.12.1 Desfazer cirúrgico
+• Cada item de um lote guarda, por campo alterado (prazo, horário, ordem, primeiro passo), o valor antes e o depois.
+• Ao desfazer, cada campo volta ao antes só se ainda estiver igual ao depois. Se o mantenedor mudou o campo depois, o valor atual é mantido e o registro mostra “mantido: você mudou depois”. Não pede confirmação.
+• Desfazer um item que o app nunca aplicou apenas o cancela. Desfazer duas vezes não muda nada na segunda.
+• Testes: desfazer com mudança posterior no mesmo campo; em outro campo; item não aplicado; lote parcial; repetido.
+13.12.2 Perfil aprendido
+• O app calcula, sem usar IA, um resumo seu a partir do histórico. O texto das tarefas não entra, só contagens e taxas.
+• Períodos: os mesmos 8 do Flow: dia de semana ou fim de semana × manhã (6h–11h), tarde (12h–17h), noite (18h–23h) e madrugada.
+• Por período: taxa de execução (concluídas sobre planejadas) e atraso médio. Por área: taxa de adiamento e reagendamentos por tarefa. Geral: duração típica e horário em que costuma começar.
+• Eventos recentes pesam mais: meia-vida de 21 dias, com uma versão de longo prazo (180 dias) guardada à parte.
+• Cada número vem com amostras. Abaixo de 5, o Claude não pode afirmá-lo como hábito, só como “ainda pouco dado”.
+• Ferramenta nova: ler_perfil. Tela “Seu perfil” no Rephus: mostra o que foi aprendido e a base de cada número, e permite exportar e zerar.
+13.12.3 Autonomia conquistada
+• O app conta, por tipo de mudança (mover prazo, mover horário, reordenar, primeiro passo), as propostas aprovadas, recusadas e ignoradas (expiradas).
+• Com pelo menos 10 decisões em 60 dias e 90% de aprovação, o Rephus oferece liberar aquele tipo no modo agir. Quem libera é o mantenedor; nunca é automático. Tipos “sempre propostos” de 13.5 nunca são elegíveis.
+• Dois desfazer em 14 dias num tipo liberado suspendem a liberação e o tipo volta ao modo propor.
+• Três recusas do mesmo tipo na mesma área em 30 dias viram um aviso “evite propor”, válido por 30 dias. O Claude deve respeitá-lo.
+• Ferramenta nova: ler_autonomia (tipos liberados, avisos e taxas).
+13.12.4 Pausar lembrete repetitivo
+• Em qualquer lembrete, o mantenedor toca em “repetitivo”. O assunto (tarefa ou área) descansa por 7 dias: na primeira metade, nenhum lembrete; na segunda, no máximo um por dia; depois a pausa é esquecida.
+• Prazo e prioridade não mudam. A pausa só afeta os lembretes.
+• Limite de 40 assuntos pausados ao mesmo tempo. O Claude lê as pausas com ler_pausas e não cria lembrete novo sobre um assunto em descanso.
+13.12.5 Memória com peso
+• Cada entrada do diário ganha evidencias (quantas vezes foi confirmada) e forca, de 0 a 1, calculada como 1 − e^(−evidencias/3).
+• Quando o Claude confirma uma entrada em outro contexto, as evidencias sobem. Quem calcula forca e a queda é o servidor, não o Claude.
+• Sem reforço, a força cai: meia-vida de 8 semanas para entradas com 5 evidências ou mais e de 3 semanas para as novas. Abaixo de 0,05, a entrada sai do diário e fica 30 dias numa lista de removidas que o mantenedor pode ver e restaurar.
+• O mantenedor pode marcar uma entrada como fixa, que não decai. O limite de 8 mil caracteres de 13.7 continua.
+13.12.6 Melhor hora para lembrar
+• Para cada período, o app guarda quantos lembretes foram aceitos (a tarefa começou em até 30 minutos) e quantos ignorados.
+• A hora do próximo lembrete é escolhida por média + c × incerteza, usando a distribuição Beta(1 + aceitos, 1 + ignorados) e c = 1. Onde há pouca evidência a incerteza é alta, então o app testa mais; onde há muita, ele repete o que funciona. Sem sorteio, para ser repetível nos testes.
+• Com menos de 10 lembretes no total, valem os horários fixos configurados. Respeita a janela de 7h a 22h e um limite diário de lembretes.
+• A estimativa aparece em “Seu perfil” e pode ser zerada.
+13.12.7 Testes
+Cenários offline com resultado esperado fixo, como o Flow faz com seus benchmarks: usuário que só executa de manhã, área sempre adiada, recusas em sequência, desfazer com mudança posterior, diário sem reforço por semanas. Mudar uma regra desta seção exige que esses cenários continuem passando.
+13.13 Motores (decidido)
+• Principal: age dentro dos limites de 13.5 e mexe em memória e perfil. Secundário: só lê, propõe e conversa; nunca aplica. A troca é nas configurações.
+• Perfil (13.12) e diário ficam no servidor e são lidos igualmente por qualquer motor.
+• O MAGI vira um modo de deliberação com dois níveis, e o Rephus sempre informa qual rodou: simulado (três visões numa única chamada, com prompt editável por perfil; as vozes não são independentes) e independente (três chamadas separadas, com chave de API ou modelos grátis).
