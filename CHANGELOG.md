@@ -29,6 +29,7 @@
 - Log arrival at work, fill in the mood of a past day, and optionally watch phone use at bedtime and after waking.
 - Cleaner Now screen: secondary screens moved into a menu.
 - MAGI on the Decide screen: three cores give a vote and a reason, the result goes in the task note. Provider, model and key in Settings → MAGI.
+- MAGI: optional context to attach, ready-made finance/health/well-being profile, import and export of profiles (.json or .md), and an optional second round between cores.
 
 ### Fixed
 - A double tap can no longer mark the next task.

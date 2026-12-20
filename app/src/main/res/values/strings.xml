@@ -222,4 +222,18 @@
     <string name="vote_reject">rejects</string>
     <string name="vote_hold">holds</string>
     <string name="magi_seconds">%1$.1f s</string>
+    <string name="magi_attach">Attach (optional)</string>
+    <string name="magi_attach_hint">Only task titles, times and first steps. Never your mood, history, notes or voice.</string>
+    <string name="magi_today">Today\'s tasks</string>
+    <string name="magi_consult">Consult MAGI</string>
+    <string name="magi_consult_note">This profile has a second round: each core reads the other votes and may change its own. It is an adaptation, not from the original anime.</string>
+    <string name="magi_profile">Profile</string>
+    <string name="profile_default">Default (scientist, mother, woman)</string>
+    <string name="profile_life">Finance, health and well-being</string>
+    <string name="profile_custom">Imported: %1$s</string>
+    <string name="profile_import">Import a profile (.json or .md)</string>
+    <string name="profile_export">Save the active profile as a file</string>
+    <string name="profile_bad">Could not read that profile, or the file is not allowed (too long or wrong format).</string>
+    <string name="profile_done">Profile imported and selected.</string>
+    <string name="profile_exported">Profile saved.</string>
 </resources>

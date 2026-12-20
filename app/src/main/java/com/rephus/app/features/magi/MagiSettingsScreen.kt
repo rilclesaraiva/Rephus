@@ -1,6 +1,14 @@
 package com.rephus.app.features.magi
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.rephus.app.data.MagiProfileStore
+import java.util.Locale
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -32,6 +40,21 @@ fun MagiSettingsScreen(config: MagiConfig, onSave: (MagiConfig) -> Unit) {
     var key by rememberSaveable { mutableStateOf("") }
     var timeout by rememberSaveable { mutableStateOf(config.timeoutSec.toString()) }
     val full = Modifier.fillMaxWidth()
+    val context = LocalContext.current
+    val lang = if (Locale.getDefault().language == "pt") "pt" else "en"
+    val profiles = remember { MagiProfileStore(context.applicationContext) }
+    var active by remember { mutableStateOf(profiles.activeId) }
+    var message by remember { mutableStateOf(0) }
+    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val ok = profiles.import(context, uri, lang)
+            message = if (ok) R.string.profile_done else R.string.profile_bad
+            if (ok) active = profiles.activeId
+        }
+    }
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) message = if (profiles.export(context, uri, lang)) R.string.profile_exported else R.string.profile_bad
+    }
 
     Page(stringResource(R.string.magi_title)) {
         Text(stringResource(R.string.magi_privacy))
@@ -56,6 +79,19 @@ fun MagiSettingsScreen(config: MagiConfig, onSave: (MagiConfig) -> Unit) {
             label = { Text(stringResource(R.string.magi_timeout)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
+        Text(stringResource(R.string.magi_profile), style = MaterialTheme.typography.titleMedium)
+        listOf("default" to stringResource(R.string.profile_default), "life" to stringResource(R.string.profile_life)).plus(
+            profiles.custom()?.let { listOf("custom" to stringResource(R.string.profile_custom, it.name)) }.orEmpty(),
+        ).forEach { (id, label) ->
+            ListItem(
+                headlineContent = { Text(label) },
+                leadingContent = { RadioButton(active == id, { profiles.activeId = id; active = id }) },
+                modifier = Modifier.clickable { profiles.activeId = id; active = id },
+            )
+        }
+        TextButton(onClick = { import.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.profile_import)) }
+        TextButton(onClick = { export.launch("magi_profile.json") }) { Text(stringResource(R.string.profile_export)) }
+        if (message != 0) Text(stringResource(message))
         Button(
             enabled = base.startsWith("https://") && model.isNotBlank() && (timeout.toIntOrNull() ?: 0) in 5..300,
             onClick = { onSave(MagiConfig(provider, base, model, key.ifBlank { config.key }, timeout.toInt())) },

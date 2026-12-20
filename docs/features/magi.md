@@ -1,6 +1,8 @@
 # MAGI integration
 
-Status (19/12/2026): phase 1 built in the app. Defaults chosen by the app session, pending the maintainer: Anthropic Messages, model claude-sonnet-5-5 (editable), answers in the app language, a MAGI category in Settings. The contract below belongs to the MAGI session.
+Status (20/12/2026): phases 1 and 2 and most of phase 3 built (profiles, finance/health/well-being profile, optional second round). Not built: tasks suggested by the result, because the response format is fixed by the contract; it needs a new contract version.
+
+Phase 1 (19/12/2026): Defaults chosen by the app session, pending the maintainer: Anthropic Messages, model claude-sonnet-5-5 (editable), answers in the app language, a MAGI category in Settings. The contract below belongs to the MAGI session.
 
 ---
 

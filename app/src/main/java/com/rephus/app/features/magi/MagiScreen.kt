@@ -10,7 +10,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FilterChip
+import java.time.ZoneId
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,6 +29,9 @@ import com.rephus.app.core.Page
 import com.rephus.app.data.CORES
 import com.rephus.app.data.HttpMagiClient
 import com.rephus.app.data.MagiConfigStore
+import com.rephus.app.data.MagiProfileStore
+import com.rephus.app.data.Task
+import com.rephus.app.data.contextText
 import com.rephus.app.data.MagiRun
 import com.rephus.app.data.Outcome
 import com.rephus.app.data.Vote
@@ -31,22 +39,24 @@ import com.rephus.app.data.deliberate
 import java.util.Locale
 import kotlin.concurrent.thread
 
-private val LABELS = mapOf("melchior" to "MELCHIOR", "balthasar" to "BALTHASAR", "casper" to "CASPER")
-
 /** Asks the three cores about [proposal]; [onCreate] gets the result as text for the task note. */
 @Composable
-fun MagiScreen(proposal: String, onCreate: (String) -> Unit, onSettings: () -> Unit) {
+fun MagiScreen(proposal: String, tasks: List<Task>, onCreate: (String) -> Unit, onSettings: () -> Unit) {
     val context = LocalContext.current.applicationContext
     val config = remember { MagiConfigStore(context).load() }
     var run by remember { mutableStateOf(MagiRun(null, emptyMap(), null)) }
     var started by remember { mutableStateOf(false) }
     val lang = if (Locale.getDefault().language == "pt") "pt" else "en"
 
-    LaunchedEffect(Unit) {
-        if (!config.ready || started) return@LaunchedEffect
+    val profile = remember { MagiProfileStore(context).active(lang) }
+    var today by rememberSaveable { mutableStateOf(false) }
+    var areas by rememberSaveable { mutableStateOf(ArrayList<String>()) }
+    fun consult() {
         started = true
+        val attached = contextText(tasks, today, areas.toSet(), System.currentTimeMillis(), ZoneId.systemDefault(), lang)
+        val text = if (attached.isEmpty()) proposal else "$proposal\n\n$attached"
         val main = Handler(Looper.getMainLooper())
-        thread { deliberate(HttpMagiClient(config), proposal, lang) { result -> main.post { run = result } } }
+        thread { deliberate(HttpMagiClient(config), text, lang, profile) { result -> main.post { run = result } } }
     }
 
     val approves = stringResource(R.string.vote_approve)
@@ -69,9 +79,31 @@ fun MagiScreen(proposal: String, onCreate: (String) -> Unit, onSettings: () -> U
             TextButton(onClick = onSettings) { Text(stringResource(R.string.magi_settings)) }
             return@Page
         }
+        if (!started) {
+            Text(stringResource(R.string.magi_attach), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.magi_attach_hint))
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow {
+                FilterChip(today, { today = !today }, label = { Text(stringResource(R.string.magi_today)) }, modifier = Modifier.padding(end = 8.dp))
+                listOf(
+                    "personal" to R.string.area_personal, "home" to R.string.area_home,
+                    "work" to R.string.area_work, "study" to R.string.area_study,
+                ).forEach { (key, label) ->
+                    FilterChip(
+                        key in areas,
+                        { areas = ArrayList(if (key in areas) areas - key else areas + key) },
+                        label = { Text(stringResource(label)) }, modifier = Modifier.padding(end = 8.dp),
+                    )
+                }
+            }
+            if (profile.consult) Text(stringResource(R.string.magi_consult_note))
+            Spacer(Modifier.height(16.dp))
+            Button(onClick = { consult() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.magi_consult)) }
+            return@Page
+        }
         CORES.forEach { core ->
             val result = run.cores[core]
-            Text(LABELS.getValue(core), style = MaterialTheme.typography.titleMedium)
+            Text(profile.label(core), style = MaterialTheme.typography.titleMedium)
             when {
                 result == null -> Text(stringResource(R.string.magi_waiting))
                 result.verdict == null -> Text(failed.format(result.error.orEmpty()))
@@ -93,7 +125,7 @@ fun MagiScreen(proposal: String, onCreate: (String) -> Unit, onSettings: () -> U
             Spacer(Modifier.height(16.dp))
             if (run.outcome != Outcome.INTRUSION) {
                 val summary = "MAGI: $outcomeText\n" + CORES.mapNotNull { core ->
-                    run.cores[core]?.verdict?.let { "${LABELS.getValue(core)}: ${voteText(it.vote)} (${it.confidence}%) ${it.reason}" }
+                    run.cores[core]?.verdict?.let { "${profile.label(core)}: ${voteText(it.vote)} (${it.confidence}%) ${it.reason}" }
                 }.joinToString("\n")
                 Button(onClick = { onCreate(summary) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.magi_create))

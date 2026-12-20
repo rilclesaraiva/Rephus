@@ -142,6 +142,6 @@ Um módulo `app`. `MainActivity` é a entrada e faz a navegação entre features
 - Ícone: opção 1 (bronze) escolhida; versão com Sísifo musculoso aplicada em 04/12/2026 como provisória.
 - Métodos e evidências: `docs/features/methods.md`. Métodos novos entram lá, com fonte e força da evidência.
 - Registro de eventos (`events.jsonl`, uma linha por evento) é a base da adaptação: mudar o formato exige migração testada.
-- MAGI: fase 1 feita (botão na tela Decidir, ajustes, três votos). Fases 2 (contexto opcional) e 3 (perfis, ações) só depois da vistoria. Padrões escolhidos pela IA, aguardando o mantenedor: Anthropic Messages, modelo claude-sonnet-5-5 (editável), respostas no idioma do app, categoria MAGI nos Ajustes.
+- MAGI: fases 1 e 2 e perfis/consulta da 3 feitos (20/12/2026, mantenedor dispensou a vistoria). Falta só "sugerir tarefas", que exige nova versão do contrato. Padrões escolhidos pela IA, aguardando o mantenedor: Anthropic Messages, modelo claude-sonnet-5-5 (editável), respostas no idioma do app, categoria MAGI nos Ajustes.
 - Desenho adaptativo combinado: `docs/features/adaptive.md`. Em 05/12/2026 todas as etapas do plano ganharam uma primeira versão (build para vistoria, nada testado em aparelho). Próximo: o que a vistoria pedir; depois interface e ícone definitivos. Clima agora é automático (mantenedor não quer consulta manual). Falta: movimento por sensor para a água (leitura em segundo plano exige serviço sempre ativo; não feito). Nunca escrever problemas pessoais do mantenedor no repositório (é público).
 

@@ -74,6 +74,68 @@ class MagiTest {
         assertTrue(run.finished)
     }
 
+    private val profileJson = """{"magi_profile":1,"nome":"X","nucleos":{"melchior":{"rotulo":"FINANCE","papel":"analyst","prompt":"Think about money."}},"consulta":true}"""
+
+    @Test fun readsAJsonProfileWithDefaultsForWhatIsMissing() {
+        val profile = parseProfile(profileJson)!!
+        assertEquals("FINANCE", profile.label("melchior"))
+        assertEquals("CASPER", profile.label("casper"))
+        assertNull(profile.mode)
+        assertTrue(profile.consult)
+        assertTrue(corePrompt("melchior", "x", "en", profile).startsWith("Think about money."))
+    }
+
+    @Test fun readsAMarkdownProfile() {
+        val md = "# MAGI · PERFIL: Teste\n> curta\n## MELCHIOR\n- rótulo: DINHEIRO\n- papel: contador\nPense em custo.\n## CONSULTA\nligada\n"
+        val profile = parseProfile(md)!!
+        assertEquals("Teste", profile.name)
+        assertEquals("DINHEIRO", profile.label("melchior"))
+        assertEquals("Pense em custo.", profile.cores.getValue("melchior").prompt)
+        assertTrue(profile.consult)
+    }
+
+    @Test fun refusesProfilesOverTheLimits() {
+        assertNull(parseProfile(profileJson.replace("FINANCE", "A".repeat(15))))
+        assertNull(parseProfile(profileJson.replace("Think about money.", "x".repeat(4001))))
+        assertNull(parseProfile("""{"nome":"no marker"}"""))
+        assertNull(parseProfile("random text"))
+    }
+
+    @Test fun aProfileSurvivesWriting() {
+        val life = lifeProfile("en")
+        assertEquals(life.cores.getValue("balthasar").label, parseProfile(life.toJson("en"))!!.label("balthasar"))
+        assertTrue(parseProfile(DEFAULT_PROFILE.toJson("pt"))!!.cores.getValue("casper").prompt!!.isNotBlank())
+    }
+
+    @Test fun theSecondRoundCanChangeAVote() {
+        val client = MagiClient { prompt ->
+            when {
+                prompt.startsWith("Classify") -> """{"tipo":"comum"}"""
+                prompt.contains("Second round") && prompt.startsWith("You think like a woman") ->
+                    """{"confidence":60,"vote":"approve","reason":"changed"}"""
+                prompt.startsWith("You think like a woman") -> """{"confidence":60,"vote":"reject","reason":"no"}"""
+                prompt.startsWith("You think like a mother") -> """{"confidence":60,"vote":"approve","reason":"yes"}"""
+                else -> """{"confidence":60,"vote":"reject","reason":"no"}"""
+            }
+        }
+        assertEquals(Outcome.REJECTED, deliberate(client, "q", "en", DEFAULT_PROFILE) {}.outcome)
+        val run = deliberate(client, "q", "en", DEFAULT_PROFILE.copy(consult = true)) {}
+        assertEquals(Vote.APPROVE, run.cores.getValue("casper").verdict!!.vote)
+        assertEquals(Outcome.REJECTED, run.outcome)
+    }
+
+    @Test fun attachmentsHoldOnlyWhatWasChosen() {
+        val tasks = listOf(
+            Task(1, "Gym", "Shoes", "secret note", 7, 5, emptySet(), area = "personal"),
+            Task(2, "Tax", "Open", "", 9, 0, emptySet(), area = "work"),
+        )
+        val zone = java.time.ZoneId.of("UTC")
+        val text = contextText(tasks, false, setOf("personal"), 0, zone, "en")
+        assertTrue(text.contains("Gym (7:05): Shoes"))
+        assertFalse(text.contains("Tax") || text.contains("secret"))
+        assertEquals("", contextText(tasks, false, emptySet(), 0, zone, "en"))
+    }
+
     @Test fun readsBothApiShapes() {
         assertEquals("hi", textOf("""{"content":[{"type":"thinking"},{"type":"text","text":"hi"}]}""", true))
         assertEquals("hi", textOf("""{"choices":[{"message":{"content":"hi"}}]}""", false))

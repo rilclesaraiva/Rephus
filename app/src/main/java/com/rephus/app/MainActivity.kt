@@ -333,6 +333,7 @@ class MainActivity : ComponentActivity() {
             )
             Route.MAGI -> MagiScreen(
                 proposal = "$magiQuestion\n$magiNote",
+                tasks = tasks,
                 onCreate = { result -> createDecision(magiQuestion, "$magiNote\n\n$result", magiDue) },
                 onSettings = { route = Route.MAGI_SETTINGS },
             )
