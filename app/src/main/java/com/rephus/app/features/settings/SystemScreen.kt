@@ -31,6 +31,8 @@ import com.rephus.app.data.Updates
 import com.rephus.app.data.inBackground
 import java.time.LocalDate
 
+private val backupPaused = true
+
 /** Internet, updates, the person's data (backup, restore) and the danger zone. */
 @Composable
 fun SystemScreen(version: String) {
@@ -98,7 +100,8 @@ fun SystemScreen(version: String) {
                 SettingsItemRow(stringResource(R.string.notices_switch), notices) { notices = it; updates.notices = it }
             }
         }
-        SettingsSection(stringResource(R.string.sec_data)) {
+        // Backup is paused for now (20/12/2026): the code stays, the rows are hidden.
+        if (!backupPaused) SettingsSection(stringResource(R.string.sec_data)) {
             SettingsItem(
                 stringResource(R.string.backup_make), stringResource(R.string.backup_make_sub),
                 onClick = { save.launch("rephus_backup_${LocalDate.now()}.zip") },

@@ -30,6 +30,8 @@ data class Task(
     val due: Long = 0, // deadline as an epoch day; insists daily until the whole thing is done
     val voice: String = "", // file name of the person's recorded note
     val early: Long = 0, // the usual moment, when this occurrence was brought forward
+    val icon: String = "", // look only: a TaskIcon name in lower case, empty for none
+    val color: String = "", // look only: a TaskColor name in lower case, empty for the default
 )
 
 const val POSTPONE_MINUTES = 15L

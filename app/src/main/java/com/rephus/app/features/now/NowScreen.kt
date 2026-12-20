@@ -1,5 +1,9 @@
 package com.rephus.app.features.now
 
+import androidx.compose.foundation.layout.width
+import com.rephus.app.core.TaskBadge
+import com.rephus.app.core.taskColor
+import com.rephus.app.core.taskIcon
 import android.os.SystemClock
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -142,7 +146,13 @@ fun NowScreen(
                     )
                 } else formatTime(context, task.hour, task.minute)
                 val area = areaLabel(task.area)?.let { " · ${stringResource(it)}" } ?: ""
-                Text(when_ + area, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    taskIcon(task.icon)?.let {
+                        TaskBadge(it, taskColor(task.color), 32.dp)
+                        Spacer(Modifier.width(10.dp))
+                    }
+                    Text(when_ + area, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 Spacer(Modifier.height(4.dp))
                 Text(task.title, style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(16.dp))

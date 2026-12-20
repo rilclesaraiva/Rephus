@@ -1,5 +1,16 @@
 package com.rephus.app.features.settings
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import com.rephus.app.core.RephusCard
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.rephus.app.R
@@ -9,8 +20,24 @@ import com.rephus.app.core.SettingsSection
 
 /** Reminders and sleep: the routines, the watch on other apps and whether alarms can be heard. */
 @Composable
-fun RemindSettingsScreen(alarmsBlocked: Boolean, onFixAlarms: () -> Unit, onRoutines: () -> Unit, onFocus: () -> Unit) {
+fun RemindSettingsScreen(
+    alarmsBlocked: Boolean, onFixAlarms: () -> Unit, onRoutines: () -> Unit, onFocus: () -> Unit,
+    waterOn: Boolean, waterGoal: Int, onWater: (Boolean) -> Unit,
+) {
     Page(stringResource(R.string.cat_remind)) {
+        RephusCard {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.water_on), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(if (waterOn) R.string.water_goal_short else R.string.off, waterGoal),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(waterOn, onWater)
+            }
+        }
+        Spacer(Modifier.height(16.dp))
         SettingsSection(stringResource(R.string.routines)) {
             SettingsItem(
                 stringResource(R.string.routines), stringResource(R.string.remind_routines_sub),

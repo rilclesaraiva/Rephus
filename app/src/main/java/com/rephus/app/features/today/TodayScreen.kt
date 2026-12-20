@@ -1,5 +1,8 @@
 package com.rephus.app.features.today
 
+import com.rephus.app.core.TaskBadge
+import com.rephus.app.core.taskColor
+import com.rephus.app.core.taskIcon
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -134,8 +137,14 @@ private fun TaskRow(task: Task, late: Boolean, onEdit: (Int) -> Unit) {
         Modifier.fillMaxWidth().clickable { onEdit(task.id) }.padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Canvas(Modifier.size(22.dp)) {
-            drawCircle(color, radius = size.width / 2 - 1.5f, style = Stroke(width = 3f))
+        val shown = taskIcon(task.icon)
+        if (shown != null) {
+            TaskBadge(shown, taskColor(task.color), 28.dp)
+        } else {
+            val ring = if (task.color.isEmpty() || late) color else taskColor(task.color).color
+            Canvas(Modifier.size(22.dp)) {
+                drawCircle(ring, radius = size.width / 2 - 1.5f, style = Stroke(width = 3f))
+            }
         }
         Column(Modifier.padding(start = 14.dp)) {
             Text(task.title, style = MaterialTheme.typography.bodyLarge)

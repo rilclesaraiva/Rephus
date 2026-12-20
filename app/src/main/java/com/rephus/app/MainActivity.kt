@@ -15,6 +15,8 @@ import com.rephus.app.core.AddButton
 import com.rephus.app.core.Tab
 import com.rephus.app.core.TabBar
 import com.rephus.app.features.menu.MenuTarget
+import com.rephus.app.features.create.CreateScreen
+import com.rephus.app.features.create.CreateTarget
 import com.rephus.app.features.today.TodayScreen
 import android.Manifest
 import android.app.NotificationManager
@@ -93,7 +95,7 @@ import com.rephus.app.features.settings.SettingsScreen
 import com.rephus.app.features.tasks.TaskEditScreen
 import com.rephus.app.features.tasks.TaskListScreen
 
-private enum class Route { NOW, TODAY, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, SET_LOOK, SET_REMIND, SET_CARE, SET_SYSTEM, ABOUT, CARE, DECIDE, FOCUS, MENU, MAGI, MAGI_SETTINGS }
+private enum class Route { NOW, TODAY, CREATE, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, SET_LOOK, SET_REMIND, SET_CARE, SET_SYSTEM, ABOUT, CARE, DECIDE, FOCUS, MENU, MAGI, MAGI_SETTINGS }
 
 /** Entry point: the only place that knows every feature and navigates between them. */
 class MainActivity : ComponentActivity() {
@@ -155,6 +157,9 @@ class MainActivity : ComponentActivity() {
 
         var route by rememberSaveable { mutableStateOf(Route.NOW) }
         var editing by rememberSaveable { mutableIntStateOf(0) }
+        // 1 opens the form on "weekdays", 2 on "every N days"; only for a task that does not exist yet.
+        var newMode by rememberSaveable { mutableIntStateOf(0) }
+        LaunchedEffect(route) { if (route != Route.EDIT) newMode = 0 }
         LaunchedEffect(alarmOpened) { if (alarmOpened > 0) route = Route.NOW }
         // Stay above the lock screen only while something is waiting on the Now screen.
         val waiting = route == Route.NOW && tasks.any { it.pending }
@@ -264,6 +269,15 @@ class MainActivity : ComponentActivity() {
                 onKeepMove = store::keepMove,
                 onUndoMove = store::undoMove,
             )
+            Route.CREATE -> CreateScreen { target ->
+                fun form(mode: Int) { editing = 0; draft = ""; draftImportant = false; newMode = mode; route = Route.EDIT }
+                when (target) {
+                    CreateTarget.ONCE -> form(0)
+                    CreateTarget.REPEAT -> form(1)
+                    CreateTarget.WAKE, CreateTarget.LEAVE, CreateTarget.SLEEP -> route = Route.ROUTINES
+                    CreateTarget.DECIDE -> route = Route.DECIDE
+                }
+            }
             Route.TODAY -> TodayScreen(tasks, log) { editing = it; draft = ""; route = Route.EDIT }
             Route.MENU -> MenuScreen(
                 inbox = inbox.size,
@@ -287,6 +301,7 @@ class MainActivity : ComponentActivity() {
                 task = tasks.firstOrNull { it.id == editing },
                 initialTitle = draft,
                 initialImportant = draftImportant,
+                initialMode = newMode,
                 onSave = {
                     store.add(it)
                     // A captured item only leaves the inbox once its task is saved.
@@ -442,12 +457,23 @@ class MainActivity : ComponentActivity() {
                 }
             }
             Route.SET_LOOK -> AppearanceScreen(theme) { AppPrefs(applicationContext).theme = it; theme = it }
-            Route.SET_REMIND -> RemindSettingsScreen(
-                alarmsBlocked = blocked,
-                onFixAlarms = fixAlarms,
-                onRoutines = { route = Route.ROUTINES },
-                onFocus = { route = Route.FOCUS },
-            )
+            Route.SET_REMIND -> {
+                var changed by remember { mutableIntStateOf(0) }
+                val water = remember { Water(applicationContext) }
+                val plan = remember(changed) { water.plan() }
+                RemindSettingsScreen(
+                    alarmsBlocked = blocked,
+                    onFixAlarms = fixAlarms,
+                    onRoutines = { route = Route.ROUTINES },
+                    onFocus = { route = Route.FOCUS },
+                    waterOn = plan.on,
+                    waterGoal = plan.goalFor(LocalDate.now()),
+                    onWater = {
+                        water.save(plan.copy(on = it)); changed++
+                        if (it && Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    },
+                )
+            }
             Route.SET_CARE -> {
                 var changed by remember { mutableIntStateOf(0) }
                 val water = remember { Water(applicationContext) }
@@ -467,7 +493,7 @@ class MainActivity : ComponentActivity() {
         }
             if (route == Route.NOW || route == Route.TODAY) {
                 AddButton(
-                    onClick = { editing = 0; draft = ""; draftImportant = false; route = Route.EDIT },
+                    onClick = { route = Route.CREATE },
                     modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
                 )
             }
