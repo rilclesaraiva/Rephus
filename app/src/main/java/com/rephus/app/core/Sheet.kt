@@ -77,13 +77,17 @@ fun RephusSheet(onDismiss: () -> Unit, content: @Composable RephusSheetScope.() 
                 .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
         ) {
-            RephusSheetScopeImpl(this) { then -> closeThen(then ?: { dismiss() }) }.content()
+            RephusSheetScopeImpl { then -> closeThen(then ?: { dismiss() }) }.content()
         }
     }
 }
 
-/** The content of a [RephusSheet]: a column that can also close the sheet sliding down. */
-interface RephusSheetScope : ColumnScope {
+/**
+ * What the content of a [RephusSheet] can do: close the sheet sliding down. It is not a
+ * ColumnScope on purpose: that scope is a layout DSL marker and would forbid calling these
+ * from inside a Row or a CollapsePanel.
+ */
+interface RephusSheetScope {
     /** Slides the sheet down, then calls the dismiss callback. */
     fun dismiss()
 
@@ -91,8 +95,7 @@ interface RephusSheetScope : ColumnScope {
     fun closeThen(action: () -> Unit)
 }
 
-private class RephusSheetScopeImpl(column: ColumnScope, private val close: ((() -> Unit)?) -> Unit) :
-    RephusSheetScope, ColumnScope by column {
+private class RephusSheetScopeImpl(private val close: ((() -> Unit)?) -> Unit) : RephusSheetScope {
     override fun dismiss() = close(null)
     override fun closeThen(action: () -> Unit) = close(action)
 }
