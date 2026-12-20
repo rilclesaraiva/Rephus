@@ -44,7 +44,15 @@ import com.rephus.app.data.WEEK_MS
 import com.rephus.app.data.MONTH_MS
 import com.rephus.app.data.inBackground
 import com.rephus.app.features.settings.UpdateNotice
-import com.rephus.app.features.settings.UpdatesScreen
+import com.rephus.app.features.settings.AppearanceScreen
+import com.rephus.app.features.settings.CareSettingsScreen
+import com.rephus.app.features.settings.RemindSettingsScreen
+import com.rephus.app.features.settings.SettingsPage
+import com.rephus.app.features.settings.SystemScreen
+import com.rephus.app.data.AppPrefs
+import com.rephus.app.core.themeIsDark
+import androidx.activity.SystemBarStyle
+import androidx.compose.foundation.isSystemInDarkTheme
 import com.rephus.app.data.Intervention
 import com.rephus.app.features.focus.FocusScreen
 import com.rephus.app.features.decide.DecideScreen
@@ -68,19 +76,31 @@ import com.rephus.app.features.settings.SettingsScreen
 import com.rephus.app.features.tasks.TaskEditScreen
 import com.rephus.app.features.tasks.TaskListScreen
 
-private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, ABOUT, CARE, DECIDE, FOCUS, UPDATES, MENU, MAGI, MAGI_SETTINGS }
+private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, SET_LOOK, SET_REMIND, SET_CARE, SET_SYSTEM, ABOUT, CARE, DECIDE, FOCUS, MENU, MAGI, MAGI_SETTINGS }
 
 /** Entry point: the only place that knows every feature and navigates between them. */
 class MainActivity : ComponentActivity() {
     private var alarmOpened by mutableIntStateOf(0)
     private var resumed by mutableIntStateOf(0)
+    private var theme by mutableStateOf("system")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        theme = AppPrefs(this).theme
         enableEdgeToEdge()
         handle(intent)
         TaskStore(this).rescheduleAll()
-        setContent { RephusTheme { App() } }
+        setContent {
+            // The bars follow the chosen theme, not only the phone's.
+            val dark = themeIsDark(theme, isSystemInDarkTheme())
+            DisposableEffect(dark) {
+                val bars = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+                onDispose {}
+            }
+            RephusTheme(theme) { App() }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -182,9 +202,14 @@ class MainActivity : ComponentActivity() {
             route = Route.NOW
         }
 
+        val fixAlarms = {
+            startActivity(
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
+            )
+        }
         BackHandler(enabled = route != Route.NOW) {
             route = when (route) {
-                Route.ABOUT, Route.UPDATES, Route.MAGI_SETTINGS -> Route.SETTINGS
+                Route.ABOUT, Route.MAGI_SETTINGS, Route.SET_LOOK, Route.SET_REMIND, Route.SET_CARE, Route.SET_SYSTEM -> Route.SETTINGS
                 Route.MAGI -> Route.DECIDE
                 else -> Route.NOW
             }
@@ -193,11 +218,7 @@ class MainActivity : ComponentActivity() {
             Route.NOW -> NowScreen(
                 tasks = tasks,
                 alarmsBlocked = blocked,
-                onFixAlarms = {
-                    startActivity(
-                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
-                    )
-                },
+                onFixAlarms = fixAlarms,
                 onStart = store::start,
                 onFinish = store::finish,
                 onRecord = { type, value ->
@@ -366,39 +387,38 @@ class MainActivity : ComponentActivity() {
                     onIgnore = { name, ignore -> focus.setIgnored(name, ignore); changed++ },
                 )
             }
-            Route.SETTINGS -> SettingsScreen(
-                version = BuildConfig.VERSION_NAME,
-                onOpenUpdates = { route = Route.UPDATES },
-                onOpenMagi = { route = Route.MAGI_SETTINGS },
-                onOpenAbout = { route = Route.ABOUT },
+            Route.SETTINGS -> SettingsScreen(version = BuildConfig.VERSION_NAME) { page ->
+                route = when (page) {
+                    SettingsPage.LOOK -> Route.SET_LOOK
+                    SettingsPage.REMIND -> Route.SET_REMIND
+                    SettingsPage.CARE -> Route.SET_CARE
+                    SettingsPage.MAGI -> Route.MAGI_SETTINGS
+                    SettingsPage.SYSTEM -> Route.SET_SYSTEM
+                    SettingsPage.ABOUT -> Route.ABOUT
+                }
+            }
+            Route.SET_LOOK -> AppearanceScreen(theme) { AppPrefs(applicationContext).theme = it; theme = it }
+            Route.SET_REMIND -> RemindSettingsScreen(
+                alarmsBlocked = blocked,
+                onFixAlarms = fixAlarms,
+                onRoutines = { route = Route.ROUTINES },
+                onFocus = { route = Route.FOCUS },
             )
-            Route.UPDATES -> {
-                var notices by remember { mutableStateOf(updates.notices) }
-                var status by remember { mutableStateOf("") }
-                var url by remember { mutableStateOf("") }
-                val checking = stringResource(R.string.checking)
-                val failed = stringResource(R.string.check_failed)
-                val current = stringResource(R.string.up_to_date)
-                val available = stringResource(R.string.update_available)
-                UpdatesScreen(
-                    notices = notices,
-                    status = status,
-                    url = url,
-                    onNotices = { updates.notices = it; notices = it },
-                    onCheck = {
-                        status = checking
-                        url = ""
-                        inBackground({ updates.check(BuildConfig.VERSION_NAME) }) { release ->
-                            status = when {
-                                release == null -> failed
-                                release.version.isEmpty() -> current
-                                else -> available.format(release.version)
-                            }
-                            url = release?.url.orEmpty()
-                        }
+            Route.SET_CARE -> {
+                var changed by remember { mutableIntStateOf(0) }
+                val water = remember { Water(applicationContext) }
+                val plan = remember(changed) { water.plan() }
+                CareSettingsScreen(
+                    waterOn = plan.on,
+                    waterGoal = plan.goalFor(LocalDate.now()),
+                    onWater = {
+                        water.save(plan.copy(on = it)); changed++
+                        if (it && Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     },
+                    onOpenCare = { route = Route.CARE },
                 )
             }
+            Route.SET_SYSTEM -> SystemScreen(BuildConfig.VERSION_NAME)
             Route.ABOUT -> AboutScreen(version = BuildConfig.VERSION_NAME, buildType = BuildConfig.BUILD_TYPE.uppercase())
         }
     }

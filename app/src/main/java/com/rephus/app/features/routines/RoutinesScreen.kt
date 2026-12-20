@@ -96,7 +96,6 @@ fun RoutinesScreen(
                 onCommute(usualStep.trim(), usualTime.hour, usualTime.minute, usualPrep.toInt(), usualDays.toSet())
             },
         ) { Text(stringResource(R.string.save)) }
-        WeatherBlock()
 
         Title(R.string.going_to_bed)
         TimeInput(bedTime)

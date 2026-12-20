@@ -24,7 +24,7 @@ Rephus — gerenciador de vida que insiste até a pessoa começar. Para quem só
 - Release: `./gradlew assembleRelease` → APK
 - Pacote (Android): `com.rephus.app`, fixo · R8 ativo no release (sem ofuscação), nunca desligar
 - Ícone: `app/src/main/res/drawable/ic_launcher_foreground.xml` (Sísifo empurrando a rocha até o topo), só muda se o mantenedor pedir
-- Ajustes: tela inicial só com as categorias + bloco Sobre ("Sobre o Rephus"). Toda opção mora numa categoria; se nenhuma serve, perguntar.
+- Ajustes: tela inicial só com as categorias (Aparência, Lembretes, Cuidar de mim, MAGI, Sistema) + bloco Sobre ("Sobre o Rephus"). Toda opção mora numa categoria; se nenhuma serve, perguntar. Sistema tem modo offline (bloqueia toda rede), atualizações, backup/restaurar em .zip (formato `BACKUP_FORMAT`, nunca leva a chave do MAGI; arquivo novo de dados entra em `DATA_PREFS`/`Backup`) e "Apagar meus dados". Desenho aprovado em 20/12/2026.
 - Atualizações: sim, via Releases públicas. Consulta ao abrir e no máximo a cada 10 min ao voltar, com ETag; "Agora não" só na sessão; sino adia 1 semana / 1 mês ou pula a versão. Em Sistema → Atualizações: "Verificar atualizações" e "Avisos de atualização".
 
 ## Arquitetura

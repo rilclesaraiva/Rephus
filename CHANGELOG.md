@@ -29,9 +29,15 @@
 - Log arrival at work, fill in the mood of a past day, and optionally watch phone use at bedtime and after waking.
 - Cleaner Now screen: secondary screens moved into a menu.
 - MAGI on the Decide screen: three cores give a vote and a reason, the result goes in the task note. Provider, model and key in Settings → MAGI.
+- Settings rebuilt as categories with icons (Appearance, Reminders, Self-care, MAGI, System, About), as designed with the maintainer. Collapsible rows hold the lists of choices.
+- Appearance: light, dark or black (AMOLED) theme, and a shortcut to the per-app language (Android 13+).
+- Reminders: shortcuts to routines, the watch on other apps and the phone's alarm and notice settings.
+- Self-care: water reminder switch and the weather city now live in Settings.
+- System: offline mode (blocks updates, weather and MAGI), check for updates, backup to a .zip file and restore (the MAGI key is never included) and "Delete my data".
 - MAGI: optional context to attach, ready-made finance/health/well-being profile, import and export of profiles (.json or .md), and an optional second round between cores.
 
 ### Changed
+- The Updates screen is now part of Settings → System, and the weather city moved from Routines to Settings → Self-care.
 - Every pop-up is now a bottom sheet that closes by pulling down (confirmations, mood record, "my day changed", postpone reason, update notice, date picker); no more dialog windows. The update notice keeps the reminder options in a collapsible row.
 
 ### Fixed

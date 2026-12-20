@@ -27,6 +27,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.rephus.app.R
 import com.rephus.app.core.Page
+import com.rephus.app.core.PanelChoice
+import com.rephus.app.core.SettingsPanel
+import com.rephus.app.core.SettingsSection
 import com.rephus.app.data.MagiConfig
 import com.rephus.app.data.PROVIDER_ANTHROPIC
 import com.rephus.app.data.PROVIDER_OPENAI
@@ -58,14 +61,17 @@ fun MagiSettingsScreen(config: MagiConfig, onSave: (MagiConfig) -> Unit) {
 
     Page(stringResource(R.string.magi_title)) {
         Text(stringResource(R.string.magi_privacy))
-        listOf(PROVIDER_ANTHROPIC to R.string.provider_anthropic, PROVIDER_OPENAI to R.string.provider_openai)
-            .forEach { (value, label) ->
-                ListItem(
-                    headlineContent = { Text(stringResource(label)) },
-                    leadingContent = { RadioButton(provider == value, { provider = value; base = defaultBase(value) }) },
-                    modifier = Modifier.clickable { provider = value; base = defaultBase(value) },
-                )
+        val providers = listOf(PROVIDER_ANTHROPIC to R.string.provider_anthropic, PROVIDER_OPENAI to R.string.provider_openai)
+        SettingsSection(null) {
+            SettingsPanel(
+                stringResource(R.string.magi_provider),
+                stringResource(providers.firstOrNull { it.first == provider }?.second ?: R.string.provider_anthropic),
+            ) {
+                providers.forEach { (value, label) ->
+                    PanelChoice(stringResource(label), provider == value) { provider = value; base = defaultBase(value) }
+                }
             }
+        }
         OutlinedTextField(base, { base = it.trim() }, full, label = { Text(stringResource(R.string.magi_base)) })
         OutlinedTextField(model, { model = it.trim() }, full, label = { Text(stringResource(R.string.magi_model)) })
         OutlinedTextField(
@@ -79,15 +85,13 @@ fun MagiSettingsScreen(config: MagiConfig, onSave: (MagiConfig) -> Unit) {
             label = { Text(stringResource(R.string.magi_timeout)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
-        Text(stringResource(R.string.magi_profile), style = MaterialTheme.typography.titleMedium)
-        listOf("default" to stringResource(R.string.profile_default), "life" to stringResource(R.string.profile_life)).plus(
+        val choices = listOf("default" to stringResource(R.string.profile_default), "life" to stringResource(R.string.profile_life)).plus(
             profiles.custom()?.let { listOf("custom" to stringResource(R.string.profile_custom, it.name)) }.orEmpty(),
-        ).forEach { (id, label) ->
-            ListItem(
-                headlineContent = { Text(label) },
-                leadingContent = { RadioButton(active == id, { profiles.activeId = id; active = id }) },
-                modifier = Modifier.clickable { profiles.activeId = id; active = id },
-            )
+        )
+        SettingsSection(null) {
+            SettingsPanel(stringResource(R.string.magi_profile), choices.firstOrNull { it.first == active }?.second) {
+                choices.forEach { (id, label) -> PanelChoice(label, active == id) { profiles.activeId = id; active = id } }
+            }
         }
         TextButton(onClick = { import.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.profile_import)) }
         TextButton(onClick = { export.launch("magi_profile.json") }) { Text(stringResource(R.string.profile_export)) }

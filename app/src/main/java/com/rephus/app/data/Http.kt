@@ -11,6 +11,7 @@ data class HttpAnswer(val code: Int, val body: String?, val etag: String?)
 
 /** HTTPS GET; null when there is no connection or the answer cannot be read. */
 fun httpGet(url: String, etag: String? = null): HttpAnswer? = runCatching {
+    if (Offline.on) return@runCatching null
     val connection = URL(url).openConnection() as HttpURLConnection
     try {
         connection.connectTimeout = 10_000
@@ -27,6 +28,7 @@ fun httpGet(url: String, etag: String? = null): HttpAnswer? = runCatching {
 
 /** HTTPS POST of JSON. Throws on network errors; the answer carries error bodies too. */
 fun httpPost(url: String, headers: Map<String, String>, body: String, timeoutMs: Int): HttpAnswer {
+    if (Offline.on) throw java.io.IOException("offline mode")
     val connection = URL(url).openConnection() as HttpURLConnection
     try {
         connection.requestMethod = "POST"
