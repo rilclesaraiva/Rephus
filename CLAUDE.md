@@ -51,6 +51,7 @@ Um módulo `app`. `MainActivity` é a entrada e faz a navegação entre features
   item por item contra a lista. Se a sessão acabar antes, o que ficou pendente vai
   para *Contexto atual* (ou vira issue), para a próxima sessão continuar.
 - Uma tarefa por vez, mudanças pequenas. Não refatorar fora do escopo.
+- Interface (20/12/2026): tela nova ou refeita, ou mudança visual que não seja mínima, primeiro vira desenho em SVG mostrado ao mantenedor (para visualizar e testar); só se implementa depois do ok. Coisas mínimas/pequenas (cor, texto, espaçamento, um ajuste num componente) dispensam o desenho.
 - Tudo direto na `main`: sem branches (`wip/`, `feature/`…) e sem PR. Cada push
   gera o build para vistoria. Se o ambiente exigir commit ao parar, é na `main`.
 - Rodar build e testes antes do push quando o ambiente permitir. Se a sessão não
