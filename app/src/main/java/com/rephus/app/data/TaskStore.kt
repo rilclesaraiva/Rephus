@@ -18,7 +18,8 @@ class TaskStore(private val context: Context) {
 
     /** New or edited task: schedules it from now. */
     fun add(task: Task): Int {
-        val id = if (task.id != 0) task.id else (all().maxOfOrNull { it.id } ?: 0) + 1
+        val id = if (task.id != 0) task.id else nextTaskId(all(), prefs.getInt("nextId", 1))
+        if (task.id == 0) prefs.edit().putInt("nextId", id + 1).apply()
         Alarms.dismiss(context, id)
         val now = System.currentTimeMillis()
         val scheduled = task.copy(id = id, since = now).scheduled(now, ZoneId.systemDefault())
@@ -152,8 +153,9 @@ class TaskStore(private val context: Context) {
     }
 
     private fun put(task: Task) {
-        write(all().filterNot { it.id == task.id } + task)
-        Alarms.schedule(context, task)
+        val stored = task.stamped(find(task.id), System.currentTimeMillis())
+        write(all().filterNot { it.id == task.id } + stored)
+        Alarms.schedule(context, stored)
     }
 
     private fun write(tasks: List<Task>) {

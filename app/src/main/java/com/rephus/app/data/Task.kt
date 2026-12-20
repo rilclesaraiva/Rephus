@@ -32,7 +32,23 @@ data class Task(
     val early: Long = 0, // the usual moment, when this occurrence was brought forward
     val icon: String = "", // look only: a TaskIcon name in lower case, empty for none
     val color: String = "", // look only: a TaskColor name in lower case, empty for the default
+    val version: Int = 1, // goes up by one on every stored change; a mirror or a proposal names the one it saw
+    val updatedAt: Long = 0, // moment of the last stored change
 )
+
+/** Same task apart from the change counter and its moment. */
+private fun Task.sameContent(other: Task) =
+    copy(version = 0, updatedAt = 0) == other.copy(version = 0, updatedAt = 0)
+
+/** What gets stored: a real change raises [Task.version] and moves [Task.updatedAt]; a no-op keeps both. */
+fun Task.stamped(old: Task?, now: Long): Task = when {
+    old == null -> copy(version = 1, updatedAt = now)
+    sameContent(old) -> copy(version = old.version, updatedAt = old.updatedAt)
+    else -> copy(version = old.version + 1, updatedAt = now)
+}
+
+/** Ids are never reused, so a mirror cannot mistake a new task for a deleted one. [counter] is the next id stored. */
+fun nextTaskId(existing: List<Task>, counter: Int): Int = maxOf(counter, (existing.maxOfOrNull { it.id } ?: 0) + 1)
 
 const val POSTPONE_MINUTES = 15L
 private const val MINUTE = 60_000L
