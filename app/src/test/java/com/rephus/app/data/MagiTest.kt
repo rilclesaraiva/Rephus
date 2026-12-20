@@ -121,7 +121,7 @@ class MagiTest {
         assertEquals(Outcome.REJECTED, deliberate(client, "q", "en", DEFAULT_PROFILE) {}.outcome)
         val run = deliberate(client, "q", "en", DEFAULT_PROFILE.copy(consult = true)) {}
         assertEquals(Vote.APPROVE, run.cores.getValue("casper").verdict!!.vote)
-        assertEquals(Outcome.REJECTED, run.outcome)
+        assertEquals(Outcome.APPROVED, run.outcome)
     }
 
     @Test fun attachmentsHoldOnlyWhatWasChosen() {
