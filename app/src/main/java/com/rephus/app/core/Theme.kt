@@ -7,8 +7,26 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val Light = lightColorScheme(primary = Color(0xFFA6461F))
-private val Dark = darkColorScheme(primary = Color(0xFFFFB59A))
+private val Light = lightColorScheme(
+    primary = Color(0xFFB3312D),
+    primaryContainer = Color(0xFFFFDAD6),
+    onPrimaryContainer = Color(0xFF410002),
+)
+private val Dark = darkColorScheme(
+    primary = Color(0xFFE0443E),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFF3B2321),
+    onPrimaryContainer = Color(0xFFFFB4AE),
+    background = Color(0xFF202020),
+    surface = Color(0xFF202020),
+    onSurfaceVariant = Color(0xFF9A9A9A),
+    surfaceContainerLowest = Color(0xFF1A1A1A),
+    surfaceContainerLow = Color(0xFF242424),
+    surfaceContainer = Color(0xFF282828),
+    surfaceContainerHigh = Color(0xFF2E2E2E),
+    surfaceContainerHighest = Color(0xFF353535),
+    outlineVariant = Color(0xFF3A3A3A),
+)
 
 /** Dark with true black backgrounds, for OLED screens. */
 private val Amoled = Dark.copy(

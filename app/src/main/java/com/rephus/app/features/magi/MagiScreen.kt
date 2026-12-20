@@ -1,5 +1,13 @@
 package com.rephus.app.features.magi
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import com.rephus.app.core.RephusCard
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.layout.Spacer
@@ -102,27 +110,50 @@ fun MagiScreen(proposal: String, tasks: List<Task>, onCreate: (String) -> Unit, 
             Button(onClick = { consult() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.magi_consult)) }
             return@Page
         }
+        RephusCard {
+            Text(stringResource(R.string.your_decision), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(proposal.lineSequence().first(), style = MaterialTheme.typography.titleMedium)
+        }
+        Spacer(Modifier.height(12.dp))
         CORES.forEach { core ->
             val result = run.cores[core]
-            Text(profile.label(core), style = MaterialTheme.typography.titleMedium)
-            when {
-                result == null -> Text(stringResource(R.string.magi_waiting))
-                result.verdict == null -> Text(failed.format(result.error.orEmpty()))
-                else -> {
-                    val verdict = result.verdict
-                    verdict.analysis.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
-                    Text("${voteText(verdict.vote)} · ${verdict.confidence}% · ${seconds.format(result.millis / 1000.0)}")
-                    Text(verdict.reason)
+            RephusCard {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(profile.label(core), style = MaterialTheme.typography.titleMedium)
+                    result?.verdict?.let { verdict ->
+                        val color = when (verdict.vote) { Vote.APPROVE -> Color(0xFF4CAF50); Vote.REJECT -> MaterialTheme.colorScheme.primary; Vote.HOLD -> Color(0xFF9A9A9A) }
+                        Text(
+                            voteText(verdict.vote), color = Color.White, style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(color).padding(horizontal = 12.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                when {
+                    result == null -> Text(stringResource(R.string.magi_waiting), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    result.verdict == null -> Text(failed.format(result.error.orEmpty()))
+                    else -> {
+                        val verdict = result.verdict
+                        verdict.analysis.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        Text(verdict.reason)
+                        Text(
+                            "${verdict.confidence}% · ${seconds.format(result.millis / 1000.0)}",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(12.dp))
         }
         if (run.finished) {
-            Text(
-                outcomeText.ifEmpty { stringResource(R.string.magi_all_failed) },
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Text(stringResource(R.string.magi_limits))
+            RephusCard {
+                Text(
+                    outcomeText.ifEmpty { stringResource(R.string.magi_all_failed) },
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.magi_limits), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Spacer(Modifier.height(16.dp))
             if (run.outcome != Outcome.INTRUSION) {
                 val summary = "MAGI: $outcomeText\n" + CORES.mapNotNull { core ->

@@ -287,4 +287,20 @@
     <string name="wipe">Delete my data</string>
     <string name="wipe_sub">This cannot be undone</string>
     <string name="wipe_ask">This deletes every task, history, note, habit and setting on this phone, including the MAGI key. It cannot be undone. Make a backup first if you want to keep anything.</string>
+    <string name="today_title">Today</string>
+    <string name="today_count">%1$d to do · overdue: %2$d</string>
+    <string name="late_group">Overdue</string>
+    <string name="today_group">Today</string>
+    <string name="nothing_today">Nothing for this day.</string>
+    <string name="done_today">Done today</string>
+    <string name="moved_from">moved from %1$s</string>
+    <string name="repeats_daily">repeats every day</string>
+    <string name="step_set">first step set</string>
+    <string name="search_tasks">Search tasks</string>
+    <string name="decide_magi">Decide with MAGI</string>
+    <string name="today_routines">Today\'s routines</string>
+    <string name="first_step_label">First step</string>
+    <string name="after_next">Then: %1$s · %2$s</string>
+    <string name="your_decision">Your decision</string>
+    <string name="no_results">No results.</string>
 </resources>

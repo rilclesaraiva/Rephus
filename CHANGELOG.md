@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 ### Added
+- New look: red accent on a dark palette, a bottom bar (Now, Today, Results, Menu) and a "+" button for new tasks.
+- Today screen: a week strip, overdue tasks, the day's tasks and what is done today.
+- Menu in rounded blocks with task search and today's routines. MAGI answers and the decision form are shown as cards, with a vote pill per core.
 - Initial structure: app icon, placeholder "Now" screen, Settings and About, in English and Portuguese.
 - Tasks with a time, first step, note to yourself and weekly repetition.
 - "Now" screen showing one task at a time.

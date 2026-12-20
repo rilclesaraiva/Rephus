@@ -1,5 +1,10 @@
 package com.rephus.app.features.decide
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.dp
+import com.rephus.app.core.RephusCard
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
@@ -31,17 +36,22 @@ fun DecideScreen(
     val mattersLabel = stringResource(R.string.matters_label)
 
     Page(stringResource(R.string.decide)) {
-        OutlinedTextField(question, { question = it }, full, label = { Text(stringResource(R.string.question_label)) })
-        OutlinedTextField(options, { options = it }, full, label = { Text(optionsLabel) }, minLines = 3)
-        OutlinedTextField(matters, { matters = it }, full, label = { Text(mattersLabel) }, minLines = 2)
-        DateButton(stringResource(R.string.decide_by), due, stringResource(R.string.no_deadline)) { due = it }
+        RephusCard {
+            Text(stringResource(R.string.your_decision), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(question, { question = it }, full, label = { Text(stringResource(R.string.question_label)) })
+            OutlinedTextField(options, { options = it }, full, label = { Text(optionsLabel) }, minLines = 3)
+            OutlinedTextField(matters, { matters = it }, full, label = { Text(mattersLabel) }, minLines = 2)
+            DateButton(stringResource(R.string.decide_by), due, stringResource(R.string.no_deadline)) { due = it }
+        }
+        Spacer(Modifier.height(16.dp))
         val ready = question.isNotBlank() && options.isNotBlank() && due > 0
         fun note() = "$optionsLabel:\n${options.trim()}" +
             if (matters.isBlank()) "" else "\n$mattersLabel: ${matters.trim()}"
-        OutlinedButton(enabled = ready, modifier = full, onClick = { onAskMagi(question.trim(), note(), due) }) {
+        Button(enabled = ready, modifier = full, onClick = { onAskMagi(question.trim(), note(), due) }) {
             Text(stringResource(R.string.magi_ask))
         }
-        Button(enabled = ready, modifier = full, onClick = { onCreate(question.trim(), note(), due) }) {
+        OutlinedButton(enabled = ready, modifier = full, onClick = { onCreate(question.trim(), note(), due) }) {
             Text(stringResource(R.string.keep_asking))
         }
     }

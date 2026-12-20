@@ -1,5 +1,20 @@
 package com.rephus.app
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.rephus.app.core.AddButton
+import com.rephus.app.core.Tab
+import com.rephus.app.core.TabBar
+import com.rephus.app.features.menu.MenuTarget
+import com.rephus.app.features.today.TodayScreen
 import android.Manifest
 import android.app.NotificationManager
 import android.content.Intent
@@ -77,7 +92,7 @@ import com.rephus.app.features.settings.SettingsScreen
 import com.rephus.app.features.tasks.TaskEditScreen
 import com.rephus.app.features.tasks.TaskListScreen
 
-private enum class Route { NOW, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, SET_LOOK, SET_REMIND, SET_CARE, SET_SYSTEM, ABOUT, CARE, DECIDE, FOCUS, MENU, MAGI, MAGI_SETTINGS }
+private enum class Route { NOW, TODAY, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, SET_LOOK, SET_REMIND, SET_CARE, SET_SYSTEM, ABOUT, CARE, DECIDE, FOCUS, MENU, MAGI, MAGI_SETTINGS }
 
 /** Entry point: the only place that knows every feature and navigates between them. */
 class MainActivity : ComponentActivity() {
@@ -212,9 +227,19 @@ class MainActivity : ComponentActivity() {
             route = when (route) {
                 Route.ABOUT, Route.MAGI_SETTINGS, Route.SET_LOOK, Route.SET_REMIND, Route.SET_CARE, Route.SET_SYSTEM -> Route.SETTINGS
                 Route.MAGI -> Route.DECIDE
+                Route.LIST, Route.INBOX, Route.ROUTINES, Route.CARE, Route.DECIDE, Route.FOCUS, Route.SETTINGS -> Route.MENU
                 else -> Route.NOW
             }
         }
+        val tab = when (route) {
+            Route.NOW -> Tab.NOW
+            Route.TODAY -> Tab.TODAY
+            Route.RESULTS -> Tab.RESULTS
+            Route.MENU -> Tab.MENU
+            else -> null
+        }
+        Column(Modifier.fillMaxSize()) {
+          Box(Modifier.weight(1f).fillMaxWidth().consumeWindowInsets(WindowInsets.navigationBars)) {
         when (route) {
             Route.NOW -> NowScreen(
                 tasks = tasks,
@@ -229,8 +254,6 @@ class MainActivity : ComponentActivity() {
                 restart = restart && !showAll,
                 onShowAll = { showAll = true },
                 onPostpone = store::postpone,
-                onMenu = { route = Route.MENU },
-                onAdd = { editing = 0; draft = ""; draftImportant = false; route = Route.EDIT },
                 onDayChanged = store::dayChanged,
                 tooBig = tooBig(tasks, log),
                 onEdit = { editing = it; draft = ""; route = Route.EDIT },
@@ -239,17 +262,23 @@ class MainActivity : ComponentActivity() {
                 onKeepMove = store::keepMove,
                 onUndoMove = store::undoMove,
             )
+            Route.TODAY -> TodayScreen(tasks, log) { editing = it; draft = ""; route = Route.EDIT }
             Route.MENU -> MenuScreen(
-                listOf(
-                    stringResource(R.string.results) to { route = Route.RESULTS },
-                    stringResource(R.string.routines) to { route = Route.ROUTINES },
-                    stringResource(R.string.inbox_count, inbox.size) to { route = Route.INBOX },
-                    stringResource(R.string.all_tasks) to { route = Route.LIST },
-                    stringResource(R.string.decide) to { route = Route.DECIDE },
-                    stringResource(R.string.care) to { route = Route.CARE },
-                    stringResource(R.string.focus_title) to { route = Route.FOCUS },
-                    stringResource(R.string.settings_title) to { route = Route.SETTINGS },
-                ),
+                inbox = inbox.size,
+                tasks = tasks,
+                onOpen = { target ->
+                    route = when (target) {
+                        MenuTarget.INBOX -> Route.INBOX
+                        MenuTarget.ALL_TASKS -> Route.LIST
+                        MenuTarget.ROUTINES -> Route.ROUTINES
+                        MenuTarget.CARE -> Route.CARE
+                        MenuTarget.FOCUS -> Route.FOCUS
+                        MenuTarget.DECIDE -> Route.DECIDE
+                        MenuTarget.SETTINGS -> Route.SETTINGS
+                        MenuTarget.ABOUT -> Route.ABOUT
+                    }
+                },
+                onEdit = { editing = it; draft = ""; route = Route.EDIT },
             )
             Route.LIST -> TaskListScreen(tasks) { editing = it; draft = ""; route = Route.EDIT }
             Route.EDIT -> TaskEditScreen(
@@ -421,6 +450,17 @@ class MainActivity : ComponentActivity() {
             }
             Route.SET_SYSTEM -> SystemScreen(BuildConfig.VERSION_NAME)
             Route.ABOUT -> AboutScreen(version = BuildConfig.VERSION_NAME, buildType = BuildConfig.BUILD_TYPE.uppercase())
+        }
+            if (route == Route.NOW || route == Route.TODAY) {
+                AddButton(
+                    onClick = { editing = 0; draft = ""; draftImportant = false; route = Route.EDIT },
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
+                )
+            }
+          }
+          if (tab != null) {
+            TabBar(tab) { route = when (it) { Tab.NOW -> Route.NOW; Tab.TODAY -> Route.TODAY; Tab.RESULTS -> Route.RESULTS; Tab.MENU -> Route.MENU } }
+          }
         }
     }
 }

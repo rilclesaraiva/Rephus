@@ -286,4 +286,20 @@
     <string name="wipe">Apagar meus dados</string>
     <string name="wipe_sub">Não dá para desfazer</string>
     <string name="wipe_ask">Isso apaga todas as tarefas, histórico, notas, hábitos e ajustes deste aparelho, inclusive a chave do MAGI. Não dá para desfazer. Faça um backup antes se quiser guardar algo.</string>
+    <string name="today_title">Hoje</string>
+    <string name="today_count">%1$d a fazer · atrasadas: %2$d</string>
+    <string name="late_group">Atrasadas</string>
+    <string name="today_group">Hoje</string>
+    <string name="nothing_today">Nada para este dia.</string>
+    <string name="done_today">Concluídas hoje</string>
+    <string name="moved_from">movida, era %1$s</string>
+    <string name="repeats_daily">repete todo dia</string>
+    <string name="step_set">primeiro passo definido</string>
+    <string name="search_tasks">Buscar tarefas</string>
+    <string name="decide_magi">Decidir com o MAGI</string>
+    <string name="today_routines">Rotinas de hoje</string>
+    <string name="first_step_label">Primeiro passo</string>
+    <string name="after_next">Depois: %1$s · %2$s</string>
+    <string name="your_decision">Sua decisão</string>
+    <string name="no_results">Nada encontrado.</string>
 </resources>
