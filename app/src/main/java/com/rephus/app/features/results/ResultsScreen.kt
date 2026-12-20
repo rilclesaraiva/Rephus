@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import com.rephus.app.core.ConfirmSheet
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -139,11 +139,13 @@ fun ResultsScreen(events: List<Event>, onClear: () -> Unit, onMood: (LocalDate, 
         TextButton(onClick = { asking = true }) { Text(stringResource(R.string.clear_history)) }
     }
     if (asking) {
-        AlertDialog(
-            onDismissRequest = { asking = false },
-            text = { Text(stringResource(R.string.clear_history_ask)) },
-            confirmButton = { TextButton(onClick = { onClear(); asking = false }) { Text(stringResource(R.string.delete)) } },
-            dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel)) } },
+        ConfirmSheet(
+            title = null,
+            text = stringResource(R.string.clear_history_ask),
+            confirm = stringResource(R.string.delete),
+            cancel = stringResource(R.string.cancel),
+            onConfirm = { onClear(); asking = false },
+            onDismiss = { asking = false },
         )
     }
 }

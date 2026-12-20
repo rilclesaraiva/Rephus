@@ -31,6 +31,9 @@
 - MAGI on the Decide screen: three cores give a vote and a reason, the result goes in the task note. Provider, model and key in Settings → MAGI.
 - MAGI: optional context to attach, ready-made finance/health/well-being profile, import and export of profiles (.json or .md), and an optional second round between cores.
 
+### Changed
+- Every pop-up is now a bottom sheet that closes by pulling down (confirmations, mood record, "my day changed", postpone reason, update notice, date picker); no more dialog windows. The update notice keeps the reminder options in a collapsible row.
+
 ### Fixed
 - A double tap can no longer mark the next task.
 - The task list follows the phone 12h/24h setting.

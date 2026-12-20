@@ -12,7 +12,9 @@ import com.rephus.app.data.EventType
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.AlertDialog
+import com.rephus.app.core.RephusSheet
+import com.rephus.app.core.SheetAction
+import com.rephus.app.core.SheetTitle
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -186,59 +188,42 @@ fun NowScreen(
         TextButton(onClick = { changing = true }) { Text(stringResource(R.string.day_changed)) }
     }
     if (recording) {
-        fun record(type: EventType, value: String = "") {
-            onRecord(type, value)
-            recording = false
-        }
-        AlertDialog(
-            onDismissRequest = { recording = false },
-            title = { Text(stringResource(R.string.how_are_you)) },
-            text = {
-                Column {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        MOODS.forEachIndexed { i, face ->
-                            Text(
-                                face,
-                                style = MaterialTheme.typography.headlineMedium,
-                                modifier = Modifier.clickable { record(EventType.MOOD, "${i + 1}") }.padding(4.dp),
-                            )
-                        }
-                    }
-                    TextButton(onClick = { record(EventType.WOKE) }) { Text(stringResource(R.string.woke_up)) }
-                    TextButton(onClick = { record(EventType.LEFT) }) { Text(stringResource(R.string.left_home)) }
-                    TextButton(onClick = { record(EventType.ARRIVED) }) { Text(stringResource(R.string.arrived)) }
+        RephusSheet(onDismiss = { recording = false }) {
+            SheetTitle(stringResource(R.string.how_are_you))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                MOODS.forEachIndexed { i, face ->
+                    Text(
+                        face,
+                        style = MaterialTheme.typography.headlineMedium,
+                        modifier = Modifier.clickable { closeThen { onRecord(EventType.MOOD, "${i + 1}"); recording = false } }.padding(4.dp),
+                    )
                 }
-            },
-            confirmButton = { TextButton(onClick = { recording = false }) { Text(stringResource(R.string.cancel)) } },
-        )
+            }
+            SheetAction(stringResource(R.string.woke_up)) { closeThen { onRecord(EventType.WOKE, ""); recording = false } }
+            SheetAction(stringResource(R.string.left_home)) { closeThen { onRecord(EventType.LEFT, ""); recording = false } }
+            SheetAction(stringResource(R.string.arrived)) { closeThen { onRecord(EventType.ARRIVED, ""); recording = false } }
+        }
     }
     if (changing) {
-        AlertDialog(
-            onDismissRequest = { changing = false },
-            title = { Text(stringResource(R.string.day_changed)) },
-            text = {
-                Column {
-                    Text(stringResource(R.string.day_changed_hint))
-                    listOf(1 to R.string.later_1, 3 to R.string.later_3, 0 to R.string.tomorrow).forEach { (hours, label) ->
-                        TextButton(onClick = { onDayChanged(hours); changing = false }) { Text(stringResource(label)) }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { changing = false }) { Text(stringResource(R.string.cancel)) } },
-        )
+        RephusSheet(onDismiss = { changing = false }) {
+            SheetTitle(stringResource(R.string.day_changed))
+            Text(stringResource(R.string.day_changed_hint), modifier = Modifier.padding(bottom = 8.dp))
+            listOf(1 to R.string.later_1, 3 to R.string.later_3, 0 to R.string.tomorrow).forEach { (hours, label) ->
+                SheetAction(stringResource(label)) { closeThen { onDayChanged(hours); changing = false } }
+            }
+        }
     }
     postponing?.let { id ->
         var reason by rememberSaveable { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { postponing = null },
-            title = { Text(stringResource(R.string.why_postpone)) },
-            text = { OutlinedTextField(reason, { reason = it }) },
-            confirmButton = {
-                TextButton(enabled = reason.isNotBlank(), onClick = { onPostpone(id, reason.trim()); postponing = null }) {
-                    Text(stringResource(R.string.postpone_15))
-                }
-            },
-            dismissButton = { TextButton(onClick = { postponing = null }) { Text(stringResource(R.string.cancel)) } },
-        )
+        RephusSheet(onDismiss = { postponing = null }) {
+            SheetTitle(stringResource(R.string.why_postpone))
+            OutlinedTextField(reason, { reason = it }, Modifier.fillMaxWidth())
+            Spacer(Modifier.height(16.dp))
+            Button(
+                enabled = reason.isNotBlank(),
+                onClick = { closeThen { onPostpone(id, reason.trim()); postponing = null } },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.postpone_15)) }
+        }
     }
 }

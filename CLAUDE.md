@@ -130,6 +130,7 @@ Um módulo `app`. `MainActivity` é a entrada e faz a navegação entre features
 - Projeto pessoal/privado: nada desta seção. Tudo entra quando virar público.
 
 ## Decisões mantidas (não propor mudar sem o mantenedor pedir)
+- Janelas emergentes (19/12/2026, modelo do BoomListener): só dois tipos. (1) Painel de baixo (`RephusSheet`, `core/Sheet.kt`): é o padrão, para confirmar, perguntar, escolher ou mostrar mais conteúdo; fecha puxando para baixo (sem botão X) e o voltar também desce o painel; nunca passa de 88% da tela. (2) Painel recolhível (`CollapsePanel`): linha que nasce sempre fechada, mostra o título e o que está escolhido, gira a seta e abre as opções logo abaixo; para coisas pequenas (podem ser longas, depende do lugar); o estado não é guardado, sair da tela fecha. Nunca `AlertDialog` nem `DatePickerDialog`. Confirmação usa `ConfirmSheet`.
 - MAGI é obrigatório por enquanto, sem modo sem ele (19/12/2026). Contrato v1 em `docs/features/magi.md`; o contrato é de outra sessão: não mudar prompts nem regras sem pedir.
 
 ## Decisões recusadas (não propor de novo sem o mantenedor pedir)

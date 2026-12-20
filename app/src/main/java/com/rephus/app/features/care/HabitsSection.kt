@@ -2,7 +2,7 @@ package com.rephus.app.features.care
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
+import com.rephus.app.core.ConfirmSheet
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -48,11 +48,13 @@ fun HabitsSection(
         Text(stringResource(R.string.habit_add))
     }
     removing?.let { target ->
-        AlertDialog(
-            onDismissRequest = { removing = null },
-            text = { Text(stringResource(R.string.habit_remove, target)) },
-            confirmButton = { TextButton(onClick = { onRemove(target); removing = null }) { Text(stringResource(R.string.delete)) } },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.cancel)) } },
+        ConfirmSheet(
+            title = null,
+            text = stringResource(R.string.habit_remove, target),
+            confirm = stringResource(R.string.delete),
+            cancel = stringResource(R.string.cancel),
+            onConfirm = { onRemove(target); removing = null },
+            onDismiss = { removing = null },
         )
     }
 }

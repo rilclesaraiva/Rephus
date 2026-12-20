@@ -2,7 +2,7 @@ package com.rephus.app.features.tasks
 
 import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
-import androidx.compose.material3.AlertDialog
+import com.rephus.app.core.ConfirmSheet
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -99,11 +99,13 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
     var asking by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = dirty) { asking = true }
     if (asking) {
-        AlertDialog(
-            onDismissRequest = { asking = false },
-            title = { Text(stringResource(R.string.discard_title)) },
-            confirmButton = { TextButton(onClick = onDiscard) { Text(stringResource(R.string.discard)) } },
-            dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.keep_editing)) } },
+        ConfirmSheet(
+            title = stringResource(R.string.discard_title),
+            text = null,
+            confirm = stringResource(R.string.discard),
+            cancel = stringResource(R.string.keep_editing),
+            onConfirm = onDiscard,
+            onDismiss = { asking = false },
         )
     }
 
