@@ -1,5 +1,6 @@
 package com.rephus.app.features.settings
 
+import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
