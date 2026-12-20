@@ -50,6 +50,7 @@ import com.rephus.app.features.settings.RemindSettingsScreen
 import com.rephus.app.features.settings.SettingsPage
 import com.rephus.app.features.settings.SystemScreen
 import com.rephus.app.data.AppPrefs
+import com.rephus.app.data.goalFor
 import com.rephus.app.core.themeIsDark
 import androidx.activity.SystemBarStyle
 import androidx.compose.foundation.isSystemInDarkTheme
