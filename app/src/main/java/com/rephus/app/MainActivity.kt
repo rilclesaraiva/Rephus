@@ -190,6 +190,7 @@ class MainActivity : ComponentActivity() {
         var magiDue by rememberSaveable { mutableStateOf(0L) }
         val decideTitle = stringResource(R.string.decide_title)
         val decideStep = stringResource(R.string.decide_step)
+        val suggestedNote = stringResource(R.string.magi_suggested_note)
 
         val updates = remember { Updates(applicationContext) }
         var notice by remember { mutableStateOf<Release?>(null) }
@@ -388,6 +389,18 @@ class MainActivity : ComponentActivity() {
                 tasks = tasks,
                 onCreate = { result -> createDecision(magiQuestion, "$magiNote\n\n$result", magiDue) },
                 onSettings = { route = Route.MAGI_SETTINGS },
+                onCreateTasks = { list ->
+                    // Only what the person tapped; each one is a new task, nothing existing is touched.
+                    list.forEach {
+                        store.add(
+                            Task(
+                                0, it.title, it.firstStep.ifBlank { it.title }, suggestedNote.format(magiQuestion),
+                                19, 0, emptySet(), due = LocalDate.now().toEpochDay() + it.days,
+                            ),
+                        )
+                    }
+                    if (Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                },
             )
             Route.MAGI_SETTINGS -> {
                 val magiStore = remember { MagiConfigStore(applicationContext) }

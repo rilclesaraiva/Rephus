@@ -1,5 +1,9 @@
 package com.rephus.app.features.magi
 
+import androidx.compose.material3.OutlinedButton
+import com.rephus.app.data.Suggestion
+import com.rephus.app.data.suggestTasks
+import java.time.LocalDate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -50,7 +54,10 @@ import kotlin.concurrent.thread
 
 /** Asks the three cores about [proposal]; [onCreate] gets the result as text for the task note. */
 @Composable
-fun MagiScreen(proposal: String, tasks: List<Task>, onCreate: (String) -> Unit, onSettings: () -> Unit) {
+fun MagiScreen(
+    proposal: String, tasks: List<Task>, onCreate: (String) -> Unit, onSettings: () -> Unit,
+    onCreateTasks: (List<Suggestion>) -> Unit,
+) {
     val context = LocalContext.current.applicationContext
     val config = remember { MagiConfigStore(context).load() }
     var run by remember { mutableStateOf(MagiRun(null, emptyMap(), null)) }
@@ -60,9 +67,16 @@ fun MagiScreen(proposal: String, tasks: List<Task>, onCreate: (String) -> Unit, 
     val profile = remember { MagiProfileStore(context).active(lang) }
     var today by rememberSaveable { mutableStateOf(false) }
     var areas by rememberSaveable { mutableStateOf(ArrayList<String>()) }
+    var attachedText by remember { mutableStateOf("") }
+    // null: not asked yet. Created: positions already turned into tasks.
+    var suggestions by remember { mutableStateOf<List<Suggestion>?>(null) }
+    var suggesting by remember { mutableStateOf(false) }
+    var suggestError by remember { mutableStateOf(false) }
+    var created by remember { mutableStateOf(setOf<Int>()) }
     fun consult() {
         started = true
         val attached = contextText(tasks, today, areas.toSet(), System.currentTimeMillis(), ZoneId.systemDefault(), lang)
+        attachedText = attached
         val text = if (attached.isEmpty()) proposal else "$proposal\n\n$attached"
         val main = Handler(Looper.getMainLooper())
         thread { deliberate(HttpMagiClient(config), text, lang, profile) { result -> main.post { run = result } } }
@@ -161,6 +175,52 @@ fun MagiScreen(proposal: String, tasks: List<Task>, onCreate: (String) -> Unit, 
                 }.joinToString("\n")
                 Button(onClick = { onCreate(summary) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.magi_create))
+                }
+                if (run.outcome == Outcome.APPROVED) {
+                    val votes = CORES.mapNotNull { core -> run.cores[core]?.verdict?.let { profile.label(core) to it } }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        enabled = !suggesting && suggestions == null,
+                        onClick = {
+                            suggesting = true; suggestError = false
+                            val main = Handler(Looper.getMainLooper())
+                            thread {
+                                val answer = try {
+                                    suggestTasks(HttpMagiClient(config), proposal, votes, attachedText, LocalDate.now().toString(), lang)
+                                } catch (_: Exception) { null }
+                                main.post { suggesting = false; if (answer == null) suggestError = true else suggestions = answer }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(if (suggesting) R.string.magi_suggesting else R.string.magi_suggest)) }
+                    if (suggestError) Text(stringResource(R.string.magi_suggest_failed), color = MaterialTheme.colorScheme.error)
+                    suggestions?.let { list ->
+                        Spacer(Modifier.height(12.dp))
+                        if (list.isEmpty()) Text(stringResource(R.string.magi_suggest_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        list.forEachIndexed { i, item ->
+                            RephusCard {
+                                Text(item.title, style = MaterialTheme.typography.titleMedium)
+                                if (item.firstStep.isNotBlank()) Text(item.firstStep)
+                                Text(
+                                    stringResource(R.string.magi_suggest_in_days, item.days),
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                OutlinedButton(
+                                    enabled = i !in created,
+                                    onClick = { onCreateTasks(listOf(item)); created = created + i },
+                                ) { Text(stringResource(if (i in created) R.string.magi_suggest_created else R.string.magi_suggest_create)) }
+                            }
+                            Spacer(Modifier.height(8.dp))
+                        }
+                        val pending = list.withIndex().filter { it.index !in created }
+                        if (pending.size > 1) {
+                            Button(
+                                onClick = { onCreateTasks(pending.map { it.value }); created = created + pending.map { it.index } },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text(stringResource(R.string.magi_suggest_all)) }
+                        }
+                    }
                 }
             }
         } else {

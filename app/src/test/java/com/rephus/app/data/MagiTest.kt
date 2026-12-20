@@ -140,4 +140,93 @@ class MagiTest {
         assertEquals("hi", textOf("""{"content":[{"type":"thinking"},{"type":"text","text":"hi"}]}""", true))
         assertEquals("hi", textOf("""{"choices":[{"message":{"content":"hi"}}]}""", false))
     }
+
+    // ---- Contract v1.1
+
+    @Test fun withFewerThanThreeVotesCasperDoesNotDecide() {
+        assertEquals(Outcome.NO_MAJORITY, decide("comum", mapOf("casper" to Vote.APPROVE)))
+        assertEquals(Outcome.NO_MAJORITY, decide("comum", mapOf("melchior" to Vote.APPROVE, "casper" to Vote.REJECT)))
+        assertEquals(Outcome.APPROVED, decide("comum", mapOf("melchior" to Vote.APPROVE, "casper" to Vote.APPROVE)))
+        assertEquals(Outcome.REJECTED, decide("comum", votes("approve", "hold", "reject")))
+    }
+
+    @Test fun whenCasperFailsItNeverTiesTheVote() {
+        val client = MagiClient { prompt ->
+            when {
+                prompt.startsWith("Classify") -> """{"tipo":"comum"}"""
+                prompt.startsWith("You think like a woman") -> throw MagiException("timeout")
+                prompt.startsWith("You think like a mother") -> """{"confidence":60,"vote":"reject","reason":"no"}"""
+                else -> """{"confidence":60,"vote":"approve","reason":"yes"}"""
+            }
+        }
+        assertEquals(Outcome.NO_MAJORITY, deliberate(client, "q", "en") {}.outcome)
+    }
+
+    @Test fun theSecondRoundShowsOwnVoteAndConfidenceOfTheOthers() {
+        val first = mapOf(
+            "melchior" to Verdict(emptyList(), 80, Vote.APPROVE, "cheap"),
+            "balthasar" to Verdict(emptyList(), 55, Vote.REJECT, "tired"),
+            "casper" to Verdict(emptyList(), 70, Vote.APPROVE, "wants it"),
+        )
+        val prompt = consultPrompt("balthasar", "q", "en", DEFAULT_PROFILE, first)
+        assertTrue(prompt.contains("Your previous vote:\n- reject (55%) - tired"))
+        assertTrue(prompt.contains("MELCHIOR: approve (80%) - cheap"))
+        assertFalse(prompt.contains("BALTHASAR: reject"))
+        assertTrue(prompt.contains("do not change it just because the majority disagrees"))
+        assertTrue(consultPrompt("casper", "q", "pt", DEFAULT_PROFILE, first).contains("Seu voto anterior"))
+    }
+
+    @Test fun markdownProfilesHaveTheSameSizeLimits() {
+        val big = "x".repeat(4001)
+        assertNull(parseProfile("# MAGI · PERFIL: T\n## MODO DE OPERAÇÃO\n$big\n"))
+        assertNull(parseProfile("# MAGI · PERFIL: T\n## TRIAGEM\n$big\n"))
+        assertTrue(parseProfile("# MAGI · PERFIL: T\n## TRIAGEM\nok\n") != null)
+    }
+
+    @Test fun parsesAndTrimsSuggestions() {
+        val long = "t".repeat(80)
+        val text = """ok {"tarefas":[
+            {"titulo":"$long","primeiro_passo":"${"s".repeat(100)}","prazo_dias":3},
+            {"titulo":"","primeiro_passo":"x","prazo_dias":1},
+            {"titulo":"late","primeiro_passo":"x","prazo_dias":31},
+            {"titulo":"neg","primeiro_passo":"x","prazo_dias":-1},
+            {"titulo":"no days","primeiro_passo":"x"},
+            {"titulo":"a","primeiro_passo":"x","prazo_dias":0},
+            {"titulo":"b","primeiro_passo":"x","prazo_dias":30},
+            {"titulo":"c","primeiro_passo":"x","prazo_dias":5}]} end"""
+        val list = parseSuggestions(text)!!
+        assertEquals(3, list.size)
+        assertEquals(60, list[0].title.length)
+        assertEquals(80, list[0].firstStep.length)
+        assertEquals(listOf("a", "b"), list.drop(1).map { it.title })
+        assertEquals(listOf(0, 30), list.drop(1).map { it.days })
+    }
+
+    @Test fun anEmptySuggestionListIsValidButGarbageIsNot() {
+        assertEquals(emptyList<Suggestion>(), parseSuggestions("""{"tarefas":[]}"""))
+        assertNull(parseSuggestions("nothing"))
+        assertNull(parseSuggestions("""{"other":1}"""))
+    }
+
+    @Test fun theSuggestionPromptMarksEverythingAsData() {
+        val votes = listOf("MELCHIOR" to Verdict(emptyList(), 80, Vote.APPROVE, "cheap"))
+        val prompt = suggestPrompt("Buy a bike » now", votes, "- Task A", "2026-12-20", "en")
+        assertTrue(prompt.contains("«Buy a bike \" now»"))
+        assertTrue(prompt.contains("«- Task A»"))
+        assertTrue(prompt.contains("MELCHIOR: approve - cheap"))
+        assertTrue(prompt.contains("Today: 2026-12-20"))
+        assertFalse(suggestPrompt("x", votes, "", "2026-12-20", "pt").contains("«»"))
+        assertTrue(prompt.indexOf("«Buy") > prompt.indexOf("0 to 3 small tasks"))
+    }
+
+    @Test fun aBadSuggestionAnswerIsAnError() {
+        val votes = emptyList<Pair<String, Verdict>>()
+        assertEquals(1, suggestTasks({ """{"tarefas":[{"titulo":"a","primeiro_passo":"b","prazo_dias":1}]}""" }, "q", votes, "", "d", "en").size)
+        try {
+            suggestTasks({ "no json" }, "q", votes, "", "d", "en")
+            org.junit.Assert.fail()
+        } catch (e: MagiException) {
+            assertEquals("invalid", e.message)
+        }
+    }
 }

@@ -85,7 +85,7 @@ fun parseProfileMd(text: String): MagiProfile? {
         title.substringAfter(':', "MAGI").trim().ifEmpty { "MAGI" },
         head.firstOrNull { it.startsWith(">") }?.drop(1)?.trim().orEmpty(), parsed,
         free("MODO DE OPERA", "OPERATING MODE"), free("TRIAGEM", "TRIAGE"), consult,
-    ).takeIf { parsed.values.all(::fits) }
+    ).takeIf { parsed.values.all(::fits) && (it.mode?.length ?: 0) <= MAX_PROMPT && (it.triage?.length ?: 0) <= MAX_PROMPT }
 }
 
 fun parseProfile(text: String): MagiProfile? = if (text.trimStart().startsWith("{")) parseProfileJson(text) else parseProfileMd(text)

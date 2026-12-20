@@ -132,7 +132,7 @@ Um módulo `app`. `MainActivity` é a entrada e faz a navegação entre features
 ## Decisões mantidas (não propor mudar sem o mantenedor pedir)
 - Janelas emergentes (19/12/2026, modelo do BoomListener): só dois tipos. (1) Painel de baixo (`RephusSheet`, `core/Sheet.kt`): é o padrão, para confirmar, perguntar, escolher ou mostrar mais conteúdo; fecha puxando para baixo (sem botão X) e o voltar também desce o painel; nunca passa de 88% da tela. (2) Painel recolhível (`CollapsePanel`): linha que nasce sempre fechada, mostra o título e o que está escolhido, gira a seta e abre as opções logo abaixo; para coisas pequenas (podem ser longas, depende do lugar); o estado não é guardado, sair da tela fecha. Nunca `AlertDialog` nem `DatePickerDialog`. Confirmação usa `ConfirmSheet`.
 - Interface (20/12/2026, desenhos aprovados): tema escuro com vermelho como destaque; barra de baixo com 4 abas (Agora, Hoje, Resultados, Menu) só nas telas de topo; botão "+" vermelho em Agora e Hoje; Agora mostra uma coisa só, num cartão; Hoje absorve a lista; o Menu é em blocos arredondados. Telas internas voltam ao Menu.
-- MAGI é obrigatório por enquanto, sem modo sem ele (19/12/2026). Contrato v1 em `docs/features/magi.md`; o contrato é de outra sessão: não mudar prompts nem regras sem pedir.
+- MAGI é obrigatório por enquanto, sem modo sem ele (19/12/2026). Contrato v1.1 em `docs/features/magi.md`; o contrato é de outra sessão: não mudar prompts nem regras sem pedir.
 
 ## Decisões recusadas (não propor de novo sem o mantenedor pedir)
 - Testar a ideia à mão antes de programar (04/12/2026): o mantenedor já tentou.
@@ -144,6 +144,6 @@ Um módulo `app`. `MainActivity` é a entrada e faz a navegação entre features
 - Ícone: opção 1 (bronze) escolhida; versão com Sísifo musculoso aplicada em 04/12/2026 como provisória.
 - Métodos e evidências: `docs/features/methods.md`. Métodos novos entram lá, com fonte e força da evidência.
 - Registro de eventos (`events.jsonl`, uma linha por evento) é a base da adaptação: mudar o formato exige migração testada.
-- MAGI: fases 1 e 2 e perfis/consulta da 3 feitos (20/12/2026, mantenedor dispensou a vistoria). Falta só "sugerir tarefas", que exige nova versão do contrato. Padrões escolhidos pela IA, aguardando o mantenedor: Anthropic Messages, modelo claude-sonnet-5-5 (editável), respostas no idioma do app, categoria MAGI nos Ajustes.
+- MAGI: fases 1 e 2 e perfis/consulta da 3 feitos (20/12/2026, mantenedor dispensou a vistoria). Contrato v1.1 implementado (20/12/2026), incluindo "sugerir tarefas" (só ao toque, máx. 3). Padrões escolhidos pela IA, aguardando o mantenedor: Anthropic Messages, modelo claude-sonnet-5-5 (editável), respostas no idioma do app, categoria MAGI nos Ajustes.
 - Desenho adaptativo combinado: `docs/features/adaptive.md`. Em 05/12/2026 todas as etapas do plano ganharam uma primeira versão (build para vistoria, nada testado em aparelho). Próximo: o que a vistoria pedir; depois interface e ícone definitivos. Clima agora é automático (mantenedor não quer consulta manual). Falta: movimento por sensor para a água (leitura em segundo plano exige serviço sempre ativo; não feito). Nunca escrever problemas pessoais do mantenedor no repositório (é público).
 

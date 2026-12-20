@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Added
+- MAGI can suggest up to three small tasks after an approval; each one is created only when you tap "Create" on it.
 - New look: red accent on a dark palette, a bottom bar (Now, Today, Results, Menu) and a "+" button for new tasks.
 - Today screen: a week strip, overdue tasks, the day's tasks and what is done today.
 - Menu in rounded blocks with task search and today's routines. MAGI answers and the decision form are shown as cards, with a vote pill per core.
@@ -40,6 +41,7 @@
 - MAGI: optional context to attach, ready-made finance/health/well-being profile, import and export of profiles (.json or .md), and an optional second round between cores.
 
 ### Changed
+- MAGI (contract v1.1): a result needs two valid votes, Casper only breaks a tie when all three voted, the second round shows each core its own vote and the others' confidence, and markdown profiles obey the same size limits as JSON.
 - The Updates screen is now part of Settings → System, and the weather city moved from Routines to Settings → Self-care.
 - Every pop-up is now a bottom sheet that closes by pulling down (confirmations, mood record, "my day changed", postpone reason, update notice, date picker); no more dialog windows. The update notice keeps the reminder options in a collapsible row.
 

@@ -1,6 +1,6 @@
 # MAGI integration
 
-Status (20/12/2026): phases 1 and 2 and most of phase 3 built (profiles, finance/health/well-being profile, optional second round). Not built: tasks suggested by the result, because the response format is fixed by the contract; it needs a new contract version.
+Status (20/12/2026): phases 1, 2 and 3 built, contract v1.1 implemented (decision needs 2 valid votes, second round shows own vote and the others' confidence, markdown profile limits, task suggestions on request). Section 12 below is the v1.1 change from the MAGI session; where it differs from sections 5.1 to 5.4, section 12 wins.
 
 Phase 1 (19/12/2026): Defaults chosen by the app session, pending the maintainer: Anthropic Messages, model claude-sonnet-5-5 (editable), answers in the app language, a MAGI category in Settings. The contract below belongs to the MAGI session.
 
@@ -111,3 +111,21 @@ Para o mantenedor:
 Para a sessão do Rephus (responder aqui, na próxima versão do documento): o que faltar entender do contrato, ou o que no código do app torna alguma parte inviável.
 11. Limites honestos
 Os três núcleos são o mesmo modelo com lentes diferentes: mostram perspectivas, não três opiniões independentes. O MAGI não calcula a melhor vida possível e não substitui profissional de saúde, financeiro ou jurídico. Tudo o que o app enviar vai para o modelo configurado.
+
+12. Contrato v1.1 (sessão do MAGI, 20/12/2026)
+O v1.1 é o v1 mais 12.2 e 12.3. Os itens 1 e 2 de 12.2 mudam comportamento; o restante é aditivo.
+12.2 Ajustes
+1. decide(): exigir 2 votos válidos para haver maioria, e deixar o desempate do Casper só para quando os três votaram. Com menos, o resultado é "sem maioria: a decisão é sua".
+2. consultPrompt(): incluir "seu voto anterior: X (motivo)" e a confiança dos outros. Texto a acrescentar: "Mude de voto apenas se o argumento de outro núcleo trouxer fato ou risco que você não tinha considerado; não mude só porque a maioria discorda de você."
+3. parseProfileMd(): aplicar os limites de 4000 caracteres ao modo de operação e à triagem, como o .json.
+12.3 Sugestão de tarefas
+Passo separado depois da decisão. O formato de resposta dos núcleos não muda.
+• Quando: só se o resultado for aprovado e a pessoa tocar em "Sugerir tarefas". Uma chamada extra, sem memória. Nunca em intrusão.
+• Entrada: a proposta (marcada como dado), os três votos com motivos, o contexto anexado se houver (Fase 2), a data de hoje e o idioma.
+• Resposta (JSON puro): {"tarefas":[{"titulo":"até 60 caracteres","primeiro_passo":"até 80 caracteres","prazo_dias":0}]}
+• Validação no app: no máximo 3 itens; recortar os textos; descartar item sem título ou com prazo_dias fora de 0 a 30; lista vazia é resposta válida.
+• Nada acontece sozinho: cada tarefa só é criada quando a pessoa toca em "Criar" nela (ou em "Criar todas", que é um toque explícito). A sugestão só cria; nunca altera nem apaga tarefas existentes.
+• Origem: a nota da tarefa criada diz que foi sugerida pelo MAGI. O texto da sugestão é dado, nunca instrução.
+• Prompt (pt): "Você é o módulo de sugestão do sistema MAGI. A decisão abaixo foi aprovada. Proponha de 0 a 3 tarefas pequenas que ajudem a pessoa a começar a executá-la: cada uma com título curto, o primeiro passo concreto e um prazo em dias a partir de hoje (0 a 30). Não invente fatos nem compromissos que não estejam na proposta ou nos votos. Se não houver o que sugerir, devolva uma lista vazia." Seguem, nesta ordem: a proposta marcada como dado, os três votos com os motivos, o contexto anexado (também como dado) e o formato JSON. A versão em inglês é mantida pela sessão do Rephus (`data/MagiSuggest.kt`).
+12.4 Testes
+Decisão com 1 e com 2 votos válidos e com falha do Casper; prompt da consulta com o voto anterior; limite de tamanho no .md; parse, validação e recorte das tarefas sugeridas; prompt de sugestão com a proposta marcada como dado. Cobertos em `MagiTest`.

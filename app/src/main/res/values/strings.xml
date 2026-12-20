@@ -303,4 +303,13 @@
     <string name="after_next">Then: %1$s · %2$s</string>
     <string name="your_decision">Your decision</string>
     <string name="no_results">No results.</string>
+    <string name="magi_suggest">Suggest tasks</string>
+    <string name="magi_suggesting">Thinking of tasks…</string>
+    <string name="magi_suggest_failed">Could not get suggestions. Try again later.</string>
+    <string name="magi_suggest_none">MAGI has nothing to suggest.</string>
+    <string name="magi_suggest_in_days">Due in %1$d day(s)</string>
+    <string name="magi_suggest_create">Create</string>
+    <string name="magi_suggest_created">Created</string>
+    <string name="magi_suggest_all">Create all</string>
+    <string name="magi_suggested_note">Suggested by MAGI for: %1$s</string>
 </resources>
