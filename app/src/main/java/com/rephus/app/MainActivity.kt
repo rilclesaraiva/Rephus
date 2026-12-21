@@ -93,11 +93,12 @@ import com.rephus.app.features.results.ResultsScreen
 import com.rephus.app.features.routines.RoutinesScreen
 import com.rephus.app.features.settings.AboutScreen
 import com.rephus.app.features.settings.ClaudeScreen
+import com.rephus.app.features.settings.ProposalsScreen
 import com.rephus.app.features.settings.SettingsScreen
 import com.rephus.app.features.tasks.TaskEditScreen
 import com.rephus.app.features.tasks.TaskListScreen
 
-private enum class Route { NOW, TODAY, CREATE, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, SET_LOOK, SET_REMIND, SET_CARE, SET_CLAUDE, SET_SYSTEM, ABOUT, CARE, DECIDE, FOCUS, MENU, MAGI, MAGI_SETTINGS }
+private enum class Route { NOW, TODAY, CREATE, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, SET_LOOK, SET_REMIND, SET_CARE, SET_CLAUDE, PROPOSALS, SET_SYSTEM, ABOUT, CARE, DECIDE, FOCUS, MENU, MAGI, MAGI_SETTINGS }
 
 /** Entry point: the only place that knows every feature and navigates between them. */
 class MainActivity : ComponentActivity() {
@@ -242,6 +243,7 @@ class MainActivity : ComponentActivity() {
         BackHandler(enabled = route != Route.NOW) {
             route = when (route) {
                 Route.ABOUT, Route.MAGI_SETTINGS, Route.SET_LOOK, Route.SET_REMIND, Route.SET_CARE, Route.SET_CLAUDE, Route.SET_SYSTEM -> Route.SETTINGS
+                Route.PROPOSALS -> Route.SET_CLAUDE
                 Route.MAGI -> Route.DECIDE
                 Route.LIST, Route.INBOX, Route.ROUTINES, Route.CARE, Route.DECIDE, Route.FOCUS, Route.SETTINGS -> Route.MENU
                 else -> Route.NOW
@@ -498,7 +500,8 @@ class MainActivity : ComponentActivity() {
                     onOpenCare = { route = Route.CARE },
                 )
             }
-            Route.SET_CLAUDE -> ClaudeScreen()
+            Route.SET_CLAUDE -> ClaudeScreen { route = Route.PROPOSALS }
+            Route.PROPOSALS -> ProposalsScreen()
             Route.SET_SYSTEM -> SystemScreen(BuildConfig.VERSION_NAME)
             Route.ABOUT -> AboutScreen(version = BuildConfig.VERSION_NAME, buildType = BuildConfig.BUILD_TYPE.uppercase())
         }

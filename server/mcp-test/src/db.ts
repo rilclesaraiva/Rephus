@@ -9,6 +9,7 @@ export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS diary (id TEXT PRIMARY KEY, topic TEXT NOT NULL, text TEXT NOT NULL, updated_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS batches (id TEXT PRIMARY KEY, at INTEGER NOT NULL, reason TEXT NOT NULL, actor TEXT NOT NULL, status TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS batch_items (batch_id TEXT NOT NULL, task_id INTEGER NOT NULL, base_version INTEGER NOT NULL, changes TEXT NOT NULL, status TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS proposals (id TEXT PRIMARY KEY, batch_id TEXT NOT NULL, kind TEXT NOT NULL, task_id INTEGER NOT NULL, base_version INTEGER NOT NULL, payload TEXT NOT NULL, status TEXT NOT NULL, created_at INTEGER NOT NULL, decided_at INTEGER NOT NULL, note TEXT NOT NULL)`,
 ];
 
 let ready: Promise<unknown> | undefined;
@@ -114,4 +115,107 @@ export async function writeDiary(db: D1Database, id: string, topic: string, text
   await db.prepare("INSERT INTO diary (id, topic, text, updated_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(id) DO UPDATE SET topic = ?2, text = ?3, updated_at = ?4")
     .bind(id, topic, text, now).run();
   return null;
+}
+
+// ---- proposals (13.4, 13.5, 13.11): Claude proposes, the phone decides ----
+export const PROPOSAL_TTL_MS = 48 * 3_600_000;
+export const MAX_ITEMS = 10;
+export const MAX_CREATES = 3;
+
+export type Item =
+  | { kind: "create"; taskId: 0; baseVersion: 0; payload: { title: string; firstStep: string; hour: number; minute: number; days: number[]; area: string; due: number } }
+  | { kind: "move"; taskId: number; baseVersion: number; payload: { hour?: number; minute?: number; due?: number } }
+  | { kind: "step"; taskId: number; baseVersion: number; payload: { firstStep: string } };
+
+/** What Claude may propose (13.5): create (up to 3 a batch), move time or deadline, set the first step. Never delete or finish. */
+export function parseProposal(
+  args: Record<string, unknown>,
+  versions: Map<number, number>,
+): { reason: string; items: Item[] } | { error: string } {
+  const reason = str(args.motivo, 300).trim();
+  if (!reason) return { error: "Escreva o motivo do lote em uma frase em 'motivo'." };
+  const raw = args.itens;
+  if (!Array.isArray(raw) || raw.length < 1 || raw.length > MAX_ITEMS) return { error: `Mande de 1 a ${MAX_ITEMS} itens em 'itens'.` };
+  const items: Item[] = [];
+  let creates = 0;
+  for (const [n, r] of raw.entries()) {
+    const it = (r ?? {}) as Record<string, unknown>;
+    const at = `item ${n + 1}`;
+    const kind = it.tipo;
+    if (kind === "criar") {
+      if (++creates > MAX_CREATES) return { error: `No máximo ${MAX_CREATES} tarefas novas por lote.` };
+      const title = str(it.titulo, 200).trim();
+      if (!title) return { error: `${at}: falta o título.` };
+      const hour = it.hora, minute = it.minuto ?? 0;
+      if (!Number.isInteger(hour) || (hour as number) < 0 || (hour as number) > 23) return { error: `${at}: 'hora' deve ser de 0 a 23.` };
+      if (!Number.isInteger(minute) || (minute as number) < 0 || (minute as number) > 59) return { error: `${at}: 'minuto' deve ser de 0 a 59.` };
+      const days = Array.isArray(it.dias_da_semana) ? [...new Set(it.dias_da_semana.map((d) => int(d, 1, 7)))].sort() : [];
+      const due = typeof it.prazo_dia === "string" ? Math.floor(Date.parse(it.prazo_dia) / 86_400_000) : 0;
+      if (it.prazo_dia !== undefined && (Number.isNaN(due) || due < 1)) return { error: `${at}: 'prazo_dia' deve ser uma data AAAA-MM-DD.` };
+      items.push({ kind: "create", taskId: 0, baseVersion: 0, payload: { title, firstStep: str(it.primeiro_passo, 200).trim(), hour: hour as number, minute: minute as number, days, area: str(it.area, 30), due } });
+    } else if (kind === "mover" || kind === "primeiro_passo") {
+      const id = it.tarefa_id, base = it.versao_base;
+      if (!Number.isInteger(id) || !Number.isInteger(base)) return { error: `${at}: informe 'tarefa_id' e 'versao_base' (a versão lida em ler_tarefas).` };
+      const current = versions.get(id as number);
+      if (current === undefined) return { error: `${at}: não existe a tarefa ${id}.` };
+      if (current !== base) return { error: `${at}: a tarefa ${id} mudou (versão ${current}, você citou ${base}). Leia de novo.` };
+      if (kind === "primeiro_passo") {
+        const step = str(it.texto, 200).trim();
+        if (!step) return { error: `${at}: falta o 'texto' do primeiro passo.` };
+        items.push({ kind: "step", taskId: id as number, baseVersion: base as number, payload: { firstStep: step } });
+      } else {
+        const payload: { hour?: number; minute?: number; due?: number } = {};
+        if (it.hora !== undefined) {
+          if (!Number.isInteger(it.hora) || (it.hora as number) < 0 || (it.hora as number) > 23) return { error: `${at}: 'hora' deve ser de 0 a 23.` };
+          const m = it.minuto ?? 0;
+          if (!Number.isInteger(m) || (m as number) < 0 || (m as number) > 59) return { error: `${at}: 'minuto' deve ser de 0 a 59.` };
+          payload.hour = it.hora as number; payload.minute = m as number;
+        }
+        if (it.prazo_dia !== undefined) {
+          const d = typeof it.prazo_dia === "string" ? Math.floor(Date.parse(it.prazo_dia) / 86_400_000) : NaN;
+          if (Number.isNaN(d) || d < 1) return { error: `${at}: 'prazo_dia' deve ser uma data AAAA-MM-DD.` };
+          payload.due = d;
+        }
+        if (payload.hour === undefined && payload.due === undefined) return { error: `${at}: diga a nova 'hora' ou o novo 'prazo_dia'.` };
+        items.push({ kind: "move", taskId: id as number, baseVersion: base as number, payload });
+      }
+    } else {
+      return { error: `${at}: 'tipo' deve ser criar, mover ou primeiro_passo. Apagar e concluir não são permitidos.` };
+    }
+  }
+  return { reason, items };
+}
+
+export async function saveProposal(db: D1Database, actor: string, reason: string, items: Item[], now: number): Promise<string> {
+  const batch = randomToken(9);
+  await db.batch([
+    db.prepare("INSERT INTO batches (id, at, reason, actor, status) VALUES (?1, ?2, ?3, ?4, 'pending')").bind(batch, now, reason, actor),
+    ...items.map((i) =>
+      db.prepare("INSERT INTO proposals (id, batch_id, kind, task_id, base_version, payload, status, created_at, decided_at, note) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'pending', ?7, 0, '')")
+        .bind(randomToken(9), batch, i.kind, i.taskId, i.baseVersion, JSON.stringify(i.payload), now)),
+  ]);
+  return batch;
+}
+
+export type ProposalRow = { id: string; batch_id: string; kind: string; task_id: number; base_version: number; payload: string; status: string; created_at: number; decided_at: number; note: string; reason: string };
+
+/** Pending items older than 48 hours expire before anyone reads the queue. */
+export async function expireOld(db: D1Database, now: number) {
+  await db.prepare("UPDATE proposals SET status = 'expired', decided_at = ?1 WHERE status = 'pending' AND created_at < ?2").bind(now, now - PROPOSAL_TTL_MS).run();
+}
+
+export async function pendingQueue(db: D1Database, now: number) {
+  await expireOld(db, now);
+  const rows = (await db.prepare(
+    "SELECT p.*, b.reason FROM proposals p JOIN batches b ON b.id = p.batch_id WHERE p.status = 'pending' ORDER BY p.created_at, p.rowid",
+  ).all<ProposalRow>()).results;
+  return rows.map((r) => ({ id: r.id, kind: r.kind, taskId: r.task_id, baseVersion: r.base_version, payload: JSON.parse(r.payload), reason: r.reason, createdAt: r.created_at }));
+}
+
+/** The phone says what became of an item. Only a pending item can be decided, once. */
+export async function decide(db: D1Database, id: string, status: string, note: string, now: number): Promise<boolean> {
+  if (!["approved", "rejected", "stale"].includes(status)) return false;
+  const done = await db.prepare("UPDATE proposals SET status = ?2, note = ?3, decided_at = ?4 WHERE id = ?1 AND status = 'pending'")
+    .bind(id, status, note.slice(0, 300), now).run();
+  return (done.meta.changes ?? 0) > 0;
 }

@@ -1,6 +1,9 @@
 package com.rephus.app.features.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +39,7 @@ import java.time.format.DateTimeFormatter
 
 /** Pair this phone with the Rephus server and send it the task list, so Claude can read it. */
 @Composable
-fun ClaudeScreen() {
+fun ClaudeScreen(onProposals: () -> Unit) {
     val context = LocalContext.current.applicationContext
     val uris = LocalUriHandler.current
     val link = remember { ClaudeLink(context) }
@@ -103,6 +106,32 @@ fun ClaudeScreen() {
             }
         }
         if (paired) {
+            SettingsSection(null) {
+                val waiting = link.queue().size
+                SettingsItem(
+                    stringResource(R.string.proposals_title), stringResource(R.string.claude_proposals_sub),
+                    chevron = waiting == 0, onClick = onProposals,
+                    trailing = if (waiting > 0) {
+                        {
+                            Text(
+                                waiting.toString(), style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primary).padding(horizontal = 10.dp, vertical = 2.dp),
+                            )
+                        }
+                    } else null,
+                )
+                SettingsItem(
+                    stringResource(R.string.claude_propose), stringResource(R.string.claude_propose_sub),
+                    onClick = { link.propose = !link.propose; tick++ },
+                    trailing = { Switch(link.propose, { link.propose = it; tick++ }) },
+                )
+                SettingsItem(
+                    stringResource(R.string.claude_act), stringResource(R.string.claude_act_sub),
+                    enabled = false,
+                    trailing = { Switch(false, null, enabled = false) },
+                )
+            }
             SettingsSection(null) {
                 SettingsItem(
                     stringResource(R.string.claude_auto), stringResource(R.string.claude_auto_sub),

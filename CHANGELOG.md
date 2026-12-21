@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Added
+- Settings → Claude → Claude's proposals: Claude can leave a batch of changes (create a task, move its time or deadline, set a first step) with a one-line reason; you approve or reject each card, or approve all. Nothing changes without your tap, a task that changed on the phone meanwhile is dropped, and proposals expire after 48 hours. "Let Claude propose" turns it off.
 - Settings → Claude: pair this phone with the maintainer's Rephus server through a Google sign-in and send it a copy of your tasks (title, first step, time, days, area, deadline, state), so the Claude app can read them. Sync happens when you open the app and after a task changes, can be turned off, and "Unpair" forgets the pairing. Not sent: notes, voice notes, obstacles and plans. The token is kept encrypted with the Android keystore and is not in backups.
 - Tasks can have an icon and a color. New task form with a rounded header, when (once, weekdays or every N days), time of day chips and "More options"; icon and color are chosen in bottom sheets.
 - The "+" button opens a Create screen: one-off or repeating task, or start from routines (waking, leaving, bed) or Decide with MAGI.

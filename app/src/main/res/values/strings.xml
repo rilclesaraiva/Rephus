@@ -368,4 +368,23 @@
     <string name="claude_unpair">Unpair this phone</string>
     <string name="claude_unpair_sub">Stop sending tasks and forget the pairing</string>
     <string name="claude_unpair_ask">This phone stops sending tasks. You can pair again any time.</string>
+    <string name="proposals_title">Claude's proposals</string>
+    <string name="proposals_count">%1$d waiting for you · nothing changes without your tap</string>
+    <string name="proposals_empty">No proposals. When Claude suggests something, it shows up here.</string>
+    <string name="kind_create">Create</string>
+    <string name="kind_move">Move</string>
+    <string name="kind_step">First step</string>
+    <string name="prop_why">Why: %1$s</string>
+    <string name="prop_approve">Approve</string>
+    <string name="prop_reject">Reject</string>
+    <string name="prop_approve_all">Approve all (%1$d)</string>
+    <string name="prop_at">at %1$s</string>
+    <string name="prop_due">due %1$s</string>
+    <string name="prop_step">first step: %1$s</string>
+    <string name="prop_stale">That task changed on your phone, so the proposal was dropped.</string>
+    <string name="claude_proposals_sub">Approve or reject what Claude suggests</string>
+    <string name="claude_propose">Let Claude propose</string>
+    <string name="claude_propose_sub">He suggests; you approve in the queue</string>
+    <string name="claude_act">Let Claude act directly</string>
+    <string name="claude_act_sub">Coming later: it applies by itself and lets you undo</string>
 </resources>

@@ -1,7 +1,7 @@
 // Rephus MCP test server (milestones 1 and 2 of the v2 contract).
 // One tool, `ping`. Sign-in with Google; only ALLOWED_EMAIL gets a token.
 import { deviceHash, json as jsonResponse, pairCallback, pairStart, pairToken, unauthorized } from "./device";
-import { applySync, ensureSchema, metaNumber, parseSync } from "./db";
+import { applySync, decide, ensureSchema, metaNumber, parseSync, pendingQueue } from "./db";
 import { TOOLS, callTool } from "./tools";
 import {
   AuthorizationError,
@@ -206,7 +206,7 @@ async function deviceRoutes(request: Request, e: Env, pathname: string): Promise
   }
   if (pathname === "/status" && request.method === "GET") {
     const count = await e.DB.prepare("SELECT COUNT(*) AS n FROM tasks").first<{ n: number }>();
-    return jsonResponse({ ok: true, tasks: count?.n ?? 0, syncedAt: await metaNumber(e.DB, "synced_at"), queue: [] });
+    return jsonResponse({ ok: true, tasks: count?.n ?? 0, syncedAt: await metaNumber(e.DB, "synced_at"), queue: await pendingQueue(e.DB, Date.now()) });
   }
   if (pathname === "/sync" && request.method === "PUT") {
     const raw = await request.text();
@@ -214,8 +214,16 @@ async function deviceRoutes(request: Request, e: Env, pathname: string): Promise
     const tasks = parseSync((() => { try { return JSON.parse(raw); } catch { return null; } })());
     if (!tasks) return jsonResponse({ error: "bad_request" }, 400);
     const result = await applySync(e.DB, tasks, Date.now());
-    // The queue of Claude's proposals arrives with milestone 4.
-    return jsonResponse({ ok: true, ...result, queue: [] });
+    return jsonResponse({ ok: true, ...result, queue: await pendingQueue(e.DB, Date.now()) });
+  }
+  if (pathname === "/proposals" && request.method === "GET") {
+    return jsonResponse({ queue: await pendingQueue(e.DB, Date.now()) });
+  }
+  if (pathname === "/proposals/decide" && request.method === "POST") {
+    const body = (await request.json().catch(() => null)) as { id?: unknown; status?: unknown; note?: unknown } | null;
+    if (!body || typeof body.id !== "string" || typeof body.status !== "string") return jsonResponse({ error: "bad_request" }, 400);
+    const ok = await decide(e.DB, body.id, body.status, typeof body.note === "string" ? body.note : "", Date.now());
+    return jsonResponse({ ok });
   }
   return jsonResponse({ error: "not_found" }, 404);
 }
@@ -226,7 +234,7 @@ export default {
     const { authorizationServer, mcp } = stack(origin);
     if (pathname === "/pair/start" && request.method === "GET") return pairStart(request, e);
     if (pathname === "/pair/token" && request.method === "POST") return pairToken(request, e);
-    if (pathname === "/sync" || pathname === "/status" || pathname === "/device") return deviceRoutes(request, e, pathname);
+    if (["/sync", "/status", "/device", "/proposals", "/proposals/decide"].includes(pathname)) return deviceRoutes(request, e, pathname);
     if (pathname === "/authorize") return authorize(request, e);
     if (pathname === "/callback") return callback(request, e);
     if (pathname === "/mcp" || pathname.startsWith("/.well-known/oauth-protected-resource")) {

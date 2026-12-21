@@ -367,4 +367,23 @@
     <string name="claude_unpair">Desparear este aparelho</string>
     <string name="claude_unpair_sub">Para de enviar tarefas e esquece o pareamento</string>
     <string name="claude_unpair_ask">Este aparelho para de enviar tarefas. Você pode parear de novo quando quiser.</string>
+    <string name="proposals_title">Propostas do Claude</string>
+    <string name="proposals_count">%1$d esperando você · nada muda sem o seu toque</string>
+    <string name="proposals_empty">Nenhuma proposta. Quando o Claude sugerir algo, aparece aqui.</string>
+    <string name="kind_create">Criar</string>
+    <string name="kind_move">Mover</string>
+    <string name="kind_step">Primeiro passo</string>
+    <string name="prop_why">Por quê: %1$s</string>
+    <string name="prop_approve">Aprovar</string>
+    <string name="prop_reject">Recusar</string>
+    <string name="prop_approve_all">Aprovar todas (%1$d)</string>
+    <string name="prop_at">às %1$s</string>
+    <string name="prop_due">prazo %1$s</string>
+    <string name="prop_step">primeiro passo: %1$s</string>
+    <string name="prop_stale">Essa tarefa mudou no aparelho; a proposta foi descartada.</string>
+    <string name="claude_proposals_sub">Aprove ou recuse o que o Claude sugerir</string>
+    <string name="claude_propose">Claude pode propor</string>
+    <string name="claude_propose_sub">Ele sugere; você aprova na fila</string>
+    <string name="claude_act">Claude pode agir direto</string>
+    <string name="claude_act_sub">Em breve: aplica sozinho e deixa desfazer</string>
 </resources>

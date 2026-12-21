@@ -123,6 +123,16 @@ class TaskStore(private val context: Context) {
         return earlier
     }
 
+    /** Applies a change the person approved (a Claude proposal). A new time re-plans the alarm unless the task is ringing or running. */
+    fun change(id: Int, edit: (Task) -> Task): Boolean {
+        val old = find(id) ?: return false
+        val new = edit(old)
+        val retimed = new.hour != old.hour || new.minute != old.minute
+        if (retimed && !old.pending && old.startedAt == 0L) Alarms.dismiss(context, id)
+        put(if (retimed && !old.pending && old.startedAt == 0L) new.scheduled(System.currentTimeMillis(), ZoneId.systemDefault()) else new)
+        return true
+    }
+
     fun keepMove(id: Int) {
         find(id)?.let { put(it.copy(movedSeen = true)) }
     }

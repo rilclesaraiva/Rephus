@@ -65,6 +65,49 @@ class ClaudeLink(context: Context) {
         get() = prefs.getBoolean("auto", true)
         set(value) = prefs.edit().putBoolean("auto", value).apply()
 
+    /** Whether Claude's proposals are taken in. On by default (contract 13.1: propose is the default mode). */
+    var propose: Boolean
+        get() = prefs.getBoolean("propose", true)
+        set(value) = prefs.edit().putBoolean("propose", value).apply()
+
+    /** Claude's proposals still waiting for the person. */
+    fun queue(): List<Proposal> {
+        if (!propose) return emptyList()
+        val settled = outbox().map { it.first }.toSet()
+        return parseQueue(prefs.getString("queue", null)).filterNot { it.id in settled }
+    }
+
+    private fun outbox(): List<Triple<String, String, String>> = runCatching {
+        val a = org.json.JSONArray(prefs.getString("outbox", "[]"))
+        (0 until a.length()).map { a.getJSONObject(it).let { o -> Triple(o.getString("id"), o.getString("status"), o.optString("note")) } }
+    }.getOrDefault(emptyList())
+
+    /** Remembers what the person decided; it reaches the server on this and later syncs. Never lets an item come back. */
+    fun settle(id: String, status: String, note: String = "") {
+        val list = outbox() + Triple(id, status, note)
+        val a = org.json.JSONArray()
+        list.forEach { (i, s, n) -> a.put(JSONObject().put("id", i).put("status", s).put("note", n)) }
+        prefs.edit().putString("outbox", a.toString()).apply()
+    }
+
+    /** Tells the server the decisions, one by one; a decision is forgotten only once the server took it. Blocking. */
+    fun flush() {
+        val token = token() ?: return
+        val left = ArrayList<Triple<String, String, String>>()
+        for (item in outbox()) {
+            val answer = runCatching {
+                httpSend(
+                    "POST", "$SERVER_URL/proposals/decide", mapOf("Authorization" to "Bearer $token"),
+                    JSONObject().put("id", item.first).put("status", item.second).put("note", item.third).toString(), 15_000,
+                )
+            }.getOrNull()
+            if (answer?.code != 200) left += item
+        }
+        val a = org.json.JSONArray()
+        left.forEach { (i, s, n) -> a.put(JSONObject().put("id", i).put("status", s).put("note", n)) }
+        prefs.edit().putString("outbox", a.toString()).apply()
+    }
+
     val lastSync: Long get() = prefs.getLong("lastSync", 0)
     val lastCount: Int get() = prefs.getInt("lastCount", 0)
 
@@ -111,8 +154,17 @@ class ClaudeLink(context: Context) {
             }
             answer.code != 200 -> status = "syncfailed"
             else -> {
+                val settled = outbox().map { it.first }.toSet()
+                flush()
+                // The answer was written before the flush: what was just decided must not come back.
+                val sent = runCatching { JSONObject(answer.body.orEmpty()).optJSONArray("queue") }.getOrNull()
+                val kept = org.json.JSONArray()
+                if (sent != null) for (i in 0 until sent.length()) {
+                    val item = sent.optJSONObject(i)
+                    if (item != null && item.optString("id") !in settled) kept.put(item)
+                }
                 prefs.edit().putLong("lastSync", System.currentTimeMillis()).putInt("lastCount", tasks.size)
-                    .putString("status", "").apply()
+                    .putString("queue", if (propose) kept.toString() else "[]").putString("status", "").apply()
                 return true
             }
         }
