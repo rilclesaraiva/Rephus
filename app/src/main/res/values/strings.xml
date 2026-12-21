@@ -368,7 +368,7 @@
     <string name="claude_unpair">Unpair this phone</string>
     <string name="claude_unpair_sub">Stop sending tasks and forget the pairing</string>
     <string name="claude_unpair_ask">This phone stops sending tasks. You can pair again any time.</string>
-    <string name="proposals_title">Claude's proposals</string>
+    <string name="proposals_title">Claude\'s proposals</string>
     <string name="proposals_count">%1$d waiting for you · nothing changes without your tap</string>
     <string name="proposals_empty">No proposals. When Claude suggests something, it shows up here.</string>
     <string name="kind_create">Create</string>
