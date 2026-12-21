@@ -346,4 +346,26 @@
     <string name="stat_starts">started in total</string>
     <string name="stat_rate">start rate</string>
     <string name="stat_per_day">average per day</string>
+    <string name="claude_title">Claude</string>
+    <string name="claude_sub">Let Claude read your tasks</string>
+    <string name="claude_server">Server</string>
+    <string name="claude_paired">Paired server</string>
+    <string name="claude_last">Last sync %1$s · %2$d tasks</string>
+    <string name="claude_never">Not synced yet</string>
+    <string name="claude_sync_now">Sync now</string>
+    <string name="claude_syncing">Syncing…</string>
+    <string name="claude_sync_failed">Could not reach the server. It will try again later.</string>
+    <string name="claude_not_paired">Server not paired</string>
+    <string name="claude_pair_sub">Sign in with Google to let Claude read your tasks.</string>
+    <string name="claude_pairing">Finish the sign-in in the browser, then come back.</string>
+    <string name="claude_pair_failed">Pairing failed. Try again.</string>
+    <string name="claude_expired">The pairing expired. Pair again.</string>
+    <string name="claude_pair">Pair with Google</string>
+    <string name="claude_auto">Sync automatically</string>
+    <string name="claude_auto_sub">When you open the app and when a task changes</string>
+    <string name="claude_sends">What goes to the server</string>
+    <string name="claude_sends_text">Title, first step, time, days, area, deadline and state of each task. Never the note, the voice recording, the obstacle or the plan.</string>
+    <string name="claude_unpair">Unpair this phone</string>
+    <string name="claude_unpair_sub">Stop sending tasks and forget the pairing</string>
+    <string name="claude_unpair_ask">This phone stops sending tasks. You can pair again any time.</string>
 </resources>

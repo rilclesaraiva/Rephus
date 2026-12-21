@@ -42,10 +42,11 @@ enum class Accent(val light: Color, val onLight: Color, val dark: Color, val onD
     BLUE(Color(0xFFD3E3FD), Color(0xFF041E49), Color(0xFF1F3A5F), Color(0xFFA8C7FA)),
     TEAL(Color(0xFFBFF0EA), Color(0xFF00201E), Color(0xFF124A46), Color(0xFF8FDDD5)),
     PINK(Color(0xFFFFD8E4), Color(0xFF3E001D), Color(0xFF5E1A38), Color(0xFFFFB1C8)),
+    RED(Color(0xFFFFDAD6), Color(0xFF410002), Color(0xFF5C1A17), Color(0xFFFFB4AB)),
 }
 
 /** Small drawn icons, so the app needs no icon library. */
-enum class Glyph { THEME, BELL, DROP, DOTS, GEAR, INFO }
+enum class Glyph { THEME, BELL, DROP, DOTS, GEAR, INFO, SPARK }
 
 @Composable
 private fun GlyphIcon(glyph: Glyph, color: Color) {
@@ -94,6 +95,17 @@ private fun GlyphIcon(glyph: Glyph, color: Color) {
                         2.dp.toPx(), StrokeCap.Round,
                     )
                 }
+            }
+            Glyph.SPARK -> {
+                val star = Path().apply {
+                    moveTo(w * 0.5f, h * 0.06f)
+                    quadraticTo(w * 0.56f, h * 0.44f, w * 0.94f, h * 0.5f)
+                    quadraticTo(w * 0.56f, h * 0.56f, w * 0.5f, h * 0.94f)
+                    quadraticTo(w * 0.44f, h * 0.56f, w * 0.06f, h * 0.5f)
+                    quadraticTo(w * 0.44f, h * 0.44f, w * 0.5f, h * 0.06f)
+                    close()
+                }
+                drawPath(star, color)
             }
             Glyph.INFO -> {
                 drawCircle(color, w * 0.07f, Offset(w * 0.5f, h * 0.24f))

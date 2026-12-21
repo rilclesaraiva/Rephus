@@ -19,8 +19,8 @@ val DATA_PREFS = listOf(
     "tasks_v1", "inbox_v1", "routines", "free_v1", "habits_v1", "water", "weather", "focus", "magi_profile", "log", "settings",
 )
 
-/** Never in a backup (the MAGI key, update bookkeeping), but "Delete my data" removes them too. */
-val PRIVATE_PREFS = listOf("magi", "updates")
+/** Never in a backup (the MAGI key, the server token, update bookkeeping), but "Delete my data" removes them too. */
+val PRIVATE_PREFS = listOf("magi", "updates", "claude")
 
 private const val VOICE = "files/voice/"
 private const val EVENTS = "files/events.jsonl"

@@ -162,5 +162,6 @@ class TaskStore(private val context: Context) {
         val array = JSONArray()
         tasks.forEach { array.put(it.toJson()) }
         prefs.edit().putString("tasks", array.toString()).apply()
+        ClaudeLink.requestSync(context)
     }
 }

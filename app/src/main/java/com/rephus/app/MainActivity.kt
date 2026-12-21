@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.rephus.app.core.RephusTheme
 import com.rephus.app.data.EXTRA_ALARM
+import com.rephus.app.data.ClaudeLink
 import com.rephus.app.data.EventLog
 import com.rephus.app.data.EventType
 import com.rephus.app.data.FreeTimeStore
@@ -91,11 +92,12 @@ import com.rephus.app.features.now.NowScreen
 import com.rephus.app.features.results.ResultsScreen
 import com.rephus.app.features.routines.RoutinesScreen
 import com.rephus.app.features.settings.AboutScreen
+import com.rephus.app.features.settings.ClaudeScreen
 import com.rephus.app.features.settings.SettingsScreen
 import com.rephus.app.features.tasks.TaskEditScreen
 import com.rephus.app.features.tasks.TaskListScreen
 
-private enum class Route { NOW, TODAY, CREATE, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, SET_LOOK, SET_REMIND, SET_CARE, SET_SYSTEM, ABOUT, CARE, DECIDE, FOCUS, MENU, MAGI, MAGI_SETTINGS }
+private enum class Route { NOW, TODAY, CREATE, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, SET_LOOK, SET_REMIND, SET_CARE, SET_CLAUDE, SET_SYSTEM, ABOUT, CARE, DECIDE, FOCUS, MENU, MAGI, MAGI_SETTINGS }
 
 /** Entry point: the only place that knows every feature and navigates between them. */
 class MainActivity : ComponentActivity() {
@@ -130,6 +132,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         EventLog(this).opened()
+        ClaudeLink.requestSync(this)
         TaskStore(this).adapt()
         val app = applicationContext
         inBackground({ runCatching { AutoWeather.run(app) } }) {}
@@ -137,6 +140,12 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handle(intent: Intent) {
+        // Back from the browser with the pairing code (rephus://pair?code=...).
+        intent.dataString?.takeIf { it.startsWith("rephus://pair") }?.let { link ->
+            val app = applicationContext
+            inBackground({ ClaudeLink(app).finishPair(link) }) { ClaudeLink.requestSync(app) }
+            return
+        }
         if (!intent.getBooleanExtra(EXTRA_ALARM, false)) return
         alarmOpened++
         overLockScreen(true)
@@ -232,7 +241,7 @@ class MainActivity : ComponentActivity() {
         }
         BackHandler(enabled = route != Route.NOW) {
             route = when (route) {
-                Route.ABOUT, Route.MAGI_SETTINGS, Route.SET_LOOK, Route.SET_REMIND, Route.SET_CARE, Route.SET_SYSTEM -> Route.SETTINGS
+                Route.ABOUT, Route.MAGI_SETTINGS, Route.SET_LOOK, Route.SET_REMIND, Route.SET_CARE, Route.SET_CLAUDE, Route.SET_SYSTEM -> Route.SETTINGS
                 Route.MAGI -> Route.DECIDE
                 Route.LIST, Route.INBOX, Route.ROUTINES, Route.CARE, Route.DECIDE, Route.FOCUS, Route.SETTINGS -> Route.MENU
                 else -> Route.NOW
@@ -452,6 +461,7 @@ class MainActivity : ComponentActivity() {
                     SettingsPage.REMIND -> Route.SET_REMIND
                     SettingsPage.CARE -> Route.SET_CARE
                     SettingsPage.MAGI -> Route.MAGI_SETTINGS
+                    SettingsPage.CLAUDE -> Route.SET_CLAUDE
                     SettingsPage.SYSTEM -> Route.SET_SYSTEM
                     SettingsPage.ABOUT -> Route.ABOUT
                 }
@@ -488,6 +498,7 @@ class MainActivity : ComponentActivity() {
                     onOpenCare = { route = Route.CARE },
                 )
             }
+            Route.SET_CLAUDE -> ClaudeScreen()
             Route.SET_SYSTEM -> SystemScreen(BuildConfig.VERSION_NAME)
             Route.ABOUT -> AboutScreen(version = BuildConfig.VERSION_NAME, buildType = BuildConfig.BUILD_TYPE.uppercase())
         }

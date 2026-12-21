@@ -10,7 +10,7 @@ import com.rephus.app.core.SettingsItem
 import com.rephus.app.core.SettingsSection
 
 /** The categories. Every option lives in one of them. */
-enum class SettingsPage { LOOK, REMIND, CARE, MAGI, SYSTEM, ABOUT }
+enum class SettingsPage { LOOK, REMIND, CARE, MAGI, CLAUDE, SYSTEM, ABOUT }
 
 @Composable
 fun SettingsScreen(version: String, onOpen: (SettingsPage) -> Unit) {
@@ -31,6 +31,10 @@ fun SettingsScreen(version: String, onOpen: (SettingsPage) -> Unit) {
             SettingsItem(
                 stringResource(R.string.magi_title), stringResource(R.string.magi_settings),
                 Glyph.DOTS, Accent.BLUE, chevron = true, onClick = { onOpen(SettingsPage.MAGI) },
+            )
+            SettingsItem(
+                stringResource(R.string.claude_title), stringResource(R.string.claude_sub),
+                Glyph.SPARK, Accent.RED, chevron = true, onClick = { onOpen(SettingsPage.CLAUDE) },
             )
             SettingsItem(
                 stringResource(R.string.system_section), stringResource(R.string.cat_system_sub),

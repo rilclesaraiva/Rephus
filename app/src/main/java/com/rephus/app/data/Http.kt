@@ -46,6 +46,28 @@ fun httpPost(url: String, headers: Map<String, String>, body: String, timeoutMs:
     }
 }
 
+/** Any method with an optional JSON body, for the Rephus server. Throws on network errors. */
+fun httpSend(method: String, url: String, headers: Map<String, String>, body: String?, timeoutMs: Int): HttpAnswer {
+    if (Offline.on) throw java.io.IOException("offline mode")
+    val connection = URL(url).openConnection() as HttpURLConnection
+    try {
+        connection.requestMethod = method
+        connection.connectTimeout = timeoutMs
+        connection.readTimeout = timeoutMs
+        headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
+        if (body != null) {
+            connection.doOutput = true
+            connection.setRequestProperty("Content-Type", "application/json")
+            connection.outputStream.use { it.write(body.toByteArray()) }
+        }
+        val code = connection.responseCode
+        val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+        return HttpAnswer(code, stream?.bufferedReader()?.use { it.readText() }, null)
+    } finally {
+        connection.disconnect()
+    }
+}
+
 /** Runs [work] off the main thread and hands the result back on it. */
 fun <T> inBackground(work: () -> T, done: (T) -> Unit) {
     thread {

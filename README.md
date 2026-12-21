@@ -20,7 +20,7 @@ A life manager that keeps nudging you until you start. **Early development: no p
 Why these: [methods and their limits](docs/features/methods.md). Rephus is not a medical treatment.
 
 ## Privacy
-Rephus has no account, ads or analytics. Tasks stay on your device. The network is used to check GitHub for updates (can be turned off), for the optional weather check, and to send a decision to the AI provider you configure when you ask MAGI (with your own key, kept only on your device) ([Open-Meteo](https://open-meteo.com/)). It asks for notification, exact alarm, full-screen alarm and start-on-boot permissions, and for the microphone only if you record a voice note. See the [privacy policy](docs/privacy.md).
+Rephus has no account, ads or analytics. Tasks stay on your device. The network is used to check GitHub for updates (can be turned off), for the optional weather check, to send a decision to the AI provider you configure when you ask MAGI (with your own key, kept only on your device), and, only if you pair the phone in Settings → Claude, to keep a copy of your task titles, times and first steps on the maintainer's server so the Claude app can read them ([Open-Meteo](https://open-meteo.com/)). It asks for notification, exact alarm, full-screen alarm and start-on-boot permissions, and for the microphone only if you record a voice note. See the [privacy policy](docs/privacy.md).
 
 ## 🤖 Built with AI ("vibe coding")
 

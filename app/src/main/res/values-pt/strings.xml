@@ -345,4 +345,26 @@
     <string name="stat_starts">começadas no total</string>
     <string name="stat_rate">taxa de início</string>
     <string name="stat_per_day">média por dia</string>
+    <string name="claude_title">Claude</string>
+    <string name="claude_sub">Deixe o Claude ler suas tarefas</string>
+    <string name="claude_server">Servidor</string>
+    <string name="claude_paired">Servidor pareado</string>
+    <string name="claude_last">Última sincronização %1$s · %2$d tarefas</string>
+    <string name="claude_never">Ainda não sincronizou</string>
+    <string name="claude_sync_now">Sincronizar agora</string>
+    <string name="claude_syncing">Sincronizando…</string>
+    <string name="claude_sync_failed">Não consegui falar com o servidor. Tento de novo depois.</string>
+    <string name="claude_not_paired">Servidor não pareado</string>
+    <string name="claude_pair_sub">Entre com o Google para o Claude poder ler suas tarefas.</string>
+    <string name="claude_pairing">Termine o login no navegador e volte.</string>
+    <string name="claude_pair_failed">O pareamento falhou. Tente de novo.</string>
+    <string name="claude_expired">O pareamento expirou. Pareie de novo.</string>
+    <string name="claude_pair">Parear com o Google</string>
+    <string name="claude_auto">Sincronizar sozinho</string>
+    <string name="claude_auto_sub">Ao abrir o app e quando uma tarefa mudar</string>
+    <string name="claude_sends">O que vai ao servidor</string>
+    <string name="claude_sends_text">Título, primeiro passo, horário, dias, área, prazo e estado de cada tarefa. Nunca o recado, a gravação de voz, o obstáculo nem o plano.</string>
+    <string name="claude_unpair">Desparear este aparelho</string>
+    <string name="claude_unpair_sub">Para de enviar tarefas e esquece o pareamento</string>
+    <string name="claude_unpair_ask">Este aparelho para de enviar tarefas. Você pode parear de novo quando quiser.</string>
 </resources>
