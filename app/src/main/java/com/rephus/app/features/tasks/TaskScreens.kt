@@ -346,7 +346,7 @@ private fun TimeRow(state: androidx.compose.material3.TimePickerState) {
     if (open) {
         RephusSheet({ open = false }) {
             SheetTitle(stringResource(R.string.pick_time))
-            androidx.compose.material3.TimePicker(state, Modifier.align(Alignment.CenterHorizontally))
+            Row(Modifier.fillMaxWidth(), Arrangement.Center) { androidx.compose.material3.TimePicker(state) }
             Button(onClick = { dismiss() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.done_label)) }
         }
     }
