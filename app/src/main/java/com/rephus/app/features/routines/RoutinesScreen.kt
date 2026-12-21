@@ -81,7 +81,7 @@ fun RoutinesScreen(
         ) { Text(stringResource(R.string.remind_me)) }
 
         Title(R.string.usual_departure)
-        TimeInput(usualTime)
+        QuietTimeInput(usualTime)
         DayChips(usualDays) { day -> usualDays = ArrayList(if (day in usualDays) usualDays - day else usualDays + day) }
         RephusTextField(
             usualPrep, { usualPrep = it.filter(Char::isDigit).take(3) }, full,
@@ -122,9 +122,9 @@ fun RoutinesScreen(
         }
         DayChips(freeDays) { day -> freeDays = ArrayList(if (day in freeDays) freeDays - day else freeDays + day) }
         Text(stringResource(R.string.free_from))
-        TimeInput(freeFrom)
+        QuietTimeInput(freeFrom)
         Text(stringResource(R.string.free_to))
-        TimeInput(freeTo)
+        QuietTimeInput(freeTo)
         val from = freeFrom.hour * 60 + freeFrom.minute
         val to = freeTo.hour * 60 + freeTo.minute
         Button(
