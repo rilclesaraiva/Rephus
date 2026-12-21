@@ -3,7 +3,7 @@ package com.rephus.app.features.care
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedTextField
+import com.rephus.app.core.RephusTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,7 +34,7 @@ fun FoodSection(
     lastMealHours?.let { Text(stringResource(R.string.last_meal, it)) }
     Button(onClick = onMeal) { Text(stringResource(R.string.ate_now)) }
     Text(stringResource(R.string.delivery_total, money.format(week / 100.0), money.format(month / 100.0)))
-    OutlinedTextField(
+    RephusTextField(
         amount, { amount = it.take(10) }, Modifier.fillMaxWidth(),
         label = { Text(stringResource(R.string.delivery_amount)) },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

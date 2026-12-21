@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import com.rephus.app.core.RephusTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,7 +32,7 @@ fun InboxScreen(
 ) {
     var text by rememberSaveable { mutableStateOf("") }
     Page(stringResource(R.string.inbox)) {
-        OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.capture_hint)) })
+        RephusTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.capture_hint)) })
         Button(enabled = text.isNotBlank(), onClick = { onCapture(text.trim()); text = "" }) {
             Text(stringResource(R.string.capture))
         }

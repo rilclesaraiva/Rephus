@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import com.rephus.app.core.ConfirmSheet
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import com.rephus.app.core.RephusTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,7 +43,7 @@ fun HabitsSection(
             TextButton(onClick = { removing = habit.name }) { Text(stringResource(R.string.delete)) }
         }
     }
-    OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.habit_hint)) })
+    RephusTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.habit_hint)) })
     Button(enabled = name.isNotBlank(), onClick = { onAdd(name.trim()); name = "" }) {
         Text(stringResource(R.string.habit_add))
     }

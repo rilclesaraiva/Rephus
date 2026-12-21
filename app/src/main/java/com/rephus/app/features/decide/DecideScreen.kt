@@ -8,7 +8,7 @@ import com.rephus.app.core.RephusCard
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import com.rephus.app.core.RephusTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,9 +39,9 @@ fun DecideScreen(
         RephusCard {
             Text(stringResource(R.string.your_decision), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
-            OutlinedTextField(question, { question = it }, full, label = { Text(stringResource(R.string.question_label)) })
-            OutlinedTextField(options, { options = it }, full, label = { Text(optionsLabel) }, minLines = 3)
-            OutlinedTextField(matters, { matters = it }, full, label = { Text(mattersLabel) }, minLines = 2)
+            RephusTextField(question, { question = it }, full, label = { Text(stringResource(R.string.question_label)) })
+            RephusTextField(options, { options = it }, full, label = { Text(optionsLabel) }, minLines = 3)
+            RephusTextField(matters, { matters = it }, full, label = { Text(mattersLabel) }, minLines = 2)
             DateButton(stringResource(R.string.decide_by), due, stringResource(R.string.no_deadline)) { due = it }
         }
         Spacer(Modifier.height(16.dp))

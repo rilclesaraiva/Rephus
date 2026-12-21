@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.OutlinedTextField
+import com.rephus.app.core.RephusTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -72,15 +72,15 @@ fun MagiSettingsScreen(config: MagiConfig, onSave: (MagiConfig) -> Unit) {
                 }
             }
         }
-        OutlinedTextField(base, { base = it.trim() }, full, label = { Text(stringResource(R.string.magi_base)) })
-        OutlinedTextField(model, { model = it.trim() }, full, label = { Text(stringResource(R.string.magi_model)) })
-        OutlinedTextField(
+        RephusTextField(base, { base = it.trim() }, full, label = { Text(stringResource(R.string.magi_base)) })
+        RephusTextField(model, { model = it.trim() }, full, label = { Text(stringResource(R.string.magi_model)) })
+        RephusTextField(
             key, { key = it.trim() }, full, label = { Text(stringResource(R.string.magi_key)) },
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         )
         if (config.key.isNotBlank()) Text(stringResource(R.string.magi_key_saved))
-        OutlinedTextField(
+        RephusTextField(
             timeout, { timeout = it.filter(Char::isDigit).take(3) }, full,
             label = { Text(stringResource(R.string.magi_timeout)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

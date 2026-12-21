@@ -201,7 +201,10 @@ fun PanelChoice(label: String, selected: Boolean, onSelect: () -> Unit) {
 /** A collapsible setting (see [CollapsePanel]) drawn as one of the section's blocks. */
 @Composable
 fun SettingsPanel(title: String, summary: String?, content: @Composable ColumnScope.() -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(20.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         Box(Modifier.padding(horizontal = 16.dp)) { CollapsePanel(title, summary, content) }
     }
 }

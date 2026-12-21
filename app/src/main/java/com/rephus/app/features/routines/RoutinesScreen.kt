@@ -10,9 +10,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import com.rephus.app.core.RephusTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TimeInput
+import com.rephus.app.core.QuietTimeInput
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -64,17 +64,17 @@ fun RoutinesScreen(
 
     Page(stringResource(R.string.routines)) {
         Title(R.string.on_waking)
-        OutlinedTextField(wake, { wake = it }, full, label = { Text(stringResource(R.string.wake_hint)) })
+        RephusTextField(wake, { wake = it }, full, label = { Text(stringResource(R.string.wake_hint)) })
         Button(onClick = { onWake(wake.trim()) }) { Text(stringResource(R.string.save)) }
 
         Title(R.string.leaving_today)
-        TimeInput(leaveTime)
-        OutlinedTextField(
+        QuietTimeInput(leaveTime)
+        RephusTextField(
             prep, { prep = it.filter(Char::isDigit).take(3) }, full,
             label = { Text(stringResource(R.string.prep_minutes)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
-        OutlinedTextField(leaveStep, { leaveStep = it }, full, label = { Text(stringResource(R.string.field_step)) })
+        RephusTextField(leaveStep, { leaveStep = it }, full, label = { Text(stringResource(R.string.field_step)) })
         Button(
             enabled = leaveStep.isNotBlank() && prep.isNotBlank(),
             onClick = { onLeave(leaveStep.trim(), leaveTime.hour, leaveTime.minute, prep.toInt()) },
@@ -83,12 +83,12 @@ fun RoutinesScreen(
         Title(R.string.usual_departure)
         TimeInput(usualTime)
         DayChips(usualDays) { day -> usualDays = ArrayList(if (day in usualDays) usualDays - day else usualDays + day) }
-        OutlinedTextField(
+        RephusTextField(
             usualPrep, { usualPrep = it.filter(Char::isDigit).take(3) }, full,
             label = { Text(stringResource(R.string.prep_minutes)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
-        OutlinedTextField(usualStep, { usualStep = it }, full, label = { Text(stringResource(R.string.field_step)) })
+        RephusTextField(usualStep, { usualStep = it }, full, label = { Text(stringResource(R.string.field_step)) })
         Button(
             enabled = usualStep.isNotBlank() && usualDays.isNotEmpty() && usualPrep.isNotEmpty() &&
                 usualTime.hour * 60 + usualTime.minute >= (usualPrep.toIntOrNull() ?: 0),
@@ -98,8 +98,8 @@ fun RoutinesScreen(
         ) { Text(stringResource(R.string.save)) }
 
         Title(R.string.going_to_bed)
-        TimeInput(bedTime)
-        OutlinedTextField(bed, { bed = it }, full, label = { Text(stringResource(R.string.bed_hint)) })
+        QuietTimeInput(bedTime)
+        RephusTextField(bed, { bed = it }, full, label = { Text(stringResource(R.string.bed_hint)) })
         Button(enabled = bed.isNotBlank(), onClick = { onBedtime(bed.trim(), bedTime.hour, bedTime.minute) }) {
             Text(stringResource(R.string.remind_daily))
         }

@@ -52,6 +52,9 @@
 - MAGI (contract v1.1): a result needs two valid votes, Casper only breaks a tie when all three voted, the second round shows each core its own vote and the others' confidence, and markdown profiles obey the same size limits as JSON.
 - The Updates screen is now part of Settings → System, and the weather city moved from Routines to Settings → Self-care.
 - Every pop-up is now a bottom sheet that closes by pulling down (confirmations, mood record, "my day changed", postpone reason, update notice, date picker); no more dialog windows. The update notice keeps the reminder options in a collapsible row.
+- ### Changed
+- Text fields and the collapsible settings panel now have rounded corners everywhere; fields lose focus (and stop blinking the cursor) when the keyboard closes or you tap outside; new task no longer opens the keyboard by itself.
+- Deadline tasks: "All done" now comes first on the Now screen, because the other answers keep the task for tomorrow.
 
 ### Fixed
 - A double tap can no longer mark the next task.

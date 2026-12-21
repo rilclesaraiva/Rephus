@@ -386,4 +386,5 @@
     <string name="claude_propose_sub">Ele sugere; você aprova na fila</string>
     <string name="claude_act">Claude pode agir direto</string>
     <string name="claude_act_sub">Em breve: aplica sozinho e deixa desfazer</string>
+    <string name="how_did_it_go_today">Só por hoje: como foi?</string>
 </resources>

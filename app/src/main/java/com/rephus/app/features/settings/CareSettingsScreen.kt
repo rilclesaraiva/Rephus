@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import com.rephus.app.core.RephusTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -71,7 +71,7 @@ private fun WeatherBlock(weather: Weather, onCity: (String?) -> Unit) {
     Column(Modifier.padding(bottom = 8.dp), Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.weather_auto))
         if (city == null) {
-            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.city_hint)) })
+            RephusTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.city_hint)) })
             OutlinedButton(enabled = query.isNotBlank() && !busy, onClick = {
                 busy = true
                 inBackground({ weather.choose(query.trim(), Locale.getDefault().language) }) {

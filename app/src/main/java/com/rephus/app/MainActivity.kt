@@ -42,6 +42,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.rephus.app.core.RephusTheme
+import com.rephus.app.core.clearFocusOnTapOutside
 import com.rephus.app.data.EXTRA_ALARM
 import com.rephus.app.data.ClaudeLink
 import com.rephus.app.data.EventLog
@@ -121,7 +122,7 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
                 onDispose {}
             }
-            RephusTheme(theme) { App() }
+            RephusTheme(theme) { Box(Modifier.fillMaxSize().clearFocusOnTapOutside()) { App() } }
         }
     }
 

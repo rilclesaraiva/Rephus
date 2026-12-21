@@ -27,7 +27,7 @@ import com.rephus.app.core.SheetTitle
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import com.rephus.app.core.RephusTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -192,19 +192,27 @@ fun NowScreen(
             }
             Spacer(Modifier.height(20.dp))
             if (task.startedAt != 0L && !task.pending) {
-                Text(stringResource(R.string.how_did_it_go), style = MaterialTheme.typography.titleSmall)
-                Button(onClick = guarded { onFinish(task.id, "good") }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.finished_good))
-                }
-                OutlinedButton(onClick = guarded { onFinish(task.id, "ok") }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.finished_ok))
-                }
-                OutlinedButton(onClick = guarded { onFinish(task.id, "stopped") }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.finished_stopped))
-                }
+                // A task with a deadline comes back tomorrow until it is all done, so "all done" leads.
                 if (task.due > 0) {
-                    TextButton(onClick = guarded { onFinish(task.id, "done") }) { Text(stringResource(R.string.all_done)) }
+                    Button(onClick = guarded { onFinish(task.id, "done") }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.all_done))
+                    }
+                    Spacer(Modifier.height(8.dp))
                 }
+                Text(
+                    stringResource(if (task.due > 0) R.string.how_did_it_go_today else R.string.how_did_it_go),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                val rate: @Composable (String, Int, Boolean) -> Unit = { rating, label, lead ->
+                    if (lead) {
+                        Button(onClick = guarded { onFinish(task.id, rating) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(label)) }
+                    } else {
+                        OutlinedButton(onClick = guarded { onFinish(task.id, rating) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(label)) }
+                    }
+                }
+                rate("good", R.string.finished_good, task.due == 0L)
+                rate("ok", R.string.finished_ok, false)
+                rate("stopped", R.string.finished_stopped, false)
             } else {
                 Button(onClick = guarded { onStart(task.id) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.started))
@@ -255,7 +263,7 @@ fun NowScreen(
         var reason by rememberSaveable { mutableStateOf("") }
         RephusSheet(onDismiss = { postponing = null }) {
             SheetTitle(stringResource(R.string.why_postpone))
-            OutlinedTextField(reason, { reason = it }, Modifier.fillMaxWidth())
+            RephusTextField(reason, { reason = it }, Modifier.fillMaxWidth())
             Spacer(Modifier.height(16.dp))
             Button(
                 enabled = reason.isNotBlank(),

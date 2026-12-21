@@ -45,10 +45,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.OutlinedTextField
+import com.rephus.app.core.RephusTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimeInput
+import com.rephus.app.core.QuietTimeInput
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -177,8 +177,8 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
             }
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val shape = RoundedCornerShape(14.dp)
-                OutlinedTextField(title, { title = it }, full, shape = shape, label = { Text(stringResource(R.string.field_title)) })
-                OutlinedTextField(step, { step = it }, full, shape = shape, label = { Text(stringResource(R.string.field_step)) })
+                RephusTextField(title, { title = it }, full, shape = shape, label = { Text(stringResource(R.string.field_title)) })
+                RephusTextField(step, { step = it }, full, shape = shape, label = { Text(stringResource(R.string.field_step)) })
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     LookButton(stringResource(R.string.look_icon), Modifier.weight(1f), { pickingIcon = true }) {
                         val shown = taskIcon(icon)
@@ -191,7 +191,7 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 SectionLabel(stringResource(R.string.when_label))
-                TimeInput(time)
+                QuietTimeInput(time)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(0 to R.string.mode_once, 1 to R.string.mode_weekdays, 2 to R.string.mode_every).forEach { (m, label) ->
                         FilterChip(
@@ -228,7 +228,7 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
                             FilterChip(flexible, { flexible = !flexible }, label = { Text(stringResource(R.string.flexible)) })
                         }
                     }
-                    2 -> OutlinedTextField(
+                    2 -> RephusTextField(
                         every, { every = it.filter(Char::isDigit).take(3) }, full, shape = shape,
                         label = { Text(stringResource(R.string.field_every)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -263,10 +263,10 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
                 }
                 CollapsePanel(stringResource(R.string.more_options)) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-                        OutlinedTextField(note, { note = it }, full, shape = shape, label = { Text(stringResource(R.string.field_note)) })
+                        RephusTextField(note, { note = it }, full, shape = shape, label = { Text(stringResource(R.string.field_note)) })
                         VoiceNoteField(voice) { voice = it }
-                        OutlinedTextField(obstacle, { obstacle = it }, full, shape = shape, label = { Text(stringResource(R.string.field_obstacle)) })
-                        OutlinedTextField(plan, { plan = it }, full, shape = shape, label = { Text(stringResource(R.string.field_plan)) })
+                        RephusTextField(obstacle, { obstacle = it }, full, shape = shape, label = { Text(stringResource(R.string.field_obstacle)) })
+                        RephusTextField(plan, { plan = it }, full, shape = shape, label = { Text(stringResource(R.string.field_plan)) })
                     }
                 }
                 if (obstacle.isBlank() != plan.isBlank()) {

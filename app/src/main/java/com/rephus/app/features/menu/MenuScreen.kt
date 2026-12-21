@@ -15,7 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import com.rephus.app.core.RephusTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,7 +48,7 @@ fun MenuScreen(inbox: Int, tasks: List<Task>, onOpen: (MenuTarget) -> Unit, onEd
     var query by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
     Page(stringResource(R.string.menu)) {
-        OutlinedTextField(
+        RephusTextField(
             query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
             placeholder = { Text(stringResource(R.string.search_tasks)) },
             shape = RoundedCornerShape(50),

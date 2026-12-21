@@ -7,7 +7,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedTextField
+import com.rephus.app.core.RephusTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -47,7 +47,7 @@ fun WaterSection(plan: WaterPlan, drunk: Int, onSave: (WaterPlan) -> Unit, onDri
         { onSave(plan.copy(hardDay = if (plan.hardDay == today) null else today)) },
         label = { Text(stringResource(R.string.hard_day)) },
     )
-    OutlinedTextField(
+    RephusTextField(
         weight,
         { text ->
             weight = text.filter(Char::isDigit).take(3)
@@ -55,7 +55,7 @@ fun WaterSection(plan: WaterPlan, drunk: Int, onSave: (WaterPlan) -> Unit, onDri
         },
         Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.weight_kg)) }, keyboardOptions = number,
     )
-    OutlinedTextField(
+    RephusTextField(
         goal, { goal = it.filter(Char::isDigit).take(4) }, Modifier.fillMaxWidth(),
         label = { Text(stringResource(R.string.water_goal)) }, keyboardOptions = number,
     )

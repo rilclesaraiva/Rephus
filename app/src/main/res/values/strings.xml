@@ -387,4 +387,5 @@
     <string name="claude_propose_sub">He suggests; you approve in the queue</string>
     <string name="claude_act">Let Claude act directly</string>
     <string name="claude_act_sub">Coming later: it applies by itself and lets you undo</string>
+    <string name="how_did_it_go_today">Just for today: how did it go?</string>
 </resources>
