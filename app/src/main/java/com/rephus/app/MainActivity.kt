@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import com.rephus.app.core.AddButton
 import com.rephus.app.core.Tab
+import com.rephus.app.core.TabPager
+import com.rephus.app.features.tasks.TaskDetailScreen
 import com.rephus.app.core.TabBar
 import com.rephus.app.features.menu.MenuTarget
 import com.rephus.app.features.create.CreateScreen
@@ -99,7 +101,7 @@ import com.rephus.app.features.settings.SettingsScreen
 import com.rephus.app.features.tasks.TaskEditScreen
 import com.rephus.app.features.tasks.TaskListScreen
 
-private enum class Route { NOW, TODAY, CREATE, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, SET_LOOK, SET_REMIND, SET_CARE, SET_CLAUDE, PROPOSALS, SET_SYSTEM, ABOUT, CARE, DECIDE, FOCUS, MENU, MAGI, MAGI_SETTINGS }
+private enum class Route { NOW, TODAY, CREATE, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, SET_LOOK, SET_REMIND, SET_CARE, SET_CLAUDE, PROPOSALS, SET_SYSTEM, ABOUT, CARE, DECIDE, FOCUS, MENU, MAGI, MAGI_SETTINGS, DETAIL }
 
 /** Entry point: the only place that knows every feature and navigates between them. */
 class MainActivity : ComponentActivity() {
@@ -246,7 +248,7 @@ class MainActivity : ComponentActivity() {
                 Route.ABOUT, Route.MAGI_SETTINGS, Route.SET_LOOK, Route.SET_REMIND, Route.SET_CARE, Route.SET_CLAUDE, Route.SET_SYSTEM -> Route.SETTINGS
                 Route.PROPOSALS -> Route.SET_CLAUDE
                 Route.MAGI -> Route.DECIDE
-                Route.LIST, Route.INBOX, Route.ROUTINES, Route.CARE, Route.DECIDE, Route.FOCUS, Route.SETTINGS -> Route.MENU
+                Route.LIST, Route.DETAIL, Route.INBOX, Route.ROUTINES, Route.CARE, Route.DECIDE, Route.FOCUS, Route.SETTINGS -> Route.MENU
                 else -> Route.NOW
             }
         }
@@ -259,7 +261,9 @@ class MainActivity : ComponentActivity() {
         }
         Column(Modifier.fillMaxSize()) {
           Box(Modifier.weight(1f).fillMaxWidth().consumeWindowInsets(WindowInsets.navigationBars)) {
-        when (route) {
+        @Composable
+        fun Screen(r: Route) {
+        when (r) {
             Route.NOW -> NowScreen(
                 tasks = tasks,
                 alarmsBlocked = blocked,
@@ -290,7 +294,7 @@ class MainActivity : ComponentActivity() {
                     CreateTarget.DECIDE -> route = Route.DECIDE
                 }
             }
-            Route.TODAY -> TodayScreen(tasks, log) { editing = it; draft = ""; route = Route.EDIT }
+            Route.TODAY -> TodayScreen(tasks, log) { editing = it; draft = ""; route = Route.DETAIL }
             Route.MENU -> MenuScreen(
                 inbox = inbox.size,
                 tasks = tasks,
@@ -306,9 +310,9 @@ class MainActivity : ComponentActivity() {
                         MenuTarget.ABOUT -> Route.ABOUT
                     }
                 },
-                onEdit = { editing = it; draft = ""; route = Route.EDIT },
+                onEdit = { editing = it; draft = ""; route = Route.DETAIL },
             )
-            Route.LIST -> TaskListScreen(tasks) { editing = it; draft = ""; route = Route.EDIT }
+            Route.LIST -> TaskListScreen(tasks) { editing = it; draft = ""; route = Route.DETAIL }
             Route.EDIT -> TaskEditScreen(
                 task = tasks.firstOrNull { it.id == editing },
                 initialTitle = draft,
@@ -505,7 +509,10 @@ class MainActivity : ComponentActivity() {
             Route.PROPOSALS -> ProposalsScreen()
             Route.SET_SYSTEM -> SystemScreen(BuildConfig.VERSION_NAME)
             Route.ABOUT -> AboutScreen(version = BuildConfig.VERSION_NAME, buildType = BuildConfig.BUILD_TYPE.uppercase())
+            Route.DETAIL -> TaskDetailScreen(tasks.firstOrNull { it.id == editing }) { editing = it; draft = ""; route = Route.EDIT }
         }
+        }
+        if (tab != null) TabPager(route, { route = it }, listOf(Route.NOW, Route.TODAY, Route.RESULTS, Route.MENU)) { Screen(it) } else Screen(route)
             if (route == Route.NOW || route == Route.TODAY) {
                 AddButton(
                     onClick = { route = Route.CREATE },

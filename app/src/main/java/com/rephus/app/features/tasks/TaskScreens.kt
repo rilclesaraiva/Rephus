@@ -191,7 +191,7 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 SectionLabel(stringResource(R.string.when_label))
-                QuietTimeInput(time)
+                TimeRow(time)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(0 to R.string.mode_once, 1 to R.string.mode_weekdays, 2 to R.string.mode_every).forEach { (m, label) ->
                         FilterChip(
@@ -326,5 +326,28 @@ private fun LookButton(label: String, modifier: Modifier, onClick: () -> Unit, p
     ) {
         Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { preview() }
         Text(label, style = MaterialTheme.typography.titleSmall)
+    }
+}
+
+/** The time of day: a rounded row that opens the clock in a bottom sheet, so the keyboard never opens by itself. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TimeRow(state: androidx.compose.material3.TimePickerState) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable { open = true }.padding(horizontal = 16.dp, vertical = 14.dp),
+        Arrangement.SpaceBetween, Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.pick_time), style = MaterialTheme.typography.bodyLarge)
+        Text(formatTime(context, state.hour, state.minute), style = MaterialTheme.typography.titleLarge)
+    }
+    if (open) {
+        RephusSheet({ open = false }) {
+            SheetTitle(stringResource(R.string.pick_time))
+            androidx.compose.material3.TimePicker(state, Modifier.align(Alignment.CenterHorizontally))
+            Button(onClick = { dismiss() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.done_label)) }
+        }
     }
 }

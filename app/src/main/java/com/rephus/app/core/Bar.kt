@@ -1,5 +1,6 @@
 package com.rephus.app.core
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -114,4 +115,21 @@ fun AddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             drawLine(Color.White, Offset(w / 2, w * 0.15f), Offset(w / 2, w * 0.85f), w * 0.1f, StrokeCap.Round)
         }
     }
+}
+
+/**
+ * The four top-level screens side by side: dragging sideways shows the neighbour while the finger moves
+ * and settles on it. [route] and the pager follow each other.
+ */
+@Composable
+fun <R> TabPager(route: R, onRoute: (R) -> Unit, order: List<R>, screen: @Composable (R) -> Unit) {
+    val state = androidx.compose.foundation.pager.rememberPagerState(initialPage = order.indexOf(route).coerceAtLeast(0)) { order.size }
+    androidx.compose.runtime.LaunchedEffect(route) {
+        val page = order.indexOf(route)
+        if (page >= 0 && page != state.currentPage) state.animateScrollToPage(page)
+    }
+    androidx.compose.runtime.LaunchedEffect(state) {
+        androidx.compose.runtime.snapshotFlow { state.settledPage }.collect { onRoute(order[it]) }
+    }
+    androidx.compose.foundation.pager.HorizontalPager(state, Modifier.fillMaxSize()) { screen(order[it]) }
 }

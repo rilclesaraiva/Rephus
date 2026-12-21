@@ -387,4 +387,11 @@
     <string name="claude_act">Claude pode agir direto</string>
     <string name="claude_act_sub">Em breve: aplica sozinho e deixa desfazer</string>
     <string name="how_did_it_go_today">Só por hoje: como foi?</string>
+    <string name="detail_gone">Esta tarefa não existe mais</string>
+    <string name="detail_deadline">Prazo</string>
+    <string name="detail_history">Histórico</string>
+    <string name="detail_plan">Plano se-então</string>
+    <string name="detail_edit">Editar</string>
+    <string name="pick_time">Hora</string>
+    <string name="done_label">Pronto</string>
 </resources>

@@ -54,6 +54,9 @@
 - Every pop-up is now a bottom sheet that closes by pulling down (confirmations, mood record, "my day changed", postpone reason, update notice, date picker); no more dialog windows. The update notice keeps the reminder options in a collapsible row.
 - Text fields and the collapsible settings panel now have rounded corners everywhere; fields lose focus (and stop blinking the cursor) when the keyboard closes or you tap outside; new task no longer opens the keyboard by itself.
 - Deadline tasks: "All done" now comes first on the Now screen, because the other answers keep the task for tomorrow.
+- - Tap a task in Today, the task list or the Menu search to see all its details first; "Edit" opens the form.
+- Drag sideways on Now, Today, Results or Menu to move to the neighbouring tab; the next page follows your finger.
+- New task: the time is a rounded row that opens the clock in a bottom sheet.
 
 ### Fixed
 - A double tap can no longer mark the next task.

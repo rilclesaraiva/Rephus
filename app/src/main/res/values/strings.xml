@@ -388,4 +388,11 @@
     <string name="claude_act">Let Claude act directly</string>
     <string name="claude_act_sub">Coming later: it applies by itself and lets you undo</string>
     <string name="how_did_it_go_today">Just for today: how did it go?</string>
+    <string name="detail_gone">This task no longer exists</string>
+    <string name="detail_deadline">Deadline</string>
+    <string name="detail_history">History</string>
+    <string name="detail_plan">If-then plan</string>
+    <string name="detail_edit">Edit</string>
+    <string name="pick_time">Time</string>
+    <string name="done_label">Done</string>
 </resources>
