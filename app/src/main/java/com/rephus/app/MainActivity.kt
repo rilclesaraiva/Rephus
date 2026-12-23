@@ -82,6 +82,7 @@ import com.rephus.app.features.decide.DecideScreen
 import com.rephus.app.features.magi.MagiScreen
 import com.rephus.app.features.magi.MagiSettingsScreen
 import com.rephus.app.data.MagiConfigStore
+import com.rephus.app.data.Nudges
 import com.rephus.app.data.Water
 import com.rephus.app.data.HabitStore
 import com.rephus.app.data.spentSince
