@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,7 +53,8 @@ private val Green = Color(0xFF4CAF50)
 
 /** What is late, what is for the chosen day and what is already done, with the week above. */
 @Composable
-fun TodayScreen(tasks: List<Task>, events: List<Event>, onEdit: (Int) -> Unit) {
+fun TodayScreen(tasks: List<Task>, events: List<Event>, onMove: (Task, Int, Int, Int) -> Unit = { _, _, _, _ -> }, onEdit: (Int) -> Unit) {
+    var line by rememberSaveable { mutableStateOf(false) }
     val today = LocalDate.now()
     val zone = ZoneId.systemDefault()
     var picked by rememberSaveable { mutableStateOf(today.toEpochDay()) }
@@ -102,7 +104,14 @@ fun TodayScreen(tasks: List<Task>, events: List<Event>, onEdit: (Int) -> Unit) {
         if (onDay.isEmpty()) {
             Text(stringResource(R.string.nothing_today), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
         }
-        onDay.forEach { TaskRow(it, late = false, onEdit) }
+        Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(!line, { line = false }, label = { Text(stringResource(R.string.view_list)) })
+            FilterChip(line, { line = true }, label = { Text(stringResource(R.string.view_line)) })
+        }
+        if (line) {
+            val nowMinute = if (day == today) java.time.LocalTime.now().let { it.hour * 60 + it.minute } else null
+            DayTimeline(onDay, nowMinute, onEdit, onMove)
+        } else onDay.forEach { TaskRow(it, late = false, onEdit) }
         if (untimed.isNotEmpty()) {
             Text(stringResource(R.string.untimed_box), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
             untimed.forEach { TaskRow(it, late = false, onEdit) }

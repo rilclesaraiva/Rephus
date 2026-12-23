@@ -59,6 +59,7 @@
 - New task: the time is a rounded row that opens the clock in a bottom sheet.
 - - Now: tapping the task card opens its details. New task form: fields and options sit in filled rounded blocks.
 - - Tasks can have a duration and can be saved with no time yet: they wait in a "No time yet" box in Today, never ring, and get a time when you pick one. Tasks saved before keep working.
+- - Today: a Timeline view next to the list. The day is a grid of hours; hold a task and drag to move it, drag its bottom edge to change how long it takes. A change that would overlap another task is not saved.
 
 ### Fixed
 - A double tap can no longer mark the next task.

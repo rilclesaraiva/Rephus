@@ -399,4 +399,6 @@
     <string name="untimed_sub">Fica numa caixa e não toca até você escolher a hora</string>
     <string name="duration_label">Quanto tempo</string>
     <string name="minutes_short">%1$d min</string>
+    <string name="view_list">Lista</string>
+    <string name="view_line">Linha do tempo</string>
 </resources>

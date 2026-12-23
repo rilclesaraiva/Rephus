@@ -295,7 +295,7 @@ class MainActivity : ComponentActivity() {
                     CreateTarget.DECIDE -> route = Route.DECIDE
                 }
             }
-            Route.TODAY -> TodayScreen(tasks, log) { editing = it; draft = ""; route = Route.DETAIL }
+            Route.TODAY -> TodayScreen(tasks, log, onMove = { t, h, mi, d -> store.add(t.copy(hour = h, minute = mi, durationMin = d)) }) { editing = it; draft = ""; route = Route.DETAIL }
             Route.MENU -> MenuScreen(
                 inbox = inbox.size,
                 tasks = tasks,
