@@ -27,6 +27,8 @@ fun RemindSettingsScreen(
     waterOn: Boolean, waterGoal: Int, onWater: (Boolean) -> Unit,
     warnBefore: Boolean = true, onWarnBefore: (Boolean) -> Unit = {},
     warnEnd: Boolean = true, onWarnEnd: (Boolean) -> Unit = {},
+    dayPlan: Boolean = true, onDayPlan: (Boolean) -> Unit = {},
+    nightSummary: Boolean = true, onNightSummary: (Boolean) -> Unit = {},
 ) {
     Page(stringResource(R.string.cat_remind)) {
         RephusCard {
@@ -46,6 +48,8 @@ fun RemindSettingsScreen(
             listOf(
                 Triple(R.string.warn_before, warnBefore, onWarnBefore),
                 Triple(R.string.warn_end, warnEnd, onWarnEnd),
+                Triple(R.string.day_plan_switch, dayPlan, onDayPlan),
+                Triple(R.string.night_summary_switch, nightSummary, onNightSummary),
             ).forEach { (label, on, change) ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(label), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))

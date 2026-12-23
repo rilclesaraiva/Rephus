@@ -23,10 +23,13 @@ object Nudges {
     const val WATER = 1_000_001 // notification ids far from task ids
     const val RAIN = 1_000_002
     const val FOCUS = 1_000_003
+    const val PLAN = 1_000_004
+    const val SUMMARY = 1_000_005
 
     /** How often something needs a look; null when nothing does. */
     private fun every(context: Context): Long? = when {
         Intervention(context).let { it.night && it.level != FOCUS_OFF } -> HOUR / 4
+        AppPrefs(context).let { it.dayPlan || it.nightSummary } -> HOUR / 4
         Weather(context).city() != null -> HOUR
         Water(context).plan().on -> 2 * HOUR
         else -> null
@@ -72,6 +75,7 @@ class NudgeReceiver : BroadcastReceiver() {
                 val minute = now.hour * 60 + now.minute
                 val quiet = TaskStore(app).quiet()
                 Water(app).remind(minute, quiet)
+                runCatching { DayNotices(app).check(minute) }
                 runCatching { Intervention(app).watch(minute, quiet, Routines(app).wakeStep) }
                 Nudges.schedule(app)
             } finally {

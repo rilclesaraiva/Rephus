@@ -27,6 +27,16 @@ class AppPrefs(context: Context) {
         get() = prefs.getBoolean("warnEnd", true)
         set(value) = prefs.edit().putBoolean("warnEnd", value).apply()
 
+    /** A morning notice with what is on for today. */
+    var dayPlan: Boolean
+        get() = prefs.getBoolean("dayPlan", true)
+        set(value) = prefs.edit().putBoolean("dayPlan", value).apply()
+
+    /** A night notice with what got done and what is left. */
+    var nightSummary: Boolean
+        get() = prefs.getBoolean("nightSummary", true)
+        set(value) = prefs.edit().putBoolean("nightSummary", value).apply()
+
     var offline: Boolean
         get() = prefs.getBoolean("offline", false)
         set(value) {

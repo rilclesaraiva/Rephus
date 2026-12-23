@@ -66,6 +66,7 @@
 - - Settings → Claude: "Claude can act directly" now works. Only moving a time or deadline and setting a first step can be applied by Claude without your tap; creating tasks is still only proposed, and deleting or finishing never happen. Every change is listed in Claude's log with before and after and can be undone item by item or as a batch; a field you changed yourself afterwards is kept.
 - - Settings → About now follows the BoomListener layout: icon, name and version chips, then grouped rows with the developer's GitHub photo (saved on the phone, checked at most once a week, skipped in offline mode).
 - - Refusing one of Claude's proposals now lets you write a short reason, which Claude can read in its log.
+- - Two optional notices in Reminders: a morning "Plan of the day" (from 8:00) and a "Night summary" (from 21:00), each at most once a day and skipped when there is nothing to say.
 
 ### Fixed
 - A double tap can no longer mark the next task.

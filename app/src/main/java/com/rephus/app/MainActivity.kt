@@ -484,6 +484,8 @@ class MainActivity : ComponentActivity() {
                 RemindSettingsScreen(
                     warnBefore = remember(changed) { prefs.warnBefore }, onWarnBefore = { prefs.warnBefore = it; changed++; store.rescheduleAll() },
                     warnEnd = remember(changed) { prefs.warnEnd }, onWarnEnd = { prefs.warnEnd = it; changed++; store.rescheduleAll() },
+                    dayPlan = remember(changed) { prefs.dayPlan }, onDayPlan = { prefs.dayPlan = it; changed++; Nudges.schedule(applicationContext) },
+                    nightSummary = remember(changed) { prefs.nightSummary }, onNightSummary = { prefs.nightSummary = it; changed++; Nudges.schedule(applicationContext) },
                     alarmsBlocked = blocked,
                     onFixAlarms = fixAlarms,
                     onRoutines = { route = Route.ROUTINES },
