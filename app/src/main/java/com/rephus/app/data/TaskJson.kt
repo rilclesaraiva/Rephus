@@ -11,7 +11,7 @@ fun Task.toJson(): JSONObject = JSONObject()
     .put("nextAt", nextAt).put("pending", pending)
     .put("postponed", postponed).put("lastReason", lastReason)
     .put("area", area).put("important", important).put("obstacle", obstacle).put("plan", plan).put("startedAt", startedAt)
-    .put("flexible", flexible).put("movedFrom", movedFrom).put("movedSeen", movedSeen).put("since", since).put("every", every).put("due", due).put("voice", voice).put("early", early).put("icon", icon).put("color", color).put("version", version).put("updatedAt", updatedAt)
+    .put("flexible", flexible).put("movedFrom", movedFrom).put("movedSeen", movedSeen).put("since", since).put("every", every).put("due", due).put("voice", voice).put("early", early).put("icon", icon).put("color", color).put("version", version).put("updatedAt", updatedAt).put("durationMin", durationMin).put("untimed", untimed)
 
 fun taskFromJson(o: JSONObject): Task {
     val days = o.getJSONArray("days")
@@ -24,6 +24,7 @@ fun taskFromJson(o: JSONObject): Task {
         flexible = o.optBoolean("flexible"), movedFrom = o.optInt("movedFrom", -1),
         movedSeen = o.optBoolean("movedSeen"), since = o.optLong("since"), every = o.optInt("every"), due = o.optLong("due"), voice = o.optString("voice"), early = o.optLong("early"), icon = o.optString("icon"), color = o.optString("color"),
         version = o.optInt("version", 1), updatedAt = o.optLong("updatedAt", o.optLong("since")),
+        durationMin = o.optInt("durationMin"), untimed = o.optBoolean("untimed"),
     )
 }
 

@@ -34,7 +34,14 @@ data class Task(
     val color: String = "", // look only: a TaskColor name in lower case, empty for the default
     val version: Int = 1, // goes up by one on every stored change; a mirror or a proposal names the one it saw
     val updatedAt: Long = 0, // moment of the last stored change
+    val durationMin: Int = 0, // how long it takes; 0 = not said (the timeline shows DEFAULT_MINUTES)
+    val untimed: Boolean = false, // no time of day yet: never rings, waits in the "no time" box
 )
+
+const val DEFAULT_MINUTES = 30
+
+/** The duration to draw: what was said, or the default. */
+fun Task.minutes(): Int = if (durationMin > 0) durationMin else DEFAULT_MINUTES
 
 /** Same task apart from the change counter and its moment. */
 private fun Task.sameContent(other: Task) =
@@ -59,7 +66,7 @@ fun nextOccurrence(after: ZonedDateTime, hour: Int, minute: Int, days: Set<Int>)
         .map { after.toLocalDate().plusDays(it).atTime(hour, minute).atZone(after.zone) }
         .first { it.isAfter(after) && (days.isEmpty() || it.dayOfWeek.value in days) }
 
-fun Task.scheduled(now: Long, zone: ZoneId): Task = copy(
+fun Task.scheduled(now: Long, zone: ZoneId): Task = if (untimed) copy(nextAt = 0, pending = false, postponed = 0, early = 0) else copy(
     nextAt = nextOccurrence(Instant.ofEpochMilli(now).atZone(zone), hour, minute, days).toInstant().toEpochMilli(),
     pending = false,
     postponed = 0,

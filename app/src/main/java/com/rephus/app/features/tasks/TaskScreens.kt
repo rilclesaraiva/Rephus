@@ -52,6 +52,7 @@ import com.rephus.app.core.QuietTimeInput
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -117,6 +118,8 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
     var every by rememberSaveable { mutableStateOf(task?.every?.takeIf { it > 0 }?.toString() ?: "") }
     var due by rememberSaveable { mutableStateOf(task?.due ?: 0L) }
     var voice by rememberSaveable { mutableStateOf(task?.voice ?: "") }
+    var untimed by rememberSaveable { mutableStateOf(task?.untimed ?: false) }
+    var duration by rememberSaveable { mutableIntStateOf(task?.durationMin ?: 0) }
     var icon by rememberSaveable { mutableStateOf(task?.icon ?: "") }
     var color by rememberSaveable { mutableStateOf(task?.color ?: "") }
     var pickingIcon by rememberSaveable { mutableStateOf(false) }
@@ -135,7 +138,8 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
         days.toSet() != (task?.days ?: emptySet<Int>()) || flexible != (task?.flexible ?: false) ||
         (every.toIntOrNull() ?: 0) != (task?.every ?: 0) || due != (task?.due ?: 0L) || voice != (task?.voice ?: "") ||
         time.hour != (task?.hour ?: 12) || time.minute != (task?.minute ?: 0) ||
-        icon != (task?.icon ?: "") || color != (task?.color ?: "")
+        icon != (task?.icon ?: "") || color != (task?.color ?: "") ||
+        untimed != (task?.untimed ?: false) || duration != (task?.durationMin ?: 0)
     var asking by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = dirty) { asking = true }
     if (asking) {
@@ -156,7 +160,7 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
             flexible = flexible && days.isNotEmpty(),
             every = if (days.isEmpty()) every.toIntOrNull() ?: 0 else 0,
             due = if (days.isEmpty() && every.isEmpty()) due else 0, voice = voice,
-            icon = icon, color = color),
+            icon = icon, color = color, durationMin = duration, untimed = untimed),
     )
     val tint = taskColor(color).color
     Surface(Modifier.fillMaxSize()) {
@@ -191,7 +195,25 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 SectionLabel(stringResource(R.string.when_label))
-                TimeRow(time)
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.untimed_switch), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.untimed_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(untimed, { untimed = it; if (it) { mode = 0; days = ArrayList(); every = ""; flexible = false } })
+                }
+                if (!untimed) TimeRow(time)
+                SectionLabel(stringResource(R.string.duration_label))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(0, 15, 30, 45, 60, 90).forEach { m ->
+                        FilterChip(duration == m, { duration = m }, label = { Text(if (m == 0) "—" else stringResource(R.string.minutes_short, m)) })
+                    }
+                }
+                if (!untimed) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(0 to R.string.mode_once, 1 to R.string.mode_weekdays, 2 to R.string.mode_every).forEach { (m, label) ->
                         FilterChip(
@@ -243,6 +265,7 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
                     ).forEach { (p, label, hour) ->
                         FilterChip(period == p, { time.hour = hour; time.minute = 0 }, label = { Text(stringResource(label)) })
                     }
+                }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(

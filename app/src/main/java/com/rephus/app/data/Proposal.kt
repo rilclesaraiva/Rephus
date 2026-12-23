@@ -63,7 +63,7 @@ fun changeFor(p: Proposal, tasks: List<Task>): ProposalChange = when (p.kind) {
         if (task == null || task.version != p.baseVersion) ProposalChange.Stale
         else if (p.kind == "step") ProposalChange.Edit(task.id) { it.copy(firstStep = p.firstStep) }
         else ProposalChange.Edit(task.id) {
-            it.copy(hour = p.hour ?: it.hour, minute = p.minute ?: it.minute, due = p.due ?: it.due)
+            it.copy(hour = p.hour ?: it.hour, minute = p.minute ?: it.minute, due = p.due ?: it.due, untimed = if (p.hour != null) false else it.untimed)
         }
     }
 }

@@ -395,4 +395,9 @@
     <string name="detail_edit">Edit</string>
     <string name="pick_time">Time</string>
     <string name="done_label">Done</string>
+    <string name="untimed_box">No time yet</string>
+    <string name="untimed_switch">No time yet</string>
+    <string name="untimed_sub">Waits in a box and never rings until you pick a time</string>
+    <string name="duration_label">How long</string>
+    <string name="minutes_short">%1$d min</string>
 </resources>

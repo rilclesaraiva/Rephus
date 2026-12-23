@@ -57,8 +57,9 @@ fun TodayScreen(tasks: List<Task>, events: List<Event>, onEdit: (Int) -> Unit) {
     val zone = ZoneId.systemDefault()
     var picked by rememberSaveable { mutableStateOf(today.toEpochDay()) }
     val day = LocalDate.ofEpochDay(picked)
-    val late = tasks.filter { it.isLate(today) }.sortedBy { it.nextAt }
-    val onDay = tasks.filter { it.occursOn(day, today, zone) }.sortedWith(compareBy({ it.hour }, { it.minute }))
+    val late = tasks.filter { !it.untimed && it.isLate(today) }.sortedBy { it.nextAt }
+    val untimed = tasks.filter { it.untimed }
+    val onDay = tasks.filter { !it.untimed && it.occursOn(day, today, zone) }.sortedWith(compareBy({ it.hour }, { it.minute }))
     val done = doneOn(events, today)
     Page(stringResource(R.string.today_title)) {
         Text(
@@ -102,6 +103,10 @@ fun TodayScreen(tasks: List<Task>, events: List<Event>, onEdit: (Int) -> Unit) {
             Text(stringResource(R.string.nothing_today), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
         }
         onDay.forEach { TaskRow(it, late = false, onEdit) }
+        if (untimed.isNotEmpty()) {
+            Text(stringResource(R.string.untimed_box), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
+            untimed.forEach { TaskRow(it, late = false, onEdit) }
+        }
         if (done.isNotEmpty()) {
             GroupTitle(stringResource(R.string.done_today), Green)
             done.forEach { event ->

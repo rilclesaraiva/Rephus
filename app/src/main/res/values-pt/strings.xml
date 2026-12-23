@@ -394,4 +394,9 @@
     <string name="detail_edit">Editar</string>
     <string name="pick_time">Hora</string>
     <string name="done_label">Pronto</string>
+    <string name="untimed_box">Sem hora ainda</string>
+    <string name="untimed_switch">Sem hora ainda</string>
+    <string name="untimed_sub">Fica numa caixa e não toca até você escolher a hora</string>
+    <string name="duration_label">Quanto tempo</string>
+    <string name="minutes_short">%1$d min</string>
 </resources>

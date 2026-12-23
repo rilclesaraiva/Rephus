@@ -58,6 +58,7 @@
 - Drag sideways on Now, Today, Results or Menu to move to the neighbouring tab; the next page follows your finger.
 - New task: the time is a rounded row that opens the clock in a bottom sheet.
 - - Now: tapping the task card opens its details. New task form: fields and options sit in filled rounded blocks.
+- - Tasks can have a duration and can be saved with no time yet: they wait in a "No time yet" box in Today, never ring, and get a time when you pick one. Tasks saved before keep working.
 
 ### Fixed
 - A double tap can no longer mark the next task.
