@@ -75,7 +75,8 @@ object ClaudeAct {
         val store = TaskStore(context)
         val log = ClaudeLog(context)
         val batch = System.currentTimeMillis()
-        for (p in link.queue().filter { it.auto }) {
+        val autonomy = Autonomy(context)
+        for (p in link.queue().filter { it.auto && autonomy.released(it.kind) }) {
             val change = changeFor(p, store.all()) as? ProposalChange.Edit ?: continue
             val before = store.find(change.id) ?: continue
             if (!store.change(change.id, change.edit)) continue

@@ -67,6 +67,7 @@
 - - Settings → About now follows the BoomListener layout: icon, name and version chips, then grouped rows with the developer's GitHub photo (saved on the phone, checked at most once a week, skipped in offline mode).
 - - Refusing one of Claude's proposals now lets you write a short reason, which Claude can read in its log.
 - - Two optional notices in Reminders: a morning "Plan of the day" (from 8:00) and a "Night summary" (from 21:00), each at most once a day and skipped when there is nothing to say.
+- - "Release Claude" (Settings → Claude): after 10 of your own decisions in 60 days with at least 90% approved, the app offers to let Claude apply that type of change (move time or deadline, first step) by itself. Creating tasks can never be released. Two undos in 14 days suspend a released type and counting starts over. Claude's direct changes now apply only to released types. Idea inspired by Flow (GPL-3.0); no code copied.
 
 ### Fixed
 - A double tap can no longer mark the next task.

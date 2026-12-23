@@ -16,3 +16,7 @@ Last updated: December 5, 2026
 Weather data by [Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); free API for non-commercial use.
 
 The app icon is original to this project.
+
+## Inspiration
+
+- Flow (GPL-3.0): the idea of learning on the phone from the person's own decisions, used in "Release Claude". Only the idea was reimplemented; no code was copied.

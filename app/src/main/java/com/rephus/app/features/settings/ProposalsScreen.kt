@@ -29,6 +29,7 @@ import com.rephus.app.core.RephusTextField
 import com.rephus.app.core.SheetTitle
 import com.rephus.app.core.RephusSheet
 import com.rephus.app.core.RephusCard
+import com.rephus.app.data.Autonomy
 import com.rephus.app.data.ClaudeLink
 import com.rephus.app.data.Offline
 import com.rephus.app.data.Proposal
@@ -66,6 +67,7 @@ fun ProposalsScreen() {
     fun decide(p: Proposal, approve: Boolean, note: String = "") {
         if (!approve) {
             link.settle(p.id, "rejected", note.trim().take(300))
+            Autonomy(context).record(p.kind, "rejected")
         } else {
             val applied = when (val change = changeFor(p, store.all())) {
                 is ProposalChange.NewTask -> { store.add(change.task); true }
@@ -74,6 +76,7 @@ fun ProposalsScreen() {
             }
             if (!applied) stale = true
             link.settle(p.id, if (applied) "approved" else "stale")
+            if (applied) Autonomy(context).record(p.kind, "approved")
         }
         inBackground({ link.flush() }) {}
         tick++

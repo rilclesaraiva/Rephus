@@ -446,4 +446,16 @@
     <string name="summary_text">Feito hoje: %1$d. Ainda abertas: %2$d.</string>
     <string name="day_plan_switch">Plano do dia (de manhã)</string>
     <string name="night_summary_switch">Resumo da noite</string>
+    <string name="release_title">Liberar o Claude</string>
+    <string name="release_row_sub">Quais mudanças ele pode fazer sozinho</string>
+    <string name="release_sub">Você decide, um tipo por vez. O app só sugere quando as suas respostas mostram que você costuma concordar.</string>
+    <string name="release_none">Nenhuma decisão ainda.</string>
+    <string name="release_counts">%1$d decisões em 60 dias · %2$d%% aprovadas</string>
+    <string name="release_learning">%1$d de %2$d decisões · ainda aprendendo</string>
+    <string name="release_do">Deixar o Claude fazer sozinho</string>
+    <string name="release_on_sub">Liberado. Tudo fica no Registro do Claude, com desfazer.</string>
+    <string name="release_suspended_sub">Suspenso após 2 desfazer em 14 dias. Voltou a propor; a contagem recomeça.</string>
+    <string name="release_back">Voltar a propor</string>
+    <string name="release_log">Ver o registro</string>
+    <string name="release_create_sub">Sempre pede o seu ok. Não pode ser liberado.</string>
 </resources>

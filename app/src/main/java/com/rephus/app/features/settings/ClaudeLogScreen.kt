@@ -22,6 +22,8 @@ import com.rephus.app.core.RephusCard
 import com.rephus.app.core.formatDate
 import com.rephus.app.core.formatTime
 import com.rephus.app.data.Applied
+import com.rephus.app.data.Autonomy
+import com.rephus.app.data.kind
 import com.rephus.app.data.ClaudeLog
 import com.rephus.app.data.TaskStore
 import com.rephus.app.data.undo
@@ -39,6 +41,7 @@ fun ClaudeLogScreen() {
 
     fun undoOne(a: Applied) {
         if (a.status != "applied") return
+        Autonomy(context).undone(a.kind())
         val task = store.find(a.taskId)
         if (task == null) { log.mark(a.id, "undone", ""); return }
         val kept = undo(task, a).second

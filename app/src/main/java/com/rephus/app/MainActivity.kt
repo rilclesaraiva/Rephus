@@ -97,13 +97,14 @@ import com.rephus.app.features.results.ResultsScreen
 import com.rephus.app.features.routines.RoutinesScreen
 import com.rephus.app.features.settings.AboutScreen
 import com.rephus.app.features.settings.ClaudeLogScreen
+import com.rephus.app.features.settings.ReleaseScreen
 import com.rephus.app.features.settings.ClaudeScreen
 import com.rephus.app.features.settings.ProposalsScreen
 import com.rephus.app.features.settings.SettingsScreen
 import com.rephus.app.features.tasks.TaskEditScreen
 import com.rephus.app.features.tasks.TaskListScreen
 
-private enum class Route { NOW, TODAY, CREATE, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, SET_LOOK, SET_REMIND, SET_CARE, SET_CLAUDE, PROPOSALS, CLAUDE_LOG, SET_SYSTEM, ABOUT, CARE, DECIDE, FOCUS, MENU, MAGI, MAGI_SETTINGS, DETAIL }
+private enum class Route { NOW, TODAY, CREATE, LIST, EDIT, INBOX, RESULTS, ROUTINES, SETTINGS, SET_LOOK, SET_REMIND, SET_CARE, SET_CLAUDE, PROPOSALS, CLAUDE_LOG, CLAUDE_RELEASE, SET_SYSTEM, ABOUT, CARE, DECIDE, FOCUS, MENU, MAGI, MAGI_SETTINGS, DETAIL }
 
 /** Entry point: the only place that knows every feature and navigates between them. */
 class MainActivity : ComponentActivity() {
@@ -248,7 +249,7 @@ class MainActivity : ComponentActivity() {
         BackHandler(enabled = route != Route.NOW) {
             route = when (route) {
                 Route.ABOUT, Route.MAGI_SETTINGS, Route.SET_LOOK, Route.SET_REMIND, Route.SET_CARE, Route.SET_CLAUDE, Route.SET_SYSTEM -> Route.SETTINGS
-                Route.PROPOSALS, Route.CLAUDE_LOG -> Route.SET_CLAUDE
+                Route.PROPOSALS, Route.CLAUDE_LOG, Route.CLAUDE_RELEASE -> Route.SET_CLAUDE
                 Route.MAGI -> Route.DECIDE
                 Route.LIST, Route.DETAIL, Route.INBOX, Route.ROUTINES, Route.CARE, Route.DECIDE, Route.FOCUS, Route.SETTINGS -> Route.MENU
                 else -> Route.NOW
@@ -513,8 +514,9 @@ class MainActivity : ComponentActivity() {
                     onOpenCare = { route = Route.CARE },
                 )
             }
-            Route.SET_CLAUDE -> ClaudeScreen({ route = Route.PROPOSALS }, { route = Route.CLAUDE_LOG })
+            Route.SET_CLAUDE -> ClaudeScreen({ route = Route.PROPOSALS }, { route = Route.CLAUDE_LOG }, { route = Route.CLAUDE_RELEASE })
             Route.CLAUDE_LOG -> ClaudeLogScreen()
+            Route.CLAUDE_RELEASE -> ReleaseScreen { route = Route.CLAUDE_LOG }
             Route.PROPOSALS -> ProposalsScreen()
             Route.SET_SYSTEM -> SystemScreen(BuildConfig.VERSION_NAME)
             Route.ABOUT -> AboutScreen(version = BuildConfig.VERSION_NAME, buildType = BuildConfig.BUILD_TYPE.uppercase())

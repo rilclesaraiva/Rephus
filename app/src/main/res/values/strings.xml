@@ -447,4 +447,16 @@
     <string name="summary_text">Done today: %1$d. Still open: %2$d.</string>
     <string name="day_plan_switch">Plan of the day (morning)</string>
     <string name="night_summary_switch">Night summary</string>
+    <string name="release_title">Release Claude</string>
+    <string name="release_row_sub">Which changes it may make by itself</string>
+    <string name="release_sub">You decide, one type at a time. The app only suggests when your own answers show you usually agree.</string>
+    <string name="release_none">No decisions yet.</string>
+    <string name="release_counts">%1$d decisions in 60 days · %2$d%% approved</string>
+    <string name="release_learning">%1$d of %2$d decisions · still learning</string>
+    <string name="release_do">Let Claude do it by itself</string>
+    <string name="release_on_sub">Released. Everything goes in Claude\'s log, with undo.</string>
+    <string name="release_suspended_sub">Suspended after 2 undos in 14 days. Back to proposing; counting starts again.</string>
+    <string name="release_back">Back to proposing</string>
+    <string name="release_log">See the log</string>
+    <string name="release_create_sub">Always asks for your ok. Cannot be released.</string>
 </resources>

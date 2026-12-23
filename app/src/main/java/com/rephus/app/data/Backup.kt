@@ -16,7 +16,7 @@ const val BACKUP_FORMAT = 1
 
 /** The person's data and settings: all of it goes in a backup. */
 val DATA_PREFS = listOf(
-    "tasks_v1", "inbox_v1", "routines", "free_v1", "habits_v1", "water", "weather", "focus", "magi_profile", "log", "settings", "goals_v1", "claude_log",
+    "tasks_v1", "inbox_v1", "routines", "free_v1", "habits_v1", "water", "weather", "focus", "magi_profile", "log", "settings", "goals_v1", "claude_log", "autonomy",
 )
 
 /** Never in a backup (the MAGI key, the server token, update bookkeeping), but "Delete my data" removes them too. */
