@@ -407,4 +407,17 @@
     <string name="notice_end">Faltam %1$d min</string>
     <string name="warn_before">Avisar 10 minutos antes de uma tarefa</string>
     <string name="warn_end">Avisar 5 minutos antes de acabar</string>
+    <string name="goals_title">Metas</string>
+    <string name="goal_add">Nova meta</string>
+    <string name="goal_name">Nome</string>
+    <string name="goal_time">Tempo gasto</string>
+    <string name="goal_count">Tarefas terminadas</string>
+    <string name="goal_minimum">Mínimo</string>
+    <string name="goal_limit">Limite</string>
+    <string name="goal_target_minutes">Minutos</string>
+    <string name="goal_target_tasks">Tarefas</string>
+    <string name="area_all">Todas as áreas</string>
+    <string name="area_none">Sem área</string>
+    <string name="by_area_title">Tempo por área (30 dias)</string>
+    <string name="by_hour_title">Quando você começa as coisas</string>
 </resources>

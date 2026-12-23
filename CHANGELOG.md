@@ -61,6 +61,7 @@
 - - Tasks can have a duration and can be saved with no time yet: they wait in a "No time yet" box in Today, never ring, and get a time when you pick one. Tasks saved before keep working.
 - - Today: a Timeline view next to the list. The day is a grid of hours; hold a task and drag to move it, drag its bottom edge to change how long it takes. A change that would overlap another task is not saved.
 - - While you do a task, a quiet notification counts down to its end (its duration, or 30 minutes). Two optional heads-ups in Settings → Reminders: 10 minutes before a task rings and 5 minutes before a started one ends.
+- - Results: goals with a deadline that follow themselves from the log (time spent or tasks finished, for all areas or one; a minimum to reach or a limit not to pass; an expired minimum keeps counting through today), time by area for the last 30 days, and the hours at which you start things.
 
 ### Fixed
 - A double tap can no longer mark the next task.

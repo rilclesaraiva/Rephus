@@ -408,4 +408,17 @@
     <string name="notice_end">%1$d min left</string>
     <string name="warn_before">Warn 10 minutes before a task</string>
     <string name="warn_end">Warn 5 minutes before it ends</string>
+    <string name="goals_title">Goals</string>
+    <string name="goal_add">New goal</string>
+    <string name="goal_name">Name</string>
+    <string name="goal_time">Time spent</string>
+    <string name="goal_count">Tasks finished</string>
+    <string name="goal_minimum">Minimum</string>
+    <string name="goal_limit">Limit</string>
+    <string name="goal_target_minutes">Minutes</string>
+    <string name="goal_target_tasks">Tasks</string>
+    <string name="area_all">All areas</string>
+    <string name="area_none">No area</string>
+    <string name="by_area_title">Time by area (30 days)</string>
+    <string name="by_hour_title">When you start things</string>
 </resources>

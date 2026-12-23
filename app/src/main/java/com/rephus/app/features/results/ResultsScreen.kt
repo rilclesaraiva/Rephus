@@ -86,6 +86,7 @@ fun ResultsScreen(events: List<Event>, onClear: () -> Unit, onMood: (LocalDate, 
             NumberCard(Modifier.weight(1f), Color(0xFFE0443E), "%.1f".format(sums.perDay), R.string.stat_per_day)
         }
         Spacer(Modifier.height(24.dp))
+        GoalsSection(events)
         val now = remember(events) { week(events, today) }
         val before = remember(events) { week(events, today.minusDays(7)) }
         Text(stringResource(R.string.week_title), style = MaterialTheme.typography.titleMedium)
