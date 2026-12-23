@@ -18,6 +18,14 @@ const val EXTRA_ALARM = "alarm"
 
 private const val ACTION_RING = "com.rephus.app.RING"
 private const val ACTION_START = "com.rephus.app.START"
+private const val ACTION_BEFORE = "com.rephus.app.BEFORE"
+private const val ACTION_END = "com.rephus.app.END"
+private const val DOING = "doing"
+private const val NOTICE = "notice"
+private const val BEFORE_MIN = 10
+private const val END_MIN = 5
+private const val NOTICE_BASE = 2_000_000
+private const val DOING_BASE = 3_000_000
 private const val EXTRA_ID = "id"
 private const val CHANNEL = "alarm"
 private const val RING_FOR = 60_000L
@@ -34,10 +42,63 @@ object Alarms {
             AlarmManager.AlarmClockInfo(task.nextAt, open(context, task.id)),
             broadcast(context, ACTION_RING, task.id),
         )
+        // A heads-up a little before it rings.
+        val before = task.nextAt - BEFORE_MIN * 60_000L
+        if (AppPrefs(context).warnBefore && !task.pending && before > System.currentTimeMillis()) {
+            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, before, broadcast(context, ACTION_BEFORE, task.id))
+        } else {
+            manager.cancel(broadcast(context, ACTION_BEFORE, task.id))
+        }
+    }
+
+    /** While a task is being done: a quiet notification that counts down to its end, and a warning near the end. */
+    fun doing(context: Context, task: Task) {
+        if (task.startedAt == 0L) return
+        val end = task.startedAt + task.minutes() * 60_000L
+        val now = System.currentTimeMillis()
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel(DOING, context.getString(R.string.doing_channel), NotificationManager.IMPORTANCE_LOW))
+        if (end > now) {
+            val icon = Icon.createWithResource(context, R.drawable.ic_launcher_monochrome)
+            manager.notify(
+                DOING_BASE + task.id,
+                Notification.Builder(context, DOING)
+                    .setSmallIcon(icon).setContentTitle(task.title).setContentText(task.firstStep)
+                    .setOngoing(true).setOnlyAlertOnce(true).setCategory(Notification.CATEGORY_PROGRESS)
+                    .setShowWhen(true).setWhen(end).setUsesChronometer(true).setChronometerCountDown(true)
+                    .setTimeoutAfter(end - now).setContentIntent(open(context, task.id)).build(),
+            )
+        } else manager.cancel(DOING_BASE + task.id)
+        val alarms = context.getSystemService(AlarmManager::class.java)
+        val warnAt = end - END_MIN * 60_000L
+        val canExact = android.os.Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()
+        if (AppPrefs(context).warnEnd && task.minutes() >= 2 * END_MIN && warnAt > now && canExact) {
+            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, warnAt, broadcast(context, ACTION_END, task.id))
+        } else alarms.cancel(broadcast(context, ACTION_END, task.id))
+    }
+
+    fun undoing(context: Context, id: Int) {
+        context.getSystemService(NotificationManager::class.java).cancel(DOING_BASE + id)
+        context.getSystemService(AlarmManager::class.java).cancel(broadcast(context, ACTION_END, id))
+    }
+
+    /** A plain heads-up ([text] is already worded) that does not ring. */
+    fun notice(context: Context, task: Task, text: String) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel(NOTICE, context.getString(R.string.notice_channel), NotificationManager.IMPORTANCE_DEFAULT))
+        manager.notify(
+            NOTICE_BASE + task.id,
+            Notification.Builder(context, NOTICE)
+                .setSmallIcon(Icon.createWithResource(context, R.drawable.ic_launcher_monochrome))
+                .setContentTitle(task.title).setContentText(text).setAutoCancel(true)
+                .setContentIntent(open(context, task.id)).build(),
+        )
     }
 
     fun cancel(context: Context, id: Int) {
         context.getSystemService(AlarmManager::class.java).cancel(broadcast(context, ACTION_RING, id))
+        context.getSystemService(AlarmManager::class.java).cancel(broadcast(context, ACTION_BEFORE, id))
+        undoing(context, id)
         dismiss(context, id)
     }
 
@@ -97,6 +158,9 @@ class AlarmReceiver : BroadcastReceiver() {
         when (intent.action) {
             ACTION_RING -> TaskStore(context).ring(id)
             ACTION_START -> TaskStore(context).start(id)
+            ACTION_BEFORE -> TaskStore(context).find(id)?.let { Alarms.notice(context, it, context.getString(R.string.notice_before, BEFORE_MIN)) }
+            ACTION_END -> TaskStore(context).find(id)?.takeIf { it.startedAt != 0L }
+                ?.let { Alarms.notice(context, it, context.getString(R.string.notice_end, END_MIN)) }
         }
     }
 }

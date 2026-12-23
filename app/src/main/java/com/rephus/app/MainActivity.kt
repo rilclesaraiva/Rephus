@@ -479,7 +479,10 @@ class MainActivity : ComponentActivity() {
                 var changed by remember { mutableIntStateOf(0) }
                 val water = remember { Water(applicationContext) }
                 val plan = remember(changed) { water.plan() }
+                val prefs = remember { AppPrefs(applicationContext) }
                 RemindSettingsScreen(
+                    warnBefore = remember(changed) { prefs.warnBefore }, onWarnBefore = { prefs.warnBefore = it; changed++; store.rescheduleAll() },
+                    warnEnd = remember(changed) { prefs.warnEnd }, onWarnEnd = { prefs.warnEnd = it; changed++; store.rescheduleAll() },
                     alarmsBlocked = blocked,
                     onFixAlarms = fixAlarms,
                     onRoutines = { route = Route.ROUTINES },

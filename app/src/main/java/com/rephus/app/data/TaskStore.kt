@@ -79,12 +79,14 @@ class TaskStore(private val context: Context) {
         val begun = task.begin(System.currentTimeMillis(), ZoneId.systemDefault())
         put(begun)
         log.add(EventType.START, begun)
+        Alarms.doing(context, begun)
     }
 
     /** [rating] is how it went: good, ok or stopped. */
     fun finish(id: Int, rating: String) {
         val task = find(id)?.takeIf { it.startedAt != 0L } ?: return
         // "done" closes a deadline task for good and counts as having gone well.
+        Alarms.undoing(context, id)
         log.add(EventType.FINISH, task, if (rating == "done") "good" else rating)
         val next = if (rating == "done") null else task.finish()
         if (next == null) delete(id) else put(next)
@@ -151,7 +153,7 @@ class TaskStore(private val context: Context) {
 
     /** After a reboot, app update or clock change. Overdue alarms fire right away. */
     fun rescheduleAll() {
-        all().forEach { Alarms.schedule(context, it) }
+        all().forEach { Alarms.schedule(context, it); Alarms.doing(context, it) }
         Nudges.schedule(context)
     }
 

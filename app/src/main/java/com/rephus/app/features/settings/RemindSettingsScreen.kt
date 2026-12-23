@@ -24,6 +24,8 @@ import com.rephus.app.core.SettingsSection
 fun RemindSettingsScreen(
     alarmsBlocked: Boolean, onFixAlarms: () -> Unit, onRoutines: () -> Unit, onFocus: () -> Unit,
     waterOn: Boolean, waterGoal: Int, onWater: (Boolean) -> Unit,
+    warnBefore: Boolean = true, onWarnBefore: (Boolean) -> Unit = {},
+    warnEnd: Boolean = true, onWarnEnd: (Boolean) -> Unit = {},
 ) {
     Page(stringResource(R.string.cat_remind)) {
         RephusCard {
@@ -36,6 +38,18 @@ fun RemindSettingsScreen(
                     )
                 }
                 Switch(waterOn, onWater)
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        RephusCard {
+            listOf(
+                Triple(R.string.warn_before, warnBefore, onWarnBefore),
+                Triple(R.string.warn_end, warnEnd, onWarnEnd),
+            ).forEach { (label, on, change) ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(label), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Switch(on, change)
+                }
             }
         }
         Spacer(Modifier.height(16.dp))

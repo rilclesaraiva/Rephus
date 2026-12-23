@@ -17,6 +17,16 @@ class AppPrefs(context: Context) {
         get() = prefs.getString("theme", "system").orEmpty()
         set(value) = prefs.edit().putString("theme", value).apply()
 
+    /** A heads-up 10 minutes before a task rings. */
+    var warnBefore: Boolean
+        get() = prefs.getBoolean("warnBefore", true)
+        set(value) = prefs.edit().putBoolean("warnBefore", value).apply()
+
+    /** A heads-up 5 minutes before a started task ends. */
+    var warnEnd: Boolean
+        get() = prefs.getBoolean("warnEnd", true)
+        set(value) = prefs.edit().putBoolean("warnEnd", value).apply()
+
     var offline: Boolean
         get() = prefs.getBoolean("offline", false)
         set(value) {

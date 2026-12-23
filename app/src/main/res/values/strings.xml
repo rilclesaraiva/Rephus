@@ -402,4 +402,10 @@
     <string name="minutes_short">%1$d min</string>
     <string name="view_list">List</string>
     <string name="view_line">Timeline</string>
+    <string name="doing_channel">Task in progress</string>
+    <string name="notice_channel">Heads-ups</string>
+    <string name="notice_before">Starts in %1$d min</string>
+    <string name="notice_end">%1$d min left</string>
+    <string name="warn_before">Warn 10 minutes before a task</string>
+    <string name="warn_end">Warn 5 minutes before it ends</string>
 </resources>

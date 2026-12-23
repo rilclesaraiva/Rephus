@@ -401,4 +401,10 @@
     <string name="minutes_short">%1$d min</string>
     <string name="view_list">Lista</string>
     <string name="view_line">Linha do tempo</string>
+    <string name="doing_channel">Tarefa em andamento</string>
+    <string name="notice_channel">Avisos</string>
+    <string name="notice_before">Começa em %1$d min</string>
+    <string name="notice_end">Faltam %1$d min</string>
+    <string name="warn_before">Avisar 10 minutos antes de uma tarefa</string>
+    <string name="warn_end">Avisar 5 minutos antes de acabar</string>
 </resources>
