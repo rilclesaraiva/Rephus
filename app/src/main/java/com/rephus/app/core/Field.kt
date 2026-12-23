@@ -3,6 +3,7 @@ package com.rephus.app.core
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,6 +62,11 @@ fun RephusTextField(
         value, onValueChange, modifier.onFocusChanged { focused = it.isFocused },
         enabled = enabled, label = label, placeholder = placeholder, visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions, singleLine = singleLine, minLines = minLines, shape = shape,
+        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+            unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+        ),
     )
 }
 

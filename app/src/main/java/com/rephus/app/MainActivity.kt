@@ -278,6 +278,7 @@ class MainActivity : ComponentActivity() {
                 onShowAll = { showAll = true },
                 onPostpone = store::postpone,
                 onDayChanged = store::dayChanged,
+                onOpen = { editing = it; draft = ""; route = Route.DETAIL },
                 tooBig = tooBig(tasks, log),
                 onEdit = { editing = it; draft = ""; route = Route.EDIT },
                 heavyDay = heavyDay(tasks, log, System.currentTimeMillis(), LocalDate.now(), ZoneId.systemDefault()),

@@ -245,7 +245,11 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.important), style = MaterialTheme.typography.titleSmall)
                         Text(
@@ -261,6 +265,7 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
                         FilterChip(selected = area == key, onClick = { area = if (area == key) "" else key }, label = { Text(stringResource(label)) })
                     }
                 }
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 16.dp)) {
                 CollapsePanel(stringResource(R.string.more_options)) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 8.dp)) {
                         RephusTextField(note, { note = it }, full, shape = shape, label = { Text(stringResource(R.string.field_note)) })
@@ -268,6 +273,7 @@ fun TaskEditScreen(task: Task?, initialTitle: String, initialImportant: Boolean,
                         RephusTextField(obstacle, { obstacle = it }, full, shape = shape, label = { Text(stringResource(R.string.field_obstacle)) })
                         RephusTextField(plan, { plan = it }, full, shape = shape, label = { Text(stringResource(R.string.field_plan)) })
                     }
+                }
                 }
                 if (obstacle.isBlank() != plan.isBlank()) {
                     Text(stringResource(R.string.plan_needs_both), color = MaterialTheme.colorScheme.error)

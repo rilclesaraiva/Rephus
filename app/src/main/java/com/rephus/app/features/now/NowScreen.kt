@@ -67,6 +67,7 @@ fun NowScreen(
     onDayChanged: (Int) -> Unit,
     tooBig: Task?,
     onEdit: (Int) -> Unit,
+    onOpen: (Int) -> Unit = {},
     heavyDay: Pair<Int, Int>?,
     onLighten: () -> Unit,
 ) {
@@ -135,7 +136,7 @@ fun NowScreen(
             Text(stringResource(R.string.now_empty))
         } else {
             val context = LocalContext.current
-            RephusCard {
+            RephusCard(Modifier.clickable { onOpen(task.id) }) {
                 val when_ = if (!task.pending && task.startedAt == 0L) {
                     stringResource(
                         R.string.next_at,
