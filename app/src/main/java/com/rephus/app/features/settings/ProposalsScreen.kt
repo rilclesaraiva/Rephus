@@ -25,6 +25,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.rephus.app.R
 import com.rephus.app.core.Page
+import com.rephus.app.core.RephusTextField
+import com.rephus.app.core.SheetTitle
+import com.rephus.app.core.RephusSheet
 import com.rephus.app.core.RephusCard
 import com.rephus.app.data.ClaudeLink
 import com.rephus.app.data.Offline
@@ -54,13 +57,15 @@ fun ProposalsScreen() {
         if (link.paired && !Offline.on) inBackground({ link.sync(store.all()) }) {}
     }
 
+    var rejecting by remember { mutableStateOf<Proposal?>(null) }
+    var reason by remember { mutableStateOf("") }
     tick.let { }
     val queue = link.queue()
     val tasks = store.all()
 
-    fun decide(p: Proposal, approve: Boolean) {
+    fun decide(p: Proposal, approve: Boolean, note: String = "") {
         if (!approve) {
-            link.settle(p.id, "rejected")
+            link.settle(p.id, "rejected", note.trim().take(300))
         } else {
             val applied = when (val change = changeFor(p, store.all())) {
                 is ProposalChange.NewTask -> { store.add(change.task); true }
@@ -75,6 +80,19 @@ fun ProposalsScreen() {
     }
 
     Page(stringResource(R.string.proposals_title)) {
+        rejecting?.let { p ->
+            RephusSheet({ rejecting = null }) {
+                SheetTitle(stringResource(R.string.prop_reject_why))
+                RephusTextField(
+                    reason, { reason = it.take(300) }, Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.prop_reject_reason)) }, minLines = 2,
+                )
+                Spacer(Modifier.height(12.dp))
+                Button(onClick = { decide(p, false, reason); closeThen { rejecting = null } }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.prop_reject))
+                }
+            }
+        }
         if (queue.isEmpty()) {
             Text(
                 stringResource(R.string.proposals_empty),
@@ -127,7 +145,7 @@ fun ProposalsScreen() {
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton({ decide(p, false) }, Modifier.weight(1f), shape = RoundedCornerShape(50)) {
+                    OutlinedButton({ rejecting = p; reason = "" }, Modifier.weight(1f), shape = RoundedCornerShape(50)) {
                         Text(stringResource(R.string.prop_reject))
                     }
                     Button({ decide(p, true) }, Modifier.weight(1f), shape = RoundedCornerShape(50)) {

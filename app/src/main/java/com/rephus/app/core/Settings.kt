@@ -46,7 +46,7 @@ enum class Accent(val light: Color, val onLight: Color, val dark: Color, val onD
 }
 
 /** Small drawn icons, so the app needs no icon library. */
-enum class Glyph { THEME, BELL, DROP, DOTS, GEAR, INFO, SPARK }
+enum class Glyph { THEME, BELL, DROP, DOTS, GEAR, INFO, SPARK, PERSON, CODE, NEWS, BUG, SHIELD, DOC, HEART }
 
 @Composable
 private fun GlyphIcon(glyph: Glyph, color: Color) {
@@ -107,6 +107,51 @@ private fun GlyphIcon(glyph: Glyph, color: Color) {
                 }
                 drawPath(star, color)
             }
+            Glyph.PERSON -> {
+                drawCircle(color, w * 0.18f, Offset(w * 0.5f, h * 0.3f))
+                drawArc(color, 180f, 180f, true, Offset(w * 0.16f, h * 0.55f), Size(w * 0.68f, h * 0.7f))
+            }
+            Glyph.CODE -> {
+                drawLine(color, Offset(w * 0.35f, h * 0.25f), Offset(w * 0.12f, h * 0.5f), 2.dp.toPx(), StrokeCap.Round)
+                drawLine(color, Offset(w * 0.12f, h * 0.5f), Offset(w * 0.35f, h * 0.75f), 2.dp.toPx(), StrokeCap.Round)
+                drawLine(color, Offset(w * 0.65f, h * 0.25f), Offset(w * 0.88f, h * 0.5f), 2.dp.toPx(), StrokeCap.Round)
+                drawLine(color, Offset(w * 0.88f, h * 0.5f), Offset(w * 0.65f, h * 0.75f), 2.dp.toPx(), StrokeCap.Round)
+            }
+            Glyph.NEWS -> {
+                drawRoundRect(color, Offset(w * 0.16f, h * 0.14f), Size(w * 0.68f, h * 0.72f), androidx.compose.ui.geometry.CornerRadius(w * 0.08f), style = line)
+                drawLine(color, Offset(w * 0.3f, h * 0.38f), Offset(w * 0.7f, h * 0.38f), 2.dp.toPx(), StrokeCap.Round)
+                drawLine(color, Offset(w * 0.3f, h * 0.58f), Offset(w * 0.6f, h * 0.58f), 2.dp.toPx(), StrokeCap.Round)
+            }
+            Glyph.BUG -> {
+                drawOval(color, Offset(w * 0.28f, h * 0.3f), Size(w * 0.44f, h * 0.56f))
+                drawCircle(color, w * 0.13f, Offset(w * 0.5f, h * 0.22f))
+                drawLine(color, Offset(w * 0.12f, h * 0.45f), Offset(w * 0.3f, h * 0.5f), 2.dp.toPx(), StrokeCap.Round)
+                drawLine(color, Offset(w * 0.88f, h * 0.45f), Offset(w * 0.7f, h * 0.5f), 2.dp.toPx(), StrokeCap.Round)
+            }
+            Glyph.SHIELD -> {
+                val shield = Path().apply {
+                    moveTo(w * 0.5f, h * 0.08f)
+                    lineTo(w * 0.86f, h * 0.22f)
+                    lineTo(w * 0.86f, h * 0.5f)
+                    quadraticTo(w * 0.86f, h * 0.8f, w * 0.5f, h * 0.94f)
+                    quadraticTo(w * 0.14f, h * 0.8f, w * 0.14f, h * 0.5f)
+                    lineTo(w * 0.14f, h * 0.22f)
+                    close()
+                }
+                drawPath(shield, color)
+            }
+            Glyph.DOC -> {
+                drawRoundRect(color, Offset(w * 0.2f, h * 0.1f), Size(w * 0.6f, h * 0.8f), androidx.compose.ui.geometry.CornerRadius(w * 0.08f))
+            }
+            Glyph.HEART -> {
+                val heart = Path().apply {
+                    moveTo(w * 0.5f, h * 0.88f)
+                    cubicTo(w * 0.02f, h * 0.5f, w * 0.2f, h * 0.1f, w * 0.5f, h * 0.34f)
+                    cubicTo(w * 0.8f, h * 0.1f, w * 0.98f, h * 0.5f, w * 0.5f, h * 0.88f)
+                    close()
+                }
+                drawPath(heart, color)
+            }
             Glyph.INFO -> {
                 drawCircle(color, w * 0.07f, Offset(w * 0.5f, h * 0.24f))
                 drawLine(color, Offset(w * 0.5f, h * 0.42f), Offset(w * 0.5f, h * 0.82f), 2.5.dp.toPx(), StrokeCap.Round)
@@ -142,6 +187,7 @@ fun SettingsItem(
     danger: Boolean = false,
     chevron: Boolean = false,
     onClick: (() -> Unit)? = null,
+    image: androidx.compose.ui.graphics.ImageBitmap? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -149,7 +195,13 @@ fun SettingsItem(
     val click = if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().then(click)) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (glyph != null) {
+            if (image != null) {
+                androidx.compose.foundation.Image(
+                    image, null, Modifier.size(44.dp).clip(CircleShape),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                )
+                Spacer(Modifier.width(16.dp))
+            } else if (glyph != null) {
                 Box(
                     Modifier.size(44.dp).clip(CircleShape).background(if (dark) accent.dark else accent.light),
                     contentAlignment = Alignment.Center,

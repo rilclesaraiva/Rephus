@@ -64,6 +64,8 @@
 - - Results: goals with a deadline that follow themselves from the log (time spent or tasks finished, for all areas or one; a minimum to reach or a limit not to pass; an expired minimum keeps counting through today), time by area for the last 30 days, and the hours at which you start things.
 - - A task with no time yet can be marked as done from its details, or given a time.
 - - Settings → Claude: "Claude can act directly" now works. Only moving a time or deadline and setting a first step can be applied by Claude without your tap; creating tasks is still only proposed, and deleting or finishing never happen. Every change is listed in Claude's log with before and after and can be undone item by item or as a batch; a field you changed yourself afterwards is kept.
+- - Settings → About now follows the BoomListener layout: icon, name and version chips, then grouped rows with the developer's GitHub photo (saved on the phone, checked at most once a week, skipped in offline mode).
+- - Refusing one of Claude's proposals now lets you write a short reason, which Claude can read in its log.
 
 ### Fixed
 - A double tap can no longer mark the next task.

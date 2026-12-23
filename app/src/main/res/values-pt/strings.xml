@@ -430,4 +430,14 @@
     <string name="claude_kept">mantido: você mudou depois (%1$s)</string>
     <string name="claude_log_row">Registro do Claude</string>
     <string name="claude_log_sub">O que o Claude aplicou sozinho, com desfazer</string>
+    <string name="about_dev_sub">Brasil · toque para ver o perfil no GitHub</string>
+    <string name="about_source_sub">Código aberto, GPL-3.0</string>
+    <string name="about_news_sub">O que mudou em cada versão</string>
+    <string name="about_bug_sub">Abrir uma questão no GitHub</string>
+    <string name="about_privacy_sub">O que fica no seu celular e o que sai dele</string>
+    <string name="about_terms_sub">Regras para usar o app</string>
+    <string name="about_licenses_sub">Bibliotecas e créditos</string>
+    <string name="about_support_sub">Abre o repositório do projeto</string>
+    <string name="prop_reject_why">Por que não?</string>
+    <string name="prop_reject_reason">Motivo (opcional, o Claude lê)</string>
 </resources>

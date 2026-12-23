@@ -431,4 +431,14 @@
     <string name="claude_kept">kept, you changed it later: %1$s</string>
     <string name="claude_log_row">Claude\'s log</string>
     <string name="claude_log_sub">What Claude applied by itself, with undo</string>
+    <string name="about_dev_sub">Brazil · tap to see the profile on GitHub</string>
+    <string name="about_source_sub">Open source, GPL-3.0</string>
+    <string name="about_news_sub">What changed in each version</string>
+    <string name="about_bug_sub">Open an issue on GitHub</string>
+    <string name="about_privacy_sub">What stays on your phone and what leaves it</string>
+    <string name="about_terms_sub">Rules for using the app</string>
+    <string name="about_licenses_sub">Libraries and credits</string>
+    <string name="about_support_sub">Opens the project repository</string>
+    <string name="prop_reject_why">Why not?</string>
+    <string name="prop_reject_reason">Reason (optional, Claude reads it)</string>
 </resources>
