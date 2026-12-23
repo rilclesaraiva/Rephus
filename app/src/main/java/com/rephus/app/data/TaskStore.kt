@@ -92,6 +92,14 @@ class TaskStore(private val context: Context) {
         if (next == null) delete(id) else put(next)
     }
 
+    /** A task with no time yet is done without ever ringing: it counts as started and finished well. */
+    fun done(id: Int) {
+        val task = find(id)?.takeIf { it.untimed } ?: return
+        log.add(EventType.START, task)
+        log.add(EventType.FINISH, task, "good")
+        delete(id)
+    }
+
     fun postpone(id: Int, reason: String) {
         val task = find(id)?.takeIf { it.pending } ?: return
         Alarms.dismiss(context, id)

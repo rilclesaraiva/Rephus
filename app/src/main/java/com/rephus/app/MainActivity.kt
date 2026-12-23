@@ -513,7 +513,7 @@ class MainActivity : ComponentActivity() {
             Route.PROPOSALS -> ProposalsScreen()
             Route.SET_SYSTEM -> SystemScreen(BuildConfig.VERSION_NAME)
             Route.ABOUT -> AboutScreen(version = BuildConfig.VERSION_NAME, buildType = BuildConfig.BUILD_TYPE.uppercase())
-            Route.DETAIL -> TaskDetailScreen(tasks.firstOrNull { it.id == editing }) { editing = it; draft = ""; route = Route.EDIT }
+            Route.DETAIL -> TaskDetailScreen(tasks.firstOrNull { it.id == editing }, onDone = { store.done(it); route = Route.TODAY }) { editing = it; draft = ""; route = Route.EDIT }
         }
         }
         if (tab != null) TabPager(route, { route = it }, listOf(Route.NOW, Route.TODAY, Route.RESULTS, Route.MENU)) { Screen(it) } else Screen(route)

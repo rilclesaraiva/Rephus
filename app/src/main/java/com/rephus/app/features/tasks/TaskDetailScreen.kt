@@ -26,7 +26,7 @@ import java.time.LocalDate
 
 /** Everything about one task, read only; "Edit" opens the form. */
 @Composable
-fun TaskDetailScreen(task: Task?, onEdit: (Int) -> Unit) {
+fun TaskDetailScreen(task: Task?, onDone: (Int) -> Unit = {}, onEdit: (Int) -> Unit) {
     val context = LocalContext.current
     if (task == null) {
         Page(stringResource(R.string.detail_gone)) {}
@@ -53,7 +53,12 @@ fun TaskDetailScreen(task: Task?, onEdit: (Int) -> Unit) {
             if (task.note.isNotBlank()) Block(stringResource(R.string.your_note), task.note)
             if (task.plan.isNotBlank()) Block(stringResource(R.string.detail_plan), stringResource(R.string.if_then, task.obstacle, task.plan))
             Spacer(Modifier.height(6.dp))
-            Button(onClick = { onEdit(task.id) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.detail_edit)) }
+            if (task.untimed) {
+                Button(onClick = { onDone(task.id) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.detail_done)) }
+                androidx.compose.material3.OutlinedButton(onClick = { onEdit(task.id) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.detail_pick_time)) }
+            } else {
+                Button(onClick = { onEdit(task.id) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.detail_edit)) }
+            }
         }
     }
 }

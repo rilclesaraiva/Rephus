@@ -420,4 +420,6 @@
     <string name="area_none">Sem área</string>
     <string name="by_area_title">Tempo por área (30 dias)</string>
     <string name="by_hour_title">Quando você começa as coisas</string>
+    <string name="detail_done">Marcar como feita</string>
+    <string name="detail_pick_time">Escolher a hora</string>
 </resources>

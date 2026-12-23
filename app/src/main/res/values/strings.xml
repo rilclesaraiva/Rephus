@@ -421,4 +421,6 @@
     <string name="area_none">No area</string>
     <string name="by_area_title">Time by area (30 days)</string>
     <string name="by_hour_title">When you start things</string>
+    <string name="detail_done">Mark as done</string>
+    <string name="detail_pick_time">Pick a time</string>
 </resources>
