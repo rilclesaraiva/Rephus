@@ -54,11 +54,12 @@ export const TOOLS = [
   },
   {
     name: "propor_mudancas",
-    description: "Deixa na fila um lote de mudanças para o mantenedor aprovar no app (nada muda sem o toque dele). Tipos: criar (até 3 por lote), mover (hora e minuto e/ou prazo_dia de uma tarefa), primeiro_passo. Para mover e primeiro_passo cite tarefa_id e versao_base, lidos em ler_tarefas. Apagar e concluir não existem. Sempre dê o motivo em uma frase. Respeite recusas vistas em ler_registro. Propostas expiram em 48 horas.",
+    description: "Deixa na fila um lote de mudanças para o mantenedor aprovar no app (nada muda sem o toque dele). Tipos: criar (até 3 por lote), mover (hora e minuto e/ou prazo_dia de uma tarefa), primeiro_passo. Para mover e primeiro_passo cite tarefa_id e versao_base, lidos em ler_tarefas. Apagar e concluir não existem. Sempre dê o motivo em uma frase. Respeite recusas vistas em ler_registro. Propostas expiram em 48 horas. Com agir=true, mover e primeiro_passo podem ser aplicados pelo app sozinho (só se o mantenedor ligou Claude pode agir direto; ele vê tudo no Registro do Claude e desfaz); criar continua sendo só proposta.",
     inputSchema: {
       type: "object",
       properties: {
         motivo: { type: "string", description: "Por que, em uma frase, por exemplo: atraso no compromisso das 14h" },
+        agir: { type: "boolean", description: "true: mover e primeiro_passo podem ser aplicados direto se o mantenedor permitiu; padrão false" },
         itens: {
           type: "array", minItems: 1, maxItems: 10,
           items: {

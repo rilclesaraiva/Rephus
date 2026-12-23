@@ -386,7 +386,7 @@
     <string name="claude_propose">Let Claude propose</string>
     <string name="claude_propose_sub">He suggests; you approve in the queue</string>
     <string name="claude_act">Let Claude act directly</string>
-    <string name="claude_act_sub">Coming later: it applies by itself and lets you undo</string>
+    <string name="claude_act_sub">Moves and first steps are applied by Claude; creating is still only proposed</string>
     <string name="how_did_it_go_today">Just for today: how did it go?</string>
     <string name="detail_gone">This task no longer exists</string>
     <string name="detail_deadline">Deadline</string>
@@ -423,4 +423,12 @@
     <string name="by_hour_title">When you start things</string>
     <string name="detail_done">Mark as done</string>
     <string name="detail_pick_time">Pick a time</string>
+    <string name="claude_log_title">Claude\'s log</string>
+    <string name="claude_log_empty">Nothing applied by Claude yet.</string>
+    <string name="claude_undo_item">Undo</string>
+    <string name="claude_undo_batch">Undo the whole batch</string>
+    <string name="claude_undone">Undone</string>
+    <string name="claude_kept">kept, you changed it later: %1$s</string>
+    <string name="claude_log_row">Claude\'s log</string>
+    <string name="claude_log_sub">What Claude applied by itself, with undo</string>
 </resources>

@@ -39,7 +39,7 @@ import java.time.format.DateTimeFormatter
 
 /** Pair this phone with the Rephus server and send it the task list, so Claude can read it. */
 @Composable
-fun ClaudeScreen(onProposals: () -> Unit) {
+fun ClaudeScreen(onProposals: () -> Unit, onLog: () -> Unit = {}) {
     val context = LocalContext.current.applicationContext
     val uris = LocalUriHandler.current
     val link = remember { ClaudeLink(context) }
@@ -128,8 +128,12 @@ fun ClaudeScreen(onProposals: () -> Unit) {
                 )
                 SettingsItem(
                     stringResource(R.string.claude_act), stringResource(R.string.claude_act_sub),
-                    enabled = false,
-                    trailing = { Switch(false, null, enabled = false) },
+                    onClick = { link.act = !link.act; tick++ },
+                    trailing = { Switch(link.act, { link.act = it; tick++ }) },
+                )
+                SettingsItem(
+                    stringResource(R.string.claude_log_row), stringResource(R.string.claude_log_sub),
+                    chevron = true, onClick = onLog,
                 )
             }
             SettingsSection(null) {

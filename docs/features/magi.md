@@ -130,7 +130,7 @@ Passo separado depois da decisão. O formato de resposta dos núcleos não muda.
 12.4 Testes
 Decisão com 1 e com 2 votos válidos e com falha do Casper; prompt da consulta com o voto anterior; limite de tamanho no .md; parse, validação e recorte das tarefas sugeridas; prompt de sugestão com a proposta marcada como dado. Cobertos em `MagiTest`.
 
-> Status (21/12/2026): aprovado pelo mantenedor. Implementado: marcos 1 a 4 (pareamento, espelho, leitura e modo propor com fila no app). Não implementado: agir/desfazer (marco 5), tarefa agendada em produção, motor autônomo e 13.12. Em 13.5, apagar nunca é permitido; por isso o app só aceita propostas de criar, mover horário ou prazo, e primeiro passo.
+> Status (21/12/2026): aprovado pelo mantenedor. Implementado: marcos 1 a 4 (pareamento, espelho, leitura e modo propor com fila no app). Marco 5 (agir/desfazer, 23/12/2026): implementado no app e no servidor (`agir=true` marca mover e primeiro passo; criar nunca). Não implementado: tarefa agendada em produção, motor autônomo e 13.12. Em 13.5, apagar nunca é permitido; por isso o app só aceita propostas de criar, mover horário ou prazo, e primeiro passo.
 
 13. Contrato v2 (rascunho): o Claude do app como cérebro do Rephus
 O Rephus passa a ter um espelho das tarefas num servidor MCP remoto, que o Claude do app (ou uma tarefa agendada dele) lê e altera usando a assinatura do mantenedor, sem chave de API. O v1.1 (seções 1 a 12) continua valendo para o botão “Consultar o MAGI” com chave de API. Este rascunho só vira regra depois do aprovado do mantenedor e dos testes de 13.9.

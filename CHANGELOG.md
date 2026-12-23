@@ -63,6 +63,7 @@
 - - While you do a task, a quiet notification counts down to its end (its duration, or 30 minutes). Two optional heads-ups in Settings → Reminders: 10 minutes before a task rings and 5 minutes before a started one ends.
 - - Results: goals with a deadline that follow themselves from the log (time spent or tasks finished, for all areas or one; a minimum to reach or a limit not to pass; an expired minimum keeps counting through today), time by area for the last 30 days, and the hours at which you start things.
 - - A task with no time yet can be marked as done from its details, or given a time.
+- - Settings → Claude: "Claude can act directly" now works. Only moving a time or deadline and setting a first step can be applied by Claude without your tap; creating tasks is still only proposed, and deleting or finishing never happen. Every change is listed in Claude's log with before and after and can be undone item by item or as a batch; a field you changed yourself afterwards is kept.
 
 ### Fixed
 - A double tap can no longer mark the next task.

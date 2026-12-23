@@ -49,7 +49,7 @@ private object Vault {
  * The phone's link to the Rephus server: pairing, the device token and the sync of the task list.
  * The token lives only here, encrypted, and is never in a backup. Stored under "claude" (a private store).
  */
-class ClaudeLink(context: Context) {
+class ClaudeLink(private val context: Context) {
     private val prefs = context.getSharedPreferences("claude", Context.MODE_PRIVATE)
 
     private fun token(): String? = prefs.getString("token", null)?.let { Vault.open(it) }
@@ -71,6 +71,11 @@ class ClaudeLink(context: Context) {
         set(value) = prefs.edit().putBoolean("propose", value).apply()
 
     /** Claude's proposals still waiting for the person. */
+    /** Whether Claude may apply moves and first steps on its own. Off by default; every one can be undone. */
+    var act: Boolean
+        get() = prefs.getBoolean("act", false)
+        set(value) = prefs.edit().putBoolean("act", value).apply()
+
     fun queue(): List<Proposal> {
         if (!propose) return emptyList()
         val settled = outbox().map { it.first }.toSet()
@@ -165,6 +170,7 @@ class ClaudeLink(context: Context) {
                 }
                 prefs.edit().putLong("lastSync", System.currentTimeMillis()).putInt("lastCount", tasks.size)
                     .putString("queue", if (propose) kept.toString() else "[]").putString("status", "").apply()
+                if (act) ClaudeAct.run(context)
                 return true
             }
         }

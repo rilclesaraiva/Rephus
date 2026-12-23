@@ -183,6 +183,8 @@ export function parseProposal(
       return { error: `${at}: 'tipo' deve ser criar, mover ou primeiro_passo. Apagar e concluir não são permitidos.` };
     }
   }
+  // "agir": moves and first steps may be applied by the app on its own, if the person turned that on there (13.5, 13.1).
+  if (args.agir === true) for (const i of items) if (i.kind !== "create") (i.payload as Record<string, unknown>).auto = true;
   return { reason, items };
 }
 

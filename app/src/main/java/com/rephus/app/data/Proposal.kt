@@ -17,6 +17,7 @@ data class Proposal(
     val area: String = "",
     val due: Long? = null,
     val reason: String = "",
+    val auto: Boolean = false, // Claude asked for it to be applied without waiting (only if the person allowed it)
 )
 
 /** The queue the server sent. Anything malformed is skipped; nothing here is trusted beyond its limits. */
@@ -40,7 +41,7 @@ fun parseQueue(raw: String?): List<Proposal> {
             title = p.optString("title").take(200), firstStep = p.optString("firstStep").take(200),
             hour = hour, minute = if (hour != null) (minute ?: 0) else null, days = days,
             area = p.optString("area").take(30), due = if (p.has("due")) p.optLong("due").takeIf { it > 0 } else null,
-            reason = o.optString("reason").take(300),
+            reason = o.optString("reason").take(300), auto = kind != "create" && p.optBoolean("auto"),
         )
     }
     return out
